@@ -892,8 +892,20 @@ class SkadisProject(Project):
 
     @cached_property
     def assembled(self) -> Part:
-        """``hung`` with the mount's separate pieces in place."""
+        """``hung`` with the mount's separate pieces fused in place: one
+        solid, for checks. For showing, use ``parts``."""
         return self.MOUNT.assemble(self.hung, self.hooks)
+
+    @cached_property
+    def parts(self) -> list[tuple[str, Part]]:
+        """The part and each separate piece (clip, glue-in hook) as mounted,
+        as separate objects: what you'd actually hold in your hand."""
+        pieces = self.MOUNT.loose(self.hooks)
+        kind = {"TClips": "tclip", "GluedHooks": "hook"}.get(type(self.MOUNT).__name__, "piece")
+        return [(self.name, self.hung)] + [(f"{kind} {i + 1}", p) for i, p in enumerate(pieces)]
+
+    def preview(self):
+        return [(n, p, 1.0) for n, p in self.parts] + [("skadis", self.board, 0.4)]
 
     def panel(self, board: Board = NOMINAL, clearance: float = 0.0, wall: bool = True) -> Part:
         """Board section behind the part, slots aligned with its hooks."""

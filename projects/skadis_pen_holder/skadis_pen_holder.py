@@ -57,13 +57,11 @@ class SkadisPenHolder(SkadisProject):
         part = Rot(90, 0, 0) * self.hung
         return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
 
-    def preview(self):
-        return [("pen holder", self.assembled, 1.0), ("skadis", self.board, 0.4)]
-
     def renders(self) -> list[Render]:
+        parts = [p for _, p in self.parts]  # cup and clips as separate objects
         return [
-            Render("render.svg", [self.assembled, self.board], direction=(0.9, 0.5, 1.6), up=(0, 1, 0)),
-            Render("render_back.svg", self.assembled, direction=(-1.2, 0.4, -1.4), up=(0, 1, 0)),
+            Render("render.svg", [*parts, self.board], direction=(0.9, 0.5, 1.6), up=(0, 1, 0)),
+            Render("render_back.svg", parts, direction=(-1.2, 0.4, -1.4), up=(0, 1, 0)),
         ]
 
 
