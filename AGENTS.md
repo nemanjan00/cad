@@ -138,8 +138,11 @@ Context and rules for AI coding agents working in this repo.
   unpinned build123d) as a commit-pinned git dependency. Not yet evaluated:
   installing it was blocked pending the owner's approval. Alternative: own
   module from the Gridfinity spec.
-- SKÅDIS slot size, pitch, board thickness and wall gap: owner to measure a
-  real board; `WORST` is a guess (slots -0.3 mm, board +0.3 mm). After
+- SKÅDIS: slot size, pitch and 5 mm thickness agree across several
+  community sources (IKEA publishes no drawing), so they stand. Still open:
+  the wall gap (owner's boards are on the wall; one source says ~20 mm) and
+  `WORST` (a guess: slots -0.3 mm, board +0.3 mm; one source gives 5 mm
+  +-0.2 for thickness). After
   measuring, recheck the hook neck length first: on WORST (5.3 mm) the tail
   clears the board back by only 0.1 mm.
 - Mount check speed: ~3 s per board for the pen holder (booleans per hook

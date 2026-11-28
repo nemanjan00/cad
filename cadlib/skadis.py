@@ -7,10 +7,14 @@ pattern is a diagonal grid on a 20 mm pitch.
 Board dimensions live in a ``Board`` (``NOMINAL``, ``WORST``) so checks can
 run against several boards.
 
-UNVERIFIED: slot size, pitch, board thickness and wall gap are
-community-measured (https://pegboardly.com/skadis/skadis-sizes-and-dimensions,
-https://www.printables.com/model/228663); ``WORST`` is a guess. Measure a
-real board and fix here.
+Sources: IKEA publishes no drawing. Slot size (5 x 15 mm, 2.5 mm end
+radius), 40 mm pitch with 20 mm stagger and 5 mm thickness agree across
+independent community measurements and compatible designs
+(https://pegboardly.com/skadis/skadis-sizes-and-dimensions,
+https://www.printables.com/model/228663,
+https://github.com/soloh4cker/skadis_pegboard_studio,
+https://buildcad.ai/library/skadis-tool-holder: 5 mm +-0.2). UNVERIFIED:
+the wall gap (one source) and ``WORST`` (a guess).
 
 Coordinates: the back of the part (the face against the board) is the XY
 plane at z=0, +Y is up, and hooks stick out along -Z into the board. A part
@@ -51,7 +55,7 @@ class Board:
     pitch: float = 40.0  # between slots in the same row
     row_pitch: float = 20.0  # between rows (alternate rows offset by pitch / 2)
     thickness: float = 5.0
-    wall_gap: float = 20.0  # board back face to wall (IKEA spacers)
+    wall_gap: float = 20.0  # board back face to wall (IKEA spacers); one source, unverified
 
 
 NOMINAL = Board()
