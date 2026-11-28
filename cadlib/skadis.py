@@ -39,10 +39,12 @@ from build123d import (
     BasePartObject,
     Box,
     BuildPart,
+    BuildLine,
     BuildSketch,
     Cone,
     Cylinder,
     Face,
+    Line,
     Location,
     Locations,
     Mode,
@@ -53,11 +55,13 @@ from build123d import (
     Rectangle,
     Rot,
     SlotOverall,
+    ThreePointArc,
     Wire,
     add,
     extrude,
     fillet,
     loft,
+    make_face,
     revolve,
 )
 
@@ -515,6 +519,7 @@ TCLIP_STEM_HW = 2.5
 TCLIP_BAR = (14.8, 5.0)  # locking bar: length x height
 TCLIP_CAM_R = 2.4  # stem cam corners (two opposite quadrants)
 TCLIP_RAMP = (1.4, 0.6, 2.0)  # bar bearing-face ramp: start z, drop per mm, blend radius
+TCLIP_JUNCTION_R = 1.0  # stem to bar, on the cam (thinner) side
 TCLIP_PRELOAD = 0.28  # bar presses this far into the board back (reference: unpainted)
 # Working squeeze range: below it the clip rattles, above it it won't turn.
 TCLIP_SQUEEZE = (-0.05, 0.5)
@@ -603,20 +608,36 @@ def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
         quadrant = Box(6, grip, t + 1).located(Location((sx * 3, -grip / 2, sx * (t + 1) / 2)))
         part = part - (quadrant - cam.part)
 
-    # 5. Bar bearing face: ramp on the same quadrants (lead-in to cam it tight).
+    # 5. Bar bearing face: ramp on the cam quadrants (lead-in to cam it
+    # tight), exact arc + line, around the stem outside its cam surface;
+    # then the R1 radius where the cam surface meets the bar face.
     z0, k, r = TCLIP_RAMP
     theta = math.atan(k)
     tlen = r * math.tan(theta / 2)
-    za, zb = z0 - tlen, z0 + tlen * math.cos(theta)
-    curve = [(za + (zb - za) * i / 24, -grip - r + (r * r - ((zb - za) * i / 24) ** 2) ** 0.5) for i in range(25)]
-    curve.append((t + 0.3, -grip - k * (t + 0.3 - z0)))
+    za, zb = z0 - tlen, z0 + tlen * math.cos(theta)  # arc's tangent points
+    yb = -grip - r + (r * r - (zb - za) ** 2) ** 0.5
+    zm = (za + zb) / 2
+    ym = -grip - r + (r * r - (zm - za) ** 2) ** 0.5
+    zc = t + 0.5
+    yc = yb - k * (zc - zb)
     for sx in (1, -1):
-        poly = [(y, sx * z) for z, y in curve] + [(-grip + 0.01, sx * (t + 0.3)), (-grip + 0.01, sx * za)]
         with BuildPart() as ramp:
-            with BuildSketch(Plane.YZ.offset(sx * (sw - 0.2))):
-                Polygon(*poly, align=None)
-            extrude(amount=sx * (bw - sw + 0.5))
+            with BuildSketch(Plane.YZ):  # local (x, y) = (Y, Z)
+                with BuildLine():
+                    ThreePointArc((-grip, sx * za), (ym, sx * zm), (yb, sx * zb))
+                    Line((yb, sx * zb), (yc, sx * zc))
+                    Line((yc, sx * zc), (-grip + 0.01, sx * zc))
+                    Line((-grip + 0.01, sx * zc), (-grip + 0.01, sx * za))
+                    Line((-grip + 0.01, sx * za), (-grip, sx * za))
+                make_face()
+            extrude(amount=sx * (bw + 0.5))
+            with Locations((0, -grip, 0)):  # don't undercut the stem
+                Cylinder(TCLIP_CAM_R, 4, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
         part = part - ramp.part
+    junction = [e for e in part.edges()
+                if -grip - 0.9 < e.center().Y < -grip + 0.05 and e.center().X * e.center().Z > 0
+                and abs((e.center().X ** 2 + e.center().Z ** 2) ** 0.5 - TCLIP_CAM_R) < 0.15]
+    part = part.fillet(TCLIP_JUNCTION_R, junction)
 
     # 6. Bar: chamfered far edges; ends fully rounded across the thickness so
     # the bar passes the slot's rounded ends when upright.
@@ -632,7 +653,23 @@ def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
         with BuildSketch(Plane.XZ.offset(grip)):
             SlotOverall(2 * bw, TCLIP_T)
         extrude(amount=bh + 1)
-    return part & keep.part
+    part = part & keep.part
+    # Bar ends: the R(t) end rounding tapers 45 degrees at the bottom, like a
+    # bullet nose (a cone about each end's own axis, x = +-(bw - t), z = 0);
+    # at the mid-plane it's the profile's 45-degree corner chamfer.
+    ybot = -grip - bh
+    end_c = bw - t  # end rounding centre
+    for sx in (1, -1):
+        with BuildPart() as nose:
+            with BuildSketch(Plane.XY.shift_origin((sx * end_c, 0, 0))):
+                Polygon((0, ybot - 1), (t - 1.4 - 1, ybot - 1), (t + 1, ybot + 1.4 + 1),
+                        (t + 1, ybot + 1.4 + 1.5), (0, ybot + 1.4 + 1.5), align=None)
+            revolve(axis=Axis((sx * end_c, 0, 0), (0, 1, 0)))
+        with BuildPart() as outside:  # the end region, beyond the end's axis
+            with Locations((sx * (end_c + 3), ybot + 1.2, 0)):
+                Box(6, 3.4, TCLIP_T + 2)
+        part = part - (outside.part - nose.part)
+    return part
 
 
 def _seat_cutter() -> Part:
