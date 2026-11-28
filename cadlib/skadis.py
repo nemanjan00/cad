@@ -41,6 +41,7 @@ from build123d import (
     BuildPart,
     BuildLine,
     BuildSketch,
+    CenterOf,
     Cone,
     Cylinder,
     Face,
@@ -200,10 +201,12 @@ class Mount:
         pieces = self.loose(positions)
         return part if not pieces else part.fuse(*pieces).clean()
 
-    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board = NOMINAL):
+    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board | None = None):
         """Mounting check against ``obstacles`` (from ``panel()`` for
         ``board``); the result has ``problems(**limits)``. Hooks: lift, push
         in, drop (check_mount)."""
+        if board is not None:
+            board_of(obstacles, board)  # raises on a mismatch
         return check_mount(self.assemble(part, positions), obstacles)
 
     def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
@@ -290,6 +293,25 @@ class GluedHooks(Mount):
         return [(self.piece_name, flat, len(positions))]
 
 
+class Panel(Part):
+    """A board section (and wall) as built by ``panel()``, carrying the
+    ``Board`` it was built for, so checks can't pair it with another board."""
+
+    board: Board = NOMINAL
+    clearance: float = 0.0
+
+
+def board_of(obstacles: Part, board: Board | None = None) -> Board:
+    """The board a check should assume: the panel's own; an explicit
+    ``board`` must agree with it."""
+    own = getattr(obstacles, "board", None)
+    if own is None and board is None:
+        raise ValueError("obstacles carry no board (not from panel()): pass board=")
+    if own is not None and board is not None and own != board:
+        raise ValueError(f"board {board} doesn't match the panel's board {own}")
+    return own if own is not None else board
+
+
 def panel(
     width: float = 200,
     height: float = 200,
@@ -346,7 +368,9 @@ def panel(
         if wall:
             with Locations((cx, cy, -(board.thickness + board.wall_gap - clearance))):
                 Box(width, height, 2, align=(Align.CENTER, Align.CENTER, Align.MAX))
-    return obstacles.part
+    result = Panel(obstacles.part.wrapped)
+    result.board, result.clearance = board, clearance
+    return result
 
 
 def interference(a: Part, b: Part) -> float:
@@ -800,8 +824,10 @@ class TClips(Mount):
         grip = SEAT_FLOOR + self.board.thickness - self.preload
         return SEAT_FLOOR + board.thickness - grip
 
-    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board = NOMINAL,
+    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board | None = None,
               clip: Part | None = None, tol: float = 1e-3) -> TClipCheck:
+        # The board comes from the panel (an explicit one must match it).
+        board = board_of(obstacles, board)
         # Geometry with a clip that just reaches this board's back: the
         # squeeze is elastic and judged on its own (TCLIP_SQUEEZE).
         clip = tclip_interface(board) if clip is None else clip
@@ -867,8 +893,11 @@ def check_tclips(part: Part, positions: list[Pos], obstacles: Part, clip: Part,
         back = p.inverse()
         obs = back * near(obstacles, p, -40, 1)
         own = back * near(part, p, -1, 20)
+        # Centre of mass too: volume, area and bounding box can't tell mirror
+        # images apart, and clips only turn one way.
         key = tuple(round(v, 3) for shape in (obs, own) for v in (
-            shape.volume, shape.area, *shape.bounding_box().min, *shape.bounding_box().max))
+            shape.volume, shape.area, *shape.bounding_box().min, *shape.bounding_box().max,
+            *shape.center(CenterOf.MASS)))
         situations.setdefault(key, (obs, own))
     local = list(situations.values())
 
@@ -951,7 +980,7 @@ class SkadisProject(Project):
         if problems:
             raise CheckFailed("; ".join(problems))
         for board, clearance in self.MOUNT.fit_checks or self.FIT_CHECKS:
-            result = self.MOUNT.check(self.hung, self.hooks, self.panel(board, clearance), board)
+            result = self.MOUNT.check(self.hung, self.hooks, self.panel(board, clearance))
             label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
             print(f"SKÅDIS {label}: {result}")
             # The rest height must match the model on the board it's designed for.
