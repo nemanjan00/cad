@@ -77,6 +77,12 @@ class Project:
         """README images. Default: one isometric view of the part."""
         return [Render("render.svg", self.part)]
 
+    def extra_parts(self) -> list[tuple[str, Part, int]]:
+        """Separate prints besides the main part (e.g. glue-in hooks):
+        (name, part in print orientation, how many). Exported as
+        ``<project>_<name>.step/stl``."""
+        return []
+
     # --- pipeline ---------------------------------------------------------
 
     @cached_property
@@ -99,6 +105,10 @@ class Project:
         self.build_dir.mkdir(parents=True, exist_ok=True)
         export_step(self.part, self.build_dir / f"{self.name}.step")
         export_stl(self.part, self.build_dir / f"{self.name}.stl")
+        for piece, part, count in self.extra_parts():
+            export_step(part, self.build_dir / f"{self.name}_{piece}.step")
+            export_stl(part, self.build_dir / f"{self.name}_{piece}.stl")
+            print(f"  + {count}x {self.name}_{piece}")
         print(f"exported to {self.build_dir}")
 
     def render(self) -> None:

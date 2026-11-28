@@ -34,12 +34,13 @@ At the top of `skadis_pen_holder.py`:
 | `WALL` | 2 mm | walls and floor |
 | `CORNER_R` | 8 mm | front vertical edges |
 | `HOOK_ROWS` | 2 | 1 is enough for light loads |
+| `MOUNT` | `IntegratedHooks()` | `GluedHooks()`: no supports, 4 hooks printed flat and glued in |
 
 ## Printing
 
 - Material: PETG HF
 - Orientation: upright, as exported (opening up)
-- Supports: **needed for the hook tails only**. Tree supports, build plate
+- Supports (`IntegratedHooks`): **needed for the hook tails only**. Tree supports, build plate
   only; the tails start in mid-air behind the back wall.
 - Approx. 52 g
 

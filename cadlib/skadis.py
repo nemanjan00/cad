@@ -29,7 +29,7 @@ modelled this way is already in its hung position on ``panel()``.
     assert result.ok(max_rest=MAX_REST_OFFSET), result.problems()
 """
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from build123d import (
     Align,
@@ -43,6 +43,7 @@ from build123d import (
     Plane,
     Pos,
     Rectangle,
+    Rot,
     SlotOverall,
     extrude,
 )
@@ -141,6 +142,115 @@ class Hook(BasePartObject):
                     SlotOverall(tail_h, width, rotation=90)
             extrude(amount=-tail_t)
         super().__init__(part=hook.part, align=None, mode=mode)
+
+
+# --- Mount variants ----------------------------------------------------------
+#
+# How a part attaches to the board. A project picks one and calls, inside its
+# BuildPart, ``mount.add(positions)`` with the hook positions (slot centers);
+# separate prints (glue-in hooks, clips) come from ``mount.prints()`` and are
+# exported by the project. ``mount.assemble()`` gives the part as mounted, for
+# check_mount and previews.
+
+
+class Mount:
+    """Base: hooks/clips at slot positions, in the cadlib.skadis frame."""
+
+    def add(self, positions: list[Pos]) -> None:
+        """Add features to the part being built (call inside BuildPart)."""
+        raise NotImplementedError
+
+    def loose(self, positions: list[Pos]) -> list[Part]:
+        """Separate pieces as mounted (board frame)."""
+        return []
+
+    def prints(self, positions: list[Pos]) -> list[tuple[str, Part, int]]:
+        """Separate prints: (name, part in print orientation, how many)."""
+        return []
+
+    def assemble(self, part: Part, positions: list[Pos]) -> Part:
+        """The part with its separate pieces in place."""
+        pieces = self.loose(positions)
+        return part if not pieces else part.fuse(*pieces).clean()
+
+    def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
+        """Assembly problems (separate pieces colliding with the part)."""
+        out = []
+        for i, piece in enumerate(self.loose(positions)):
+            if interference(piece, part) > tol:
+                out.append(f"piece {i} collides with the part (no room to assemble)")
+        return out
+
+
+@dataclass
+class IntegratedHooks(Mount):
+    """Hooks printed as part of the part. No assembly; printed upright the
+    hook tails need supports (printed on their side, they don't)."""
+
+    hook: dict = field(default_factory=dict)  # Hook() arguments
+
+    def add(self, positions: list[Pos]) -> None:
+        with Locations(*positions):
+            Hook(**self.hook)
+
+
+@dataclass
+class GluedHooks(Mount):
+    """Hooks printed separately and glued into sockets in the part's back.
+
+    Each hook is printed lying flat (no supports, bending load along the
+    layers) and has a tenon that bottoms out in its socket, so the neck sits
+    exactly at the back face. The tenon reaches above the neck, so it only
+    fits the right way up. Bosses around the sockets give thin walls enough
+    material; they grow into the part's interior.
+    """
+
+    hook: dict = field(default_factory=dict)  # Hook() arguments
+    socket_depth: float = 6.0
+    tenon_h: float = 9.0  # from the neck bottom up; > neck height keys it
+    glue_gap: float = 0.15  # per side
+    boss_wall: float = 2.0
+    boss_floor: float = 1.5
+    board: Board = NOMINAL
+
+    @property
+    def _width(self) -> float:
+        return self.hook.get("width") or self.board.slot_w - 0.6
+
+    @property
+    def _bottom(self) -> float:
+        return -self.board.slot_h / 2  # neck bottom (see Hook)
+
+    def piece(self) -> Part:
+        """One glue-in hook at the origin (board frame)."""
+        w = self._width
+        with BuildPart() as p:
+            Hook(**{"board": self.board, **self.hook})
+            with Locations((0, self._bottom, 0)):
+                Box(w, self.tenon_h, self.socket_depth, align=(Align.CENTER, Align.MIN, Align.MIN))
+        return p.part
+
+    def add(self, positions: list[Pos]) -> None:
+        w, g = self._width, self.glue_gap
+        boss = (w + 2 * g + 2 * self.boss_wall, self.tenon_h + 2 * g + 2 * self.boss_wall,
+                self.socket_depth + self.boss_floor)
+        socket = (w + 2 * g, self.tenon_h + 2 * g, self.socket_depth)
+        y_mid = self._bottom + self.tenon_h / 2
+        at = [p * Pos(0, y_mid, 0) for p in positions]
+        with Locations(*at):
+            Box(*boss, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        with Locations(*at):
+            Box(*socket, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+
+    def loose(self, positions: list[Pos]) -> list[Part]:
+        piece = self.piece()
+        return [p * piece for p in positions]
+
+    def prints(self, positions: list[Pos]) -> list[tuple[str, Part, int]]:
+        # Lie on a flat side (x = -width/2): X becomes Z.
+        flat = Rot(0, -90, 0) * self.piece()
+        flat = flat.moved(Pos(0, 0, -flat.bounding_box().min.Z))
+        return [("hook", flat, len(positions))]
 
 
 def panel(
@@ -352,3 +462,63 @@ def check_mount(
         if hi >= lo:
             window = (round(lo, 2), round(hi, 2))
     return MountCheck(window=window, rest=round(rest, 2))
+
+
+# --- Project base -------------------------------------------------------------
+
+from functools import cached_property  # noqa: E402
+
+from cadlib.project import CheckFailed, Project  # noqa: E402
+
+
+class SkadisProject(Project):
+    """Project that hangs on SKÅDIS. Subclasses set ``MOUNT`` and provide
+    ``hooks`` (slot positions) and ``hung`` (the part in the board frame,
+    built with ``self.MOUNT.add(self.hooks)``). This base checks mounting on
+    every ``FIT_CHECKS`` board, exports the mount's separate prints, and
+    provides panels for previews and renders."""
+
+    MOUNT: Mount = IntegratedHooks()
+    # A real gap on a nominal board, and at least a fit on a worst-case one.
+    FIT_CHECKS: list[tuple[Board, float]] = [(NOMINAL, 0.2), (WORST, 0.0)]
+
+    @property
+    def hooks(self) -> list[Pos]:
+        raise NotImplementedError
+
+    @property
+    def hung(self) -> Part:
+        raise NotImplementedError
+
+    @cached_property
+    def assembled(self) -> Part:
+        """``hung`` with the mount's separate pieces in place."""
+        return self.MOUNT.assemble(self.hung, self.hooks)
+
+    def panel(self, board: Board = NOMINAL, clearance: float = 0.0, wall: bool = True) -> Part:
+        """Board section behind the part, slots aligned with its hooks."""
+        bb = self.assembled.bounding_box()
+        anchor = self.hooks[0].position
+        return panel(bb.size.X + 80, bb.size.Y + 40, center=(bb.center().X, bb.center().Y),
+                     anchor=(anchor.X, anchor.Y), board=board, clearance=clearance, wall=wall)
+
+    @cached_property
+    def board(self) -> Part:
+        """For previews and renders: nominal board, no wall."""
+        return self.panel(wall=False)
+
+    def check(self) -> None:
+        problems = self.MOUNT.problems(self.hung, self.hooks)
+        if problems:
+            raise CheckFailed("; ".join(problems))
+        for board, clearance in self.FIT_CHECKS:
+            result = check_mount(self.assembled, self.panel(board, clearance))
+            label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
+            print(f"SKÅDIS {label}: {result}")
+            # The rest height must match the model on the board it's designed for.
+            problems = result.problems(max_rest=MAX_REST_OFFSET if board == NOMINAL else None)
+            if problems:
+                raise CheckFailed(f"{label}: {'; '.join(problems)}")
+
+    def extra_parts(self) -> list[tuple[str, Part, int]]:
+        return self.MOUNT.prints(self.hooks)

@@ -17,10 +17,8 @@ from functools import cached_property
 
 from build123d import *
 
-from cadlib.project import CheckFailed, Project, Render
-from cadlib.skadis import (
-    MAX_REST_OFFSET, NOMINAL, WORST, Board, Hook, check_mount, panel,
-)
+from cadlib.project import CheckFailed, Render
+from cadlib.skadis import NOMINAL, IntegratedHooks, SkadisProject, panel
 
 # --- The box (IKEA SOCKERBIT 503.161.82) -----------------------------------
 # IKEA lists only the outer size (26 x 19 x 15 cm). The sides taper; the
@@ -41,8 +39,10 @@ CLEARANCE = 2.0  # between the box bottom and the lip
 COLUMN_SPACING = 4  # slot columns between the two brackets (40 mm each)
 HOOK_TOP_Y = -12.0  # slot center of the upper hook, below the arm top
 HOOK_ROW_SPAN = 40.0  # second hook this far below (rectangular grid)
-
-FIT_CHECKS = [(NOMINAL, 0.2), (WORST, 0.0)]  # (board, clearance mm)
+HOOK_W = NOMINAL.slot_w - 0.6
+# Integrated: printed on its side the hooks need no supports (flush with the
+# bed face), so there's no reason to glue them in here.
+MOUNT = IntegratedHooks(hook={"width": HOOK_W})
 
 # The box rests with its rim against the board, so its bottom starts
 # (top depth - bottom depth) / 2 in front of the board.
@@ -51,16 +51,18 @@ ARM_LEN = BOX_SETBACK + BOX_BOTTOM[1] + CLEARANCE  # board to inside of the lip
 SPACING = COLUMN_SPACING * NOMINAL.pitch
 
 
-class SkadisSockerbitBracket(Project):
+class SkadisSockerbitBracket(SkadisProject):
     """SKÅDIS cradle bracket for an IKEA SOCKERBIT box (print 2)."""
+
+    MOUNT = MOUNT
 
     @cached_property
     def hooks(self) -> list[Pos]:
         return [Pos(0, HOOK_TOP_Y, 0), Pos(0, HOOK_TOP_Y - HOOK_ROW_SPAN, 0)]
 
     @cached_property
-    def bracket(self) -> Part:
-        """One bracket in the board frame (as hung)."""
+    def hung(self) -> Part:
+        """One bracket in the board frame."""
         plate_bottom = HOOK_TOP_Y - HOOK_ROW_SPAN - NOMINAL.slot_h / 2 - 3
         # Side profile in (y, z): Plane.YZ has local x = Y, local y = Z.
         profile = [
@@ -68,15 +70,13 @@ class SkadisSockerbitBracket(Project):
             (-ARM_H, ARM_LEN + LIP_T), (-ARM_H, GUSSET_REACH * ARM_LEN),
             (plate_bottom, PLATE_T), (plate_bottom, 0),
         ]
-        hook_w = NOMINAL.slot_w - 0.6
         with BuildPart() as bracket:
-            with BuildSketch(Plane.YZ.offset(-hook_w / 2)):
+            # Hooks are centered on the slot; the bracket starts flush with
+            # their flat side at x = -HOOK_W/2, and that face goes on the bed.
+            with BuildSketch(Plane.YZ.offset(-HOOK_W / 2)):
                 Polygon(*profile, align=None)
             extrude(amount=THICKNESS)
-            # Hooks centered on the slot, their flat side flush with the
-            # bracket face at x = -hook_w/2: that face goes on the bed.
-            with Locations(*self.hooks):
-                Hook(width=hook_w)
+            self.MOUNT.add(self.hooks)
         return bracket.part
 
     @cached_property
@@ -100,28 +100,17 @@ class SkadisSockerbitBracket(Project):
 
     def assembly(self) -> list[Part]:
         x = SPACING / 2
-        return [Pos(-x, 0, 0) * self.bracket, Pos(x, 0, 0) * self.bracket]
-
-    def panel(self, board: Board = NOMINAL, clearance: float = 0.0, wall: bool = True) -> Part:
-        anchor = self.hooks[0].position
-        return panel(60, 100, center=(0, -40), anchor=(anchor.X, anchor.Y),
-                     board=board, clearance=clearance, wall=wall)
+        return [Pos(-x, 0, 0) * self.assembled, Pos(x, 0, 0) * self.assembled]
 
     def build(self) -> Part:
         # Lie on the face flush with the hooks (x = -hook_w/2): X becomes Z.
-        part = Rot(0, -90, 0) * self.bracket
+        part = Rot(0, -90, 0) * self.hung
         return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
 
     def check(self) -> None:
         if not BOX_MEASURED:
             warnings.warn("BOX_BOTTOM is an estimate: measure the box before printing", stacklevel=1)
-        for board, clearance in FIT_CHECKS:
-            result = check_mount(self.bracket, self.panel(board, clearance))
-            label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
-            print(f"SKÅDIS {label}: {result}")
-            problems = result.problems(max_rest=MAX_REST_OFFSET if board == NOMINAL else None)
-            if problems:
-                raise CheckFailed(f"{label}: {'; '.join(problems)}")
+        super().check()  # mounting on SKÅDIS
         # The box stands on both arms (touching is fine) without hitting the
         # lips, the back plates or the board.
         for b in self.assembly():
@@ -146,7 +135,7 @@ class SkadisSockerbitBracket(Project):
         return [
             Render("render.svg", [*self.assembly(), self.box, self.wide_panel],
                    direction=(1.0, -0.5, 1.6), up=(0, 1, 0), width_px=560),  # from below: shows the arms
-            Render("render_bracket.svg", self.bracket, direction=(1.4, 0.5, 1.0), up=(0, 1, 0)),
+            Render("render_bracket.svg", self.assembled, direction=(1.4, 0.5, 1.0), up=(0, 1, 0)),
         ]
 
 

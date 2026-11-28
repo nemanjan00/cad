@@ -131,6 +131,22 @@ assert result.ok(max_rest=MAX_REST_OFFSET), result.problems()
   the rounded slots; shorter `tail_drop` widens the lift window
   (window = 10 - tail_drop with the defaults).
 
+### Mount variants and `SkadisProject`
+
+How a part attaches is a `Mount`, chosen per project:
+
+| Mount | The part gets | Separate prints | Supports |
+|-------|---------------|-----------------|----------|
+| `IntegratedHooks()` | hooks | none | under the tails if printed upright; none if printed on its side |
+| `GluedHooks()` | sockets (+ bosses for thin walls) | hooks, printed flat, glued in (keyed: only fit the right way up) | none |
+| `TClips()` | *planned*: pockets for T-clips | clips | none |
+
+A SKÅDIS project subclasses `SkadisProject`, sets `MOUNT`, and provides
+`hooks` (slot positions) and `hung` (the part in the board frame, built with
+`self.MOUNT.add(self.hooks)`). The base checks mounting on the nominal and
+worst-case boards with the separate pieces in place, exports them
+(`build/<name>/<name>_hook.*`), and provides `self.board` for previews.
+
 Board dimensions in `cadlib/skadis.py` are community-measured; check them
 against a real board.
 
