@@ -31,7 +31,7 @@ modelled this way is already in its hung position on ``panel()``.
 
 import math
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from functools import cache, cached_property
 
 from build123d import (
     Align,
@@ -531,6 +531,7 @@ SEAT_CONE = (17.0, 23.0)  # recess diameter at the floor, at the front
 SEAT_ROUNDING = 0.75  # slot rim, cone foot and mouth
 
 
+@cache  # ~1 s to build; Board is frozen (hashable). Callers move copies, never mutate.
 def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
     """One T-clip in its own frame: profile in XY (Y along the clip, shoulder
     at y=0, handle up), thickness along Z centered on 0.
@@ -672,6 +673,18 @@ def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
     return part
 
 
+@cache
+def tclip_interface(board: Board = NOMINAL, preload: float = 0.0) -> Part:
+    """The clip below its handle: everything that can touch the board or the
+    seat while pushing in and turning (the handle turns in its own
+    clearance). Far fewer faces than the full clip, so the turn check's
+    booleans are much cheaper."""
+    hy0 = TCLIP_HANDLE[0]
+    with BuildPart() as region:
+        with Locations((0, hy0, 0)):
+            Box(40, 40, TCLIP_T + 2, align=(Align.CENTER, Align.MAX, Align.CENTER))
+    return tclip(board, preload) & region.part
+
 def _seat_cutter() -> Part:
     """What a seat removes (besides the handle clearance), built like the
     reference: a conical recess with a rounded foot (leaves a fillet in the
@@ -787,7 +800,7 @@ class TClips(Mount):
               clip: Part | None = None, tol: float = 1e-3) -> TClipCheck:
         # Geometry with a clip that just reaches this board's back: the
         # squeeze is elastic and judged on its own (TCLIP_SQUEEZE).
-        clip = tclip(board, preload=0.0) if clip is None else clip
+        clip = tclip_interface(board) if clip is None else clip
         result = check_tclips(part, positions, obstacles, clip, tol=tol)
         return replace(result, squeeze=round(self.squeeze(board), 3))
 
@@ -841,29 +854,39 @@ def check_tclips(part: Part, positions: list[Pos], obstacles: Part, clip: Part,
 
     bb = clip.bounding_box()
     depth = bb.size.Y  # far enough out to start clear of the board
-    local = [(p, near(obstacles, p, -40, 1), near(part, p, -1, 20)) for p in positions]
+
+    # Per position: the board chunk (z < 0) and the seat chunk (z > 0) around
+    # it, moved to the origin. Positions with identical surroundings give
+    # identical results, so each distinct situation is checked once.
+    situations: dict[tuple, tuple[Part, Part]] = {}
+    for p in positions:
+        back = p.inverse()
+        obs = back * near(obstacles, p, -40, 1)
+        own = back * near(part, p, -1, 20)
+        key = tuple(round(v, 3) for shape in (obs, own) for v in (
+            shape.volume, shape.area, *shape.bounding_box().min, *shape.bounding_box().max))
+        situations.setdefault(key, (obs, own))
+    local = list(situations.values())
 
     insert_ok = all(
-        clear(Pos(0, 0, depth * (1 - k / 8)) * p * _clip_to_board(0) * clip, obs)
-        for p, obs, _ in local for k in range(9)
+        clear(Pos(0, 0, depth * (1 - k / 8)) * _clip_to_board(0) * clip, obs)
+        for obs, _ in local for k in range(9)
     )
     if not insert_ok:
         return TClipCheck(False, None, False, "upright clips don't pass through the board")
 
+    # Board and seat chunks never touch (z < 0 vs z > 0): one boolean per pose.
+    both = [obs.fuse(own) for obs, own in local]
     turn = None
-    for name, sign in (("ccw", 1), ("cw", -1)):
+    for name, sign in (("cw", -1), ("ccw", 1)):  # cw: the design direction
         angles = [sign * step * k for k in range(1, int(90 / step) + 1)]
-        def bite(a: float, p: Pos, obs: Part, own: Part) -> float:
-            c = p * _clip_to_board(a) * clip
-            return interference(c, obs) + interference(c, own)
-
-        if all(bite(a, p, obs, own) < turn_tol for a in angles for p, obs, own in local):
+        if all(interference(_clip_to_board(a) * clip, b) < turn_tol for a in angles for b in both):
             turn = name
             break
-    final = 90 if turn != "cw" else -90
+    final = -90 if turn != "ccw" else 90
     retained = all(
-        interference(Pos(0, 0, 1.0) * p * _clip_to_board(final) * clip, obs) > tol
-        for p, obs, _ in local
+        interference(Pos(0, 0, 1.0) * _clip_to_board(final) * clip, obs) > tol
+        for obs, _ in local
     )
     return TClipCheck(True, turn, retained)
 
