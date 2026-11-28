@@ -194,6 +194,7 @@ loop); `--no-show` skips the viewer.
 | [skadis_pen_holder](projects/skadis_pen_holder/) | pen cup for SKÅDIS, on two T-clips |
 | [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
 | [rfid-dispenser](projects/rfid-dispenser/) | gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness |
+| [skadis_bit_holder](projects/skadis_bit_holder/) | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
 
 ## Docker / CI
 

@@ -97,6 +97,7 @@ Context and rules for AI coding agents working in this repo.
 | CI image | `Dockerfile`: `cad` target (python:3.13-slim) and default `kicad` target (kicad/kicad + uv-installed Python 3.13) | One pinned environment for CI; Noto Sans from the distro gives identical text geometry to local builds |
 | RFID dispenser exit slot | Card as a parameter with a thickness *range*; slot = midpoint of t_max and 2 t_min; checked geometrically for every gate (thickest card sweeps out anywhere across the width, two thinnest are caught) | The slot is the one dimension that makes or breaks the part |
 | RFID dispenser gate | Separate gate printed flat, slides down grooves, stands on feet on the floor; feet length = slot; value engraved; SLOT -0.2/0/+0.2 exported | First version was hard to pull from: slot sized for 0.76 mm cards (owner's are ~1.8 mm clamshells), no side clearance, slot under a sagging ~54 mm bridge. Flat print = accurate XY edge, no bridge, floor height cancels out; tuning = reprint a 12 g gate, not the body |
+| Bit holder fit | Crush ribs (3 on alternate flats of an oversize hex pocket); check that interference stays in range for every bit size x hole error | Insensitive to uncalibrated printer tolerances: the fit is designed to survive +-0.15 mm hole error instead of depending on a calibrated value |
 
 ## Fastener stock
 
@@ -167,7 +168,8 @@ Context and rules for AI coding agents working in this repo.
 ## Where we left off (2026-11-28)
 
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
-  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`. None printed yet.
+  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`. None
+  printed yet.
 - Owner to do: measure the RFID cards (`CARD` thickness range in
   `rfid-dispenser`); print `fastener_test` (set `INSERT_BRAND` first) and copy the
   results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom
