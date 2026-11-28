@@ -1,6 +1,8 @@
 # Top-level dependencies. Edit this file, then regenerate requirements.txt:
 #   uv pip compile requirements.in -o requirements.txt --python-version 3.13
+#
+# Library dependencies (build123d, bd_warehouse) are declared in pyproject.toml.
 
-build123d
+-e .
 ocp_viewer
 watchfiles

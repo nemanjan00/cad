@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadlib"
+version = "0.0.0"
+description = "Shared build123d helpers for this repo"
+license = "CC0-1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "build123d",
+    "bd_warehouse",
+]
+
+[tool.setuptools.packages.find]
+include = ["cadlib*"]

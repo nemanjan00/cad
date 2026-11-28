@@ -28,6 +28,7 @@ Context and rules for AI coding agents working in this repo.
 ## Owner profile
 
 - Hacker/tinkerer and DevOps engineer.
+- Many prints mount on IKEA SKÅDIS pegboards; also interested in Gridfinity.
 - Experienced at 3D *printing*, new to *designing*. Has used OpenSCAD; moved
   to build123d mainly for STEP support.
 - Main use: cases for hardware hacking tools (owns many).
@@ -65,11 +66,48 @@ Context and rules for AI coding agents working in this repo.
 | Preview | `ocp_viewer` standalone HTTP server | One server that stays running; scripts push with `show()`; works over SSH port-forward; camera kept between updates |
 | Re-run on save | `watchfiles` | Re-runs a script whenever its files change; works with any viewer |
 | KiCad integration | `kicad-cli` only (system install, nothing in the venv) | `pcbnew` is tied to system Python 3.14 (OCP needs 3.13); `kicad-python` needs a running KiCad GUI, which doesn't work headless |
+| Repo layout | `cadlib/` installable package (`-e .` in requirements), designs in `designs/<name>/` | Designs import shared code from anywhere; clean for CI/tests |
+| Fasteners | bd_warehouse for ISO geometry + `cadlib.fasteners` wrapper | Don't hand-maintain ISO tables; wrapper adds printer tolerances in one place (`cadlib/tolerances.py`) |
+| Insert hole size | Vendor's `dc` (hole for printed parts), not `drill` | `drill` is an imperial drill bit for drilled holes and is inconsistent across vendors |
+| PCB size standard | Sick of Beige (`cadlib/sob.py`) | Bus Pirate uses it; M3 corner holes match the owner's stock; one case fits every board of a size. Numbers from the CC0 suf_sob.pretty KiCad footprints (spec site blocks automated fetches) |
+| DP9056 | 90 x 56 | The suf_sob.pretty footprint draws 90 x 58 (asymmetric, looks like a drawing error); name, retail listings and the golden-ratio series say 56 |
+| SKÅDIS | Own module (`cadlib/skadis.py`) | No maintained build123d library exists |
+| Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
+| CI image | `Dockerfile`: `cad` target (python:3.13-slim) and default `kicad` target (kicad/kicad + uv-installed Python 3.13) | One pinned environment for CI; Noto Sans from the distro gives identical text geometry to local builds |
+
+## Fastener stock
+
+- Hex socket screws, mostly **M2 and M3** (FPV drone stock):
+  socket head cap (ISO 4762) and countersunk (ISO 10642).
+- Hex nuts (ISO 4032) for captive nut pockets.
+- Heat-set brass inserts.
+
+## Gotchas
+
+- bd_warehouse fasteners are build123d part objects: creating one inside
+  `BuildPart` *adds it to the part* unless `mode=Mode.PRIVATE`.
+  `cadlib.fasteners.screw()/nut()/insert()` default to PRIVATE for that reason.
+- ISO 10642 starts at M3: there is no M2 hex countersunk in bd_warehouse. M2
+  "ISO 10642" screws sold online aren't standard; measure them before
+  modelling.
+- `Text()` defaults to Arial, which isn't on most Linux systems; the
+  fallback font is unpredictable. Always pass `font=`.
+- System fontconfig may print a flood of warnings when `Text` is used; they
+  are harmless and come from the host, not the repo.
 
 ## Not decided yet
 
-- Repo layout (where designs, shared parts/libraries and exports live).
-- Whether generated exports (STEP/STL/DXF) are committed or built in CI.
-- CI setup.
-- Shared conventions: units (build123d default is mm), parameter style,
-  tolerance constants.
+- Insert brand in stock: `INSERT_BRAND` in `cadlib/fasteners.py` is a
+  placeholder (CNCKitchen); ask the owner.
+- M2 countersunk head dimensions (no ISO data; owner to measure).
+- Gridfinity: candidate is Ruudjhuu/gridfinity_build123d (MIT, GitHub only,
+  unpinned build123d) as a commit-pinned git dependency. Not yet evaluated:
+  installing it was blocked pending the owner's approval. Alternative: own
+  module from the Gridfinity spec.
+- SKÅDIS slot size, pitch and board thickness: owner to measure a real board.
+- Font: "Noto Sans" (installed locally and in the Docker image via
+  fonts-noto-core). Fine unless a specific panel-label font is wanted.
+- Whether generated exports (STEP/STL/DXF) are committed or built in CI
+  (currently written to gitignored `build/`).
+- CI pipeline itself (the Docker image exists; no workflow yet).
+- Shared conventions: units (build123d default is mm), parameter style.

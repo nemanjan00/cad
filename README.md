@@ -18,9 +18,113 @@ python3.13 -m venv .venv
 source .venv/bin/activate
 ```
 
+This also installs the repo's own `cadlib` package in editable mode, so designs
+can `import cadlib` from anywhere.
+
+## Layout
+
+```
+cadlib/          shared library (installable package, see pyproject.toml)
+  fasteners.py   screws, nuts, heat-set inserts and their cavities
+  tolerances.py  printer/material fit adjustments; the one place to tune
+  preview.py     show() that's a no-op when the viewer isn't running
+  sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
+  skadis.py      IKEA SKÅDIS pegboard grid and hooks
+designs/<name>/  one directory per design; scripts export to build/<name>/
+build/           generated STEP/STL output (gitignored)
+```
+
+## Fasteners
+
+Thin layer over [bd_warehouse](https://github.com/gumyr/bd_warehouse) that adds
+printer tolerances. Cavities work like `build123d.Hole`: place them with
+`Locations` on the face the fastener enters; they cut along -Z.
+
+```python
+from build123d import *
+from cadlib.fasteners import ClearanceHole, InsertHole, NutTrap, insert, nut, screw
+
+with BuildPart() as part:
+    Box(40, 20, 10)
+    with Locations((-10, 0, 5)):
+        ClearanceHole(screw("M3", 12))                 # counterbored for the head
+    with Locations((0, 0, 5)):
+        ClearanceHole(screw("M3", 8, "countersunk"))   # countersunk, ISO 10642
+    with Locations((10, 0, 5)):
+        InsertHole(insert("M3-0.5-5.7"))               # heat-set insert
+    with Locations(Rot(180, 0, 0) * Pos(-10, 0, 5)):   # bottom face, cutting up
+        NutTrap(nut("M3"), side_slot=8)                # nut slides in from +X
+```
+
+Every cavity takes `extra=` to override the tolerance for one feature.
+
+### Calibrating tolerances
+
+The values in `cadlib/tolerances.py` are uncalibrated starting points. Print the
+test plate and copy the best-fitting values back:
+
+```sh
+python designs/fastener_test/fastener_test.py   # -> build/fastener_test/*.step, *.stl
+```
+
+## Sick of Beige boards
+
+[Sick of Beige](http://dangerousprototypes.com/docs/Sick_of_Beige_standard_PCB_sizes_v1.0)
+(Dangerous Prototypes) standard PCB sizes: rounded rectangles with an M3 hole
+4 mm in from each corner. Bus Pirate v3.6+ uses DP6037. Design a KiCad board to
+a SoB size and every case for that size fits it.
+
+```python
+from cadlib.sob import Board
+
+board = Board("DP6037")                       # 60 x 37 mm
+board.hole_locations(z=10)                    # -> Locations for screws/standoffs
+board.pcb()                                   # blank 1.6 mm board for fit checks
+board.export_dxf("edge.dxf", holes=False)     # KiCad Edge.Cuts outline
+board.export_dxf("plate.dxf", margin=2)       # acrylic plate for the laser shop
+```
+
+Sizes: DP3030, DP4040, DP5050, DP6060, DP7070, DP8080, DP5031, DP6037,
+DP7043, DP8049, DP9056, DP10062, DP10080.
+
+## SKÅDIS
+
+Hooks for parts that hang on an IKEA SKÅDIS pegboard. The back of the part is
+the XY plane at z=0, +Y is up; hooks stick out along -Z.
+
+```python
+from cadlib.skadis import Hook, slot_positions
+
+with BuildPart() as holder:
+    Box(60, 40, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    with Locations(*slot_positions(cols=2)):   # two slots, 40 mm apart
+        Hook()
+```
+
+Board dimensions in `cadlib/skadis.py` are community-measured; check them
+against a real board.
+
+## Docker / CI
+
+The `Dockerfile` builds the same pinned environment, plus the Noto Sans font
+(so engraved text is identical everywhere) and, by default, `kicad-cli`:
+
+```sh
+docker build -t cad .                    # with KiCad 10 (~3.8 GB)
+docker build -t cad:slim --target cad .  # build123d only (~1.4 GB)
+
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad \
+    python designs/fastener_test/fastener_test.py
+```
+
+The repo is mounted, not baked in; `PYTHONPATH=/work` makes `cadlib`
+importable. Pass `--build-arg KICAD_TAG=10.0.7-full` to include KiCad's 3D
+model libraries (needed to export boards with components as STEP).
+
 ## Dependencies
 
 - `requirements.in`: top-level dependencies, edited by hand
+- `pyproject.toml`: `cadlib`'s own dependencies (build123d, bd_warehouse)
 - `requirements.txt`: fully pinned lock file, generated, never edited by hand
 
 Add or upgrade a dependency:
@@ -62,13 +166,16 @@ In the design script:
 
 ```python
 from build123d import *
-from ocp_viewer import show
+from cadlib.preview import show
 
 with BuildPart() as part:
     Box(40, 30, 10)
 
 show(part)
 ```
+
+`cadlib.preview.show` does nothing when the viewer isn't running, so the same
+script runs quietly in CI. Set `OCP_PORT` if the viewer uses a different port.
 
 The camera position is kept between updates.
 
