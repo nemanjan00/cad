@@ -180,6 +180,8 @@ class Mount:
 
     # Boards to check against, (board, clearance); None: the project's default.
     fit_checks: list | None = None
+    # Name of a separate piece (export file suffix, preview label).
+    piece_name = "piece"
 
     def add(self, positions: list[Pos]) -> None:
         """Add features to the part being built (call inside BuildPart)."""
@@ -239,6 +241,7 @@ class GluedHooks(Mount):
     from its limit (~160 mm² of tenon in shear against tens of N).
     """
 
+    piece_name = "hook"
     hook: dict = field(default_factory=dict)  # Hook() arguments
     socket_depth: float = 6.0
     tenon_h: float = 9.0  # from the neck bottom up; > neck height keys it
@@ -284,7 +287,7 @@ class GluedHooks(Mount):
         # Lie on a flat side (x = -width/2): X becomes Z.
         flat = Rot(0, -90, 0) * self.piece()
         flat = flat.moved(Pos(0, 0, -flat.bounding_box().min.Z))
-        return [("hook", flat, len(positions))]
+        return [(self.piece_name, flat, len(positions))]
 
 
 def panel(
@@ -764,6 +767,7 @@ class TClips(Mount):
     anything there is cut away. Keep positions that far from side walls.
     Verified compatible with the reference clip: tools/tclip_compat.py."""
 
+    piece_name = "tclip"
     preload: float = TCLIP_PRELOAD
     handle_clearance: float = 1.0  # room around the handle's sweep in the part
     board: Board = NOMINAL
@@ -789,7 +793,7 @@ class TClips(Mount):
 
     def prints(self, positions: list[Pos]) -> list[tuple[str, Part, int]]:
         flat = self.clip()
-        return [("tclip", flat.moved(Pos(0, 0, TCLIP_T / 2)), len(positions))]
+        return [(self.piece_name, flat.moved(Pos(0, 0, TCLIP_T / 2)), len(positions))]
 
     def squeeze(self, board: Board) -> float:
         """How far the clip's bar presses into ``board``'s back (analytic)."""
@@ -924,8 +928,8 @@ class SkadisProject(Project):
         """The part and each separate piece (clip, glue-in hook) as mounted,
         as separate objects: what you'd actually hold in your hand."""
         pieces = self.MOUNT.loose(self.hooks)
-        kind = {"TClips": "tclip", "GluedHooks": "hook"}.get(type(self.MOUNT).__name__, "piece")
-        return [(self.name, self.hung)] + [(f"{kind} {i + 1}", p) for i, p in enumerate(pieces)]
+        name = self.MOUNT.piece_name
+        return [(self.name, self.hung)] + [(f"{name} {i + 1}", p) for i, p in enumerate(pieces)]
 
     def preview(self):
         return [(n, p, 1.0) for n, p in self.parts] + [("skadis", self.board, 0.4)]
