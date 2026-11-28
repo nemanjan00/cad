@@ -2,8 +2,13 @@
 
 <img src="render.svg" width="45%" alt="Pen holder hanging on a SKÅDIS board"> <img src="render_back.svg" width="45%" alt="Back of the pen holder with its hooks">
 
-Open-top cup that hangs on an IKEA SKÅDIS pegboard. Four hooks: 2 slots wide,
-2 rows 40 mm apart, so it hangs straight without tilting.
+Open-top cup that mounts on an IKEA SKÅDIS pegboard with two **T-clips**
+(compatible with the popular SKÅDIS T-clip system), one centred column, 40 mm
+apart.
+
+**Mounting:** put a clip in each seat (bar upright), push the cup flat
+against the board so the clips go through the slots, then reach into the cup
+and turn each clip **clockwise** 90° until the bar locks across the slot.
 
 First project in the repo; mainly a test of the toolchain and of
 `cadlib.skadis` hooks.
@@ -34,18 +39,18 @@ At the top of `skadis_pen_holder.py`:
 | `WALL` | 2 mm | walls and floor |
 | `CORNER_R` | 8 mm | front vertical edges |
 | `HOOK_ROWS` | 2 | 1 is enough for light loads |
-| `MOUNT` | `IntegratedHooks()` | `GluedHooks()`: no supports, 4 hooks printed flat and glued in. `TClips()` doesn't fit: the handle sweeps (~30 mm) would cut the 60 mm cup's side walls (the check refuses) |
+| `MOUNT` | `TClips()` | one centred column (handle sweeps are ~30 mm; two columns would cut the side walls). `IntegratedHooks()`: 2x2 hooks, supports under the tails. `GluedHooks()`: 2x2 hooks printed flat and glued in |
 
 ## Printing
 
 - Material: PETG HF
-- Orientation: upright, as exported (opening up)
-- Supports (`IntegratedHooks`): **needed for the hook tails only**. Tree supports, build plate
-  only; the tails start in mid-air behind the back wall.
-- Approx. 52 g
+- Cup: upright, as exported (opening up). No supports needed for the
+  T-clip seats (45° cone, short overhangs); check the seat discs' undersides
+  in the slicer.
+- Clips: **2x** `skadis_pen_holder_tclip`, flat as exported, no supports.
 
 ## Status
 
-- [ ] Printed
-- [ ] Hooks fit the SKÅDIS slots (dimensions in `cadlib/skadis.py` are
-      community-measured, not yet checked against a real board)
+- [ ] Printed (cup + 2 clips)
+- [ ] Clips go through the slots and turn clockwise to lock
+- [ ] Squeeze feels right (tight, no rattle) on the owner's boards

@@ -12,18 +12,24 @@ from functools import cached_property
 from build123d import *
 
 from cadlib.project import Render
-from cadlib.skadis import GluedHooks, IntegratedHooks, SkadisProject, slot_positions
+from cadlib.skadis import GluedHooks, IntegratedHooks, SkadisProject, TClips, slot_positions
 
 WIDTH = 60.0  # along the board (X); 2 slots are 40 mm apart
 HEIGHT = 90.0  # (Y)
 DEPTH = 45.0  # away from the board (Z)
 WALL = 2.0  # walls and floor
 CORNER_R = 8.0  # front vertical edges
-HOOK_ROWS = 2  # rows 40 mm apart; 1 is enough for light loads
-TOP_HOOK_Y = HEIGHT - 10.0  # slot center of the top row of hooks
+HOOK_ROWS = 2  # rows 40 mm apart
+# TClips(): no supports, nothing to glue; 2 clips printed flat, turned to lock.
 # IntegratedHooks(): one print, supports under the hook tails.
 # GluedHooks(): no supports; hooks printed flat and glued in.
-MOUNT = IntegratedHooks()
+MOUNT = TClips()
+if isinstance(MOUNT, TClips):
+    # A clip's handle sweeps ~30 mm: one centred column fits the 60 mm cup,
+    # two columns 40 mm apart would cut its side walls.
+    HOOK_COLS, TOP_HOOK_Y = 1, HEIGHT - 20.0
+else:
+    HOOK_COLS, TOP_HOOK_Y = 2, HEIGHT - 10.0
 
 
 class SkadisPenHolder(SkadisProject):
@@ -33,7 +39,7 @@ class SkadisPenHolder(SkadisProject):
 
     @cached_property
     def hooks(self) -> list[Pos]:
-        hooks = slot_positions(cols=2, rows=HOOK_ROWS, row_step=2)
+        hooks = slot_positions(cols=HOOK_COLS, rows=HOOK_ROWS, row_step=2)
         top = max(p.position.Y for p in hooks)
         return [Pos(0, TOP_HOOK_Y - top, 0) * p for p in hooks]
 
