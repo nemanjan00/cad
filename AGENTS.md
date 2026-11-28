@@ -84,11 +84,12 @@ Context and rules for AI coding agents working in this repo.
 | Rest offset | `MAX_REST_OFFSET` 0.5 mm, on the board the part is designed for | Hooks modelled too high passed while the part hung 3 mm lower than designed; other boards legitimately shift it |
 | Expected failures | `cadlib.CadlibError` base (CheckFailed, FontNotFound): one-line message + exit 1 | Tracebacks buried the cause in the watch loop |
 | SKÅDIS mounts | `Mount` strategy per project (`IntegratedHooks`, `GluedHooks`, `TClips`) + `SkadisProject` base | Same part, different trade-offs (supports vs gluing vs clips); mount checks, exports and panels live once in the base |
-| T-clips | Own model, compatible with the popular T-clip system: interface measured from the owner's reference clip and seat (`ref/tclip/`, gitignored); `tools/tclip_compat.py` runs the reference clip through our seat and board | Use existing clips and models; publishing their files isn't ours to do |
+| T-clips | Own model, matching the popular T-clip system's clip to STL resolution: rebuilt from the owner's reference clip and seat (`ref/tclip/`, gitignored). `tools/tclip_compat.py` compares shapes (fuzzy diff) and runs cadlib's clip through cadlib's seat; the reference mesh isn't run through the seat check (mesh booleans unreliable) | Use existing clips and models; publishing their files isn't ours to do |
 | T-clip board thickness | Judged as squeeze (bar into board back) = thickness - design thickness + preload, within `TCLIP_SQUEEZE` (-0.05..+0.5 mm); geometry checked with a clip matched to each board | A cam clip's real sensitivity: thinner rattles, thicker won't turn; a rigid collision check can't see either |
 | T-clip handle sweep | `TClips.problems()`: each sweep circle must lie inside the part's back outline | add() cuts the sweep; on a too-narrow part it silently cut the side walls |
-| T-clip turn tolerance | 2 mm³ per clip (board + seat) while turning; insert and hold strict | The clips' 0.55 mm fillets bear on slot edges modelled perfectly sharp; the reference clip itself shows 1.34 mm³ |
+| T-clip turn tolerance | 2 mm³ per clip (board + seat) while turning; insert and hold strict | The clip's R1 stem fillets bear on slot edges modelled perfectly sharp; at 90°: reference 1.34 mm³ on the board, cadlib 1.03 board + 0.13 seat |
 | Reverse-engineering STLs | `docs/stl-reversing.md` + `cadlib/mesh.py` + `tools/stl_reverse.py` | Repeatable method from the T-clip: slice, measure, hypothesise constructions, model, compare by slices (not just volumes) |
+| Pen holder mount | `TClips()`, one centred column of two | Handle sweeps (~30 mm) don't fit two columns in a 60 mm cup; no supports anywhere |
 | Separate prints | `Project.extra_parts()` -> `build/<name>/<name>_<piece>.*` with counts | Glue-in hooks and clips are printed apart from the part |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
@@ -125,6 +126,22 @@ Context and rules for AI coding agents working in this repo.
 - `watchfiles` runs its command through `PATH`: activate the venv first or
   `python` is the system one (no build123d).
 
+## Working with the owner
+
+- The owner reviews visually. When geometry is compared or changed, produce
+  labelled PNGs (slice overlays: `tools/stl_reverse.py slice ... --model`,
+  diff views, renders) and regenerate them on request. Owner's eye beats
+  volume numbers: they spotted a stem fillet difference that a boolean diff
+  reported as 0.000 mm³.
+- Doesn't want copy-paste between projects: shared behaviour goes into
+  `cadlib` (`Project`, `SkadisProject`, mounts).
+- Likes options as variants (mount strategies) rather than one hard-coded
+  choice.
+- When reverse-engineering, "identical" means identical: match the
+  reference's construction (docs/stl-reversing.md), not just its fit.
+- External reviews of commits arrive as pasted text: verify their claims,
+  fix what's right, push back with evidence where it isn't.
+
 ## Project conventions
 
 - `projects/<name>/<name>.py` + `README.md` (what, build command,
@@ -139,6 +156,30 @@ Context and rules for AI coding agents working in this repo.
 - README images: `renders()`, regenerated with `--render` and committed;
   embedded at the top of the project README.
 - Add the project to the table in the root README.
+- SKÅDIS projects subclass `cadlib.skadis.SkadisProject`: set `MOUNT`,
+  provide `hooks` (slot positions) and `hung` (part in the board frame,
+  built with `self.MOUNT.add(self.hooks)`). The base checks mounting,
+  exports separate prints (`extra_parts`), shows part and pieces as separate
+  objects (`parts`), and provides `self.board`.
+
+## Where we left off (2026-11-28)
+
+- Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
+  T-clips), `skadis_sockerbit_bracket`. None printed yet.
+- Owner to do: print `fastener_test` (set `INSERT_BRAND` first) and copy the
+  results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom
+  (`BOX_BOTTOM`, feet/ribs, rim flange); measure a SKÅDIS slot width and the
+  wall gap; print the pen holder and report how the clips feel.
+- T-clip model matches the reference at every slice; only a tiny tick at the
+  handle's bottom outer corners at z = ±2.1 remains (not chased).
+- Offered, waiting for the owner's choice:
+  - animations of the mount checks (viewer keyframes and/or GIF/SVG in READMEs)
+  - generic "box cradle" template with a table of IKEA boxes (SOCKERBIT,
+    KUGGIS, SAMLA, ...)
+  - a "new project" scaffold command with templates (SKÅDIS holder, SoB
+    case, box with lid, front panel)
+  - CI workflow (build the Docker image per run vs. publish it to GHCR)
+  - optional 0.3-0.5 mm lead-in chamfer on `InsertHole`
 
 ## Not decided yet
 
@@ -147,8 +188,11 @@ Context and rules for AI coding agents working in this repo.
 - M2 countersunk head dimensions (no ISO data; owner to measure).
 - Gridfinity: candidate is Ruudjhuu/gridfinity_build123d (MIT, GitHub only,
   unpinned build123d) as a commit-pinned git dependency. Not yet evaluated:
-  installing it was blocked pending the owner's approval. Alternative: own
-  module from the Gridfinity spec.
+  installing third-party code needs the owner's approval, and the approved
+  command also installed gfthings (which pins build123d 0.10 and would have
+  spoiled the test), so it wasn't run. Next: install only
+  gridfinity_build123d into a scratch venv. Alternative: own module from the
+  Gridfinity spec.
 - SKÅDIS: slot size, pitch and 5 mm thickness agree across several
   community sources (IKEA publishes no drawing), so they stand. `WORST` is
   5.0 x 14.8 x 5.2 from evidence (reference T-clips work on real boards:
@@ -156,9 +200,9 @@ Context and rules for AI coding agents working in this repo.
   source). Still open: the wall gap (one source: ~20 mm) and a caliper
   reading of slot width (the seat's author used 5.2 x 15.2).
 - T-clip turn tolerance (2 mm³) could be replaced by modelling ~0.5 mm
-  radii on the board's slot edges in `panel()` with a strict check. After
-  measuring, recheck the hook neck length first: on WORST (5.3 mm) the tail
-  clears the board back by only 0.1 mm.
+  radii on the board's slot edges in `panel()` with a strict check.
+- After measuring a real board, recheck the hook neck length: on WORST
+  (5.2 mm) the hook tail clears the board back by only 0.2 mm.
 - Mount check speed: ~3 s per board for the pen holder (booleans per hook
   against a local board chunk). If the watch loop gets too slow: a fast mode
   (nominal board only) locally, full check in CI.
