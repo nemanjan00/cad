@@ -7,12 +7,11 @@ Modelled in the cadlib.skadis frame (back face on XY at z=0, +Y up, hooks
 along -Z), then rotated upright for printing.
 """
 
-import sys
-from pathlib import Path
+from functools import cached_property
 
 from build123d import *
 
-from cadlib.preview import show
+from cadlib.project import CheckFailed, Project, Render
 from cadlib.skadis import Hook, check_mount, panel, slot_positions
 
 WIDTH = 60.0  # along the board (X); 2 slots are 40 mm apart
@@ -23,34 +22,53 @@ CORNER_R = 8.0  # front vertical edges
 HOOK_ROWS = 2  # rows 40 mm apart; 1 is enough for light loads
 TOP_HOOK_Y = HEIGHT - 10.0  # slot center of the top row of hooks
 
-with BuildPart() as cup:
-    Box(WIDTH, HEIGHT, DEPTH, align=(Align.CENTER, Align.MIN, Align.MIN))
-    fillet(cup.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1], CORNER_R)
-    offset(amount=-WALL, openings=cup.faces().sort_by(Axis.Y)[-1])
 
-    hooks = slot_positions(cols=2, rows=HOOK_ROWS, row_step=2)
-    top = max(p.position.Y for p in hooks)
-    hooks = [Pos(0, TOP_HOOK_Y - top, 0) * p for p in hooks]
-    with Locations(*hooks):
-        Hook()
+class SkadisPenHolder(Project):
+    """SKÅDIS pen holder."""
 
-# SKÅDIS board section around the part, slots aligned with its hooks.
-board = panel(WIDTH + 80, HEIGHT + 40, center=(0, HEIGHT / 2), anchor=(hooks[0].position.X, hooks[0].position.Y))
+    @cached_property
+    def hooks(self) -> list[Pos]:
+        hooks = slot_positions(cols=2, rows=HOOK_ROWS, row_step=2)
+        top = max(p.position.Y for p in hooks)
+        return [Pos(0, TOP_HOOK_Y - top, 0) * p for p in hooks]
 
-# Print upright: Y (up on the board) becomes Z (up on the bed).
-part = Rot(90, 0, 0) * cup.part
-part = part.moved(Pos(0, 0, -part.bounding_box().min.Z))
+    @cached_property
+    def cup(self) -> Part:
+        """The part in the board frame (as hung)."""
+        with BuildPart() as cup:
+            Box(WIDTH, HEIGHT, DEPTH, align=(Align.CENTER, Align.MIN, Align.MIN))
+            fillet(cup.edges().filter_by(Axis.Y).group_by(Axis.Z)[-1], CORNER_R)
+            offset(amount=-WALL, openings=cup.faces().sort_by(Axis.Y)[-1])
+            with Locations(*self.hooks):
+                Hook()
+        return cup.part
+
+    @cached_property
+    def board(self) -> Part:
+        """SKÅDIS board section around the part, slots aligned with its hooks."""
+        anchor = self.hooks[0].position
+        return panel(WIDTH + 80, HEIGHT + 40, center=(0, HEIGHT / 2), anchor=(anchor.X, anchor.Y))
+
+    def build(self) -> Part:
+        # Print upright: Y (up on the board) becomes Z (up on the bed).
+        part = Rot(90, 0, 0) * self.cup
+        return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
+
+    def check(self) -> None:
+        fit = check_mount(self.cup, self.board)
+        print("SKÅDIS fit (overlap mm³ per phase):", fit)
+        if any(fit.values()):
+            raise CheckFailed(f"collides with the SKÅDIS board: {fit}")
+
+    def preview(self):
+        return [("pen holder", self.cup, 1.0), ("skadis", self.board, 0.4)]
+
+    def renders(self) -> list[Render]:
+        return [
+            Render("render.svg", [self.cup, self.board], direction=(0.9, 0.5, 1.6), up=(0, 1, 0)),
+            Render("render_back.svg", self.cup, direction=(-1.2, 0.4, -1.4), up=(0, 1, 0)),
+        ]
+
 
 if __name__ == "__main__":
-    fit = check_mount(cup.part, board)
-    print("SKÅDIS fit (overlap mm³ per phase):", fit)
-    if any(fit.values()):
-        sys.exit("collides with the SKÅDIS board")
-
-    out = Path(__file__).resolve().parents[2] / "build" / "skadis_pen_holder"
-    out.mkdir(parents=True, exist_ok=True)
-    export_step(part, out / "skadis_pen_holder.step")
-    export_stl(part, out / "skadis_pen_holder.stl")
-    print(f"exported to {out}")
-    # Preview in the board frame, hung on the panel.
-    show(cup.part, board, names=["pen holder", "skadis"], alphas=[1.0, 0.4])
+    SkadisPenHolder.main()

@@ -1,0 +1,128 @@
+"""Base class for projects: build, check, export, render, preview.
+
+A project subclasses ``Project`` and implements ``build()``; everything else
+has a default. Running the script does the whole pipeline:
+
+    class PenHolder(Project):
+        def build(self) -> Part:
+            ...
+            return part  # in print orientation
+
+    if __name__ == "__main__":
+        PenHolder.main()
+
+    python projects/<name>/<name>.py            # check, export to build/<name>/, preview
+    python projects/<name>/<name>.py --render   # also write README renders
+
+The project name and directory come from the script's location
+(``projects/<name>/<name>.py``). Geometry is built lazily on first access of
+``part``, so importing a project module is cheap.
+"""
+
+import argparse
+import sys
+from dataclasses import dataclass
+from functools import cached_property
+from pathlib import Path
+
+from build123d import Part, Shape, export_step, export_stl
+
+from cadlib.preview import show
+from cadlib.render import ISO, render_svg
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+class CheckFailed(Exception):
+    """Raised from ``Project.check()`` when the design is not usable."""
+
+
+@dataclass
+class Render:
+    """One README image, written next to the project's README."""
+
+    file: str
+    shapes: Shape | list[Shape]
+    direction: tuple[float, float, float] = ISO
+    up: tuple[float, float, float] = (0, 0, 1)
+    width_px: int = 480
+    hidden: bool = False
+
+
+class Project:
+    _file: Path
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        # The defining script, captured at class creation; works however the
+        # module was loaded (run as a script, imported, loaded from a spec).
+        cls._file = Path(sys._getframe(1).f_globals["__file__"]).resolve()
+
+    def build(self) -> Part:
+        """Return the part to export, in print orientation."""
+        raise NotImplementedError
+
+    def check(self) -> None:
+        """Validate the design; raise CheckFailed to fail the build (and CI)."""
+
+    def preview(self) -> list[tuple[str, Shape, float]]:
+        """What to send to the viewer: (name, shape, alpha)."""
+        return [(self.name, self.part, 1.0)]
+
+    def renders(self) -> list[Render]:
+        """README images. Default: one isometric view of the part."""
+        return [Render("render.svg", self.part)]
+
+    # --- pipeline ---------------------------------------------------------
+
+    @cached_property
+    def part(self) -> Part:
+        return self.build()
+
+    @property
+    def directory(self) -> Path:
+        return self._file.parent
+
+    @property
+    def name(self) -> str:
+        return self.directory.name
+
+    @property
+    def build_dir(self) -> Path:
+        return REPO / "build" / self.name
+
+    def export(self) -> None:
+        self.build_dir.mkdir(parents=True, exist_ok=True)
+        export_step(self.part, self.build_dir / f"{self.name}.step")
+        export_stl(self.part, self.build_dir / f"{self.name}.stl")
+        print(f"exported to {self.build_dir}")
+
+    def render(self) -> None:
+        # Writes into the project directory: on request only, since a watcher
+        # on that directory would otherwise re-run forever.
+        for r in self.renders():
+            render_svg(r.shapes, self.directory / r.file, r.direction, r.up, r.width_px, r.hidden)
+        print(f"rendered to {self.directory}")
+
+    def show(self) -> None:
+        items = self.preview()
+        show(*[s for _, s, _ in items], names=[n for n, _, _ in items],
+             alphas=[a for _, _, a in items])
+
+    @classmethod
+    def main(cls, argv: list[str] | None = None) -> None:
+        parser = argparse.ArgumentParser(description=cls.__doc__)
+        parser.add_argument("--render", action="store_true", help="write README renders")
+        parser.add_argument("--no-show", action="store_true", help="don't send to the viewer")
+        args = parser.parse_args(argv)
+
+        project = cls()
+        try:
+            project.check()
+        except CheckFailed as e:
+            sys.exit(f"{project.name}: check failed: {e}")
+        project.export()
+        if args.render:
+            project.render()
+        if not args.no_show:
+            project.show()

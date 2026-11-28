@@ -12,12 +12,10 @@ Clearance holes are tested without heads; set SCREW_HEAD the same way on a
 real part.
 """
 
-from pathlib import Path
-
 from build123d import *
 
 from cadlib.fasteners import ClearanceHole, InsertHole, NutTrap, insert, nut, screw
-from cadlib.preview import show
+from cadlib.project import Project, Render
 
 BASE = 4.0  # plate thickness
 BOSS_H = 8.0  # insert rows stand on bosses so the insert has full depth
@@ -56,41 +54,44 @@ def hole_pos(row: int, col: int) -> tuple[float, float]:
     return x, y
 
 
-with BuildPart() as coupon:
-    Box(WIDTH, DEPTH, BASE, align=(Align.CENTER, Align.CENTER, Align.MIN))
+class FastenerTest(Project):
+    """Fastener tolerance test plate."""
 
-    for r, (label, size, kind, adjustments) in enumerate(ROWS):
-        top = BOSS_H if kind == "insert" else BASE
-        for c, adj in enumerate(adjustments):
-            x, y = hole_pos(r, c)
-            if kind == "insert":
-                with Locations((x, y, 0)):
-                    Cylinder(BOSS_D / 2, BOSS_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            with Locations((x, y, top)):
-                if kind == "hole":
-                    ClearanceHole(screw(size, 10), head=False, extra=adj)
-                elif kind == "nut":
-                    NutTrap(nut(size), extra=adj)
-                    ClearanceHole(screw(size, 10), head=False)
-                else:
-                    InsertHole(insert(INSERTS[size]), extra=adj)
+    def build(self) -> Part:
+        with BuildPart() as coupon:
+            Box(WIDTH, DEPTH, BASE, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
-        # Engraved labels on the plate top.
-        _, y = hole_pos(r, 0)
-        with BuildSketch(Plane.XY.offset(BASE)) as labels:
-            with Locations((-WIDTH / 2 + 2, y)):
-                Text(label, TEXT, font=FONT, align=(Align.MIN, Align.CENTER))
-            for c, adj in enumerate(adjustments):
-                x, _ = hole_pos(r, c)
-                with Locations((x, y - PITCH_Y / 2 + TEXT / 2 + 0.3)):
-                    Text(fmt(adj), TEXT * 0.8, font=FONT, align=(Align.CENTER, Align.CENTER))
-        extrude(amount=-ENGRAVE, mode=Mode.SUBTRACT)
+            for r, (label, size, kind, adjustments) in enumerate(ROWS):
+                top = BOSS_H if kind == "insert" else BASE
+                for c, adj in enumerate(adjustments):
+                    x, y = hole_pos(r, c)
+                    if kind == "insert":
+                        with Locations((x, y, 0)):
+                            Cylinder(BOSS_D / 2, BOSS_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                    with Locations((x, y, top)):
+                        if kind == "hole":
+                            ClearanceHole(screw(size, 10), head=False, extra=adj)
+                        elif kind == "nut":
+                            NutTrap(nut(size), extra=adj)
+                            ClearanceHole(screw(size, 10), head=False)
+                        else:
+                            InsertHole(insert(INSERTS[size]), extra=adj)
+
+                # Engraved labels on the plate top.
+                _, y = hole_pos(r, 0)
+                with BuildSketch(Plane.XY.offset(BASE)) as labels:
+                    with Locations((-WIDTH / 2 + 2, y)):
+                        Text(label, TEXT, font=FONT, align=(Align.MIN, Align.CENTER))
+                    for c, adj in enumerate(adjustments):
+                        x, _ = hole_pos(r, c)
+                        with Locations((x, y - PITCH_Y / 2 + TEXT / 2 + 0.3)):
+                            Text(fmt(adj), TEXT * 0.8, font=FONT, align=(Align.CENTER, Align.CENTER))
+                extrude(amount=-ENGRAVE, mode=Mode.SUBTRACT)
+        return coupon.part
+
+    def renders(self) -> list[Render]:
+        return [Render("render.svg", self.part, direction=(-0.5, -1, 1.6), width_px=520)]
 
 
 if __name__ == "__main__":
-    out = Path(__file__).resolve().parents[2] / "build" / "fastener_test"
-    out.mkdir(parents=True, exist_ok=True)
-    export_step(coupon.part, out / "fastener_test.step")
-    export_stl(coupon.part, out / "fastener_test.stl")
-    print(f"exported to {out}")
-    show(coupon)
+    FastenerTest.main()

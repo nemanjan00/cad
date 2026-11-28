@@ -7,6 +7,10 @@ Context and rules for AI coding agents working in this repo.
 - **Everything lives in the repo.** Do not use agent-side memory. If
   something is worth remembering (a preference, a decision, a printer quirk),
   add it to this file or the README and commit it.
+- **Commit and push after every meaningful change** (a working feature, fix,
+  refactor or doc update), without waiting to be asked. One logical change
+  per commit; run the affected projects first, and never push something
+  that fails. Check the public-repo rules below before every push.
 - **Make decisions with the owner.** The owner is learning build123d and wants to
   understand and choose the architecture. When there are real alternatives,
   explain the trade-offs and ask; don't silently pick a layout, framework or
@@ -106,9 +110,14 @@ Context and rules for AI coding agents working in this repo.
 - `projects/<name>/<name>.py` + `README.md` (what, build command,
   parameters table, print settings, status checklist).
 - Parameters as UPPER_CASE constants at the top of the script.
-- Under `if __name__ == "__main__":` run checks (exit non-zero on failure),
-  export STEP + STL to `build/<name>/`, then `cadlib.preview.show()`.
-- Export in print orientation; preview may use the modelling frame.
+- One `cadlib.project.Project` subclass per project; the script ends with
+  `if __name__ == "__main__": <Class>.main()`. No per-project copies of
+  export/render/preview code: shared behaviour goes into `Project`.
+- `build()` returns the part in print orientation; intermediate geometry
+  (e.g. the part in the SKÅDIS frame, the test panel) as `cached_property`.
+- `check()` raises `CheckFailed` for anything that makes the design unusable.
+- README images: `renders()`, regenerated with `--render` and committed;
+  embedded at the top of the project README.
 - Add the project to the table in the root README.
 
 ## Not decided yet

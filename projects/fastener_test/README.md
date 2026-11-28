@@ -1,5 +1,7 @@
 # Fastener tolerance test
 
+<img src="render.svg" width="60%" alt="Fastener tolerance test plate">
+
 Calibration plate for the values in `cadlib/tolerances.py`. Each row tests
 one cavity type at five diameter adjustments, engraved under each hole (mm):
 
@@ -15,7 +17,8 @@ CNC Kitchen, M3x5.7 and M2x3). Set it to the inserts in stock first.
 ## Build
 
 ```sh
-python projects/fastener_test/fastener_test.py
+python projects/fastener_test/fastener_test.py            # export, preview
+python projects/fastener_test/fastener_test.py --render   # also update the image above
 # -> build/fastener_test/fastener_test.{step,stl}
 ```
 

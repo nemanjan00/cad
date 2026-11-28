@@ -1,5 +1,7 @@
 # SKÅDIS pen holder
 
+<img src="render.svg" width="45%" alt="Pen holder hanging on a SKÅDIS board"> <img src="render_back.svg" width="45%" alt="Back of the pen holder with its hooks">
+
 Open-top cup that hangs on an IKEA SKÅDIS pegboard. Four hooks: 2 slots wide,
 2 rows 40 mm apart, so it hangs straight without tilting.
 
@@ -9,9 +11,12 @@ First project in the repo; mainly a test of the toolchain and of
 ## Build
 
 ```sh
-python projects/skadis_pen_holder/skadis_pen_holder.py
+python projects/skadis_pen_holder/skadis_pen_holder.py            # check fit, export, preview
+python projects/skadis_pen_holder/skadis_pen_holder.py --render   # also update the images above
 # -> build/skadis_pen_holder/skadis_pen_holder.{step,stl}
 ```
+
+Fails (exit 1) if the part would collide with the board while mounting.
 
 ## Parameters
 

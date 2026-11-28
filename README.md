@@ -28,6 +28,8 @@ cadlib/          shared library (installable package, see pyproject.toml)
   fasteners.py   screws, nuts, heat-set inserts and their cavities
   tolerances.py  printer/material fit adjustments; the one place to tune
   preview.py     show() that's a no-op when the viewer isn't running
+  project.py     Project base class: build/check/export/render/preview pipeline
+  render.py      SVG line-drawing renders for READMEs
   sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
@@ -115,6 +117,38 @@ check_mount(holder.part, board)                # {'insert': 0.0, 'drop': 0.0, 'h
 
 Board dimensions in `cadlib/skadis.py` are community-measured; check them
 against a real board.
+
+## Writing a project
+
+Subclass `cadlib.project.Project`; only `build()` is required:
+
+```python
+from build123d import *
+from cadlib.project import CheckFailed, Project, Render
+
+class Thing(Project):
+    """One-line description (shown in --help)."""
+
+    def build(self) -> Part:          # the part to export, in print orientation
+        ...
+
+    def check(self):                  # optional: raise CheckFailed -> exit 1
+        ...
+
+    def preview(self):                # optional: [(name, shape, alpha)] for the viewer
+        ...
+
+    def renders(self):                # optional: README images (default: one iso view)
+        return [Render("render.svg", self.part)]
+
+if __name__ == "__main__":
+    Thing.main()
+```
+
+Running the script checks, exports STEP/STL to `build/<name>/` and previews;
+`--render` also writes the README images next to the project's README
+(only on request: writing into a watched directory would make watchfiles
+loop); `--no-show` skips the viewer.
 
 ## Projects
 
