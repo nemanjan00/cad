@@ -56,6 +56,9 @@ class Project:
         super().__init_subclass__(**kwargs)
         # The defining script, captured at class creation; works however the
         # module was loaded (run as a script, imported, loaded from a spec).
+        # Frame 1 is the class body only while Project is the direct base: an
+        # intermediate base with its own __init_subclass__ calling super()
+        # would shift it by one and must pass the right file itself.
         cls._file = Path(sys._getframe(1).f_globals["__file__"]).resolve()
 
     def build(self) -> Part:

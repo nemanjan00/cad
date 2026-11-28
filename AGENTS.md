@@ -82,6 +82,7 @@ Context and rules for AI coding agents working in this repo.
 | Board variants | `Board` dataclass, `NOMINAL` + `WORST`; projects check (NOMINAL, clearance 0.2) and (WORST, 0) | Real gaps on a nominal board; still fits on a bad one. WORST + clearance is too strict (slot narrower than the hook) |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
+| Fonts | Noto Sans, resolved to a file by `cadlib.fonts` (hard error if missing), installed from the distro, not committed | Silent font fallback changed geometry on a reviewer's machine; OFL fonts can't go in a CC0 repo |
 | CI image | `Dockerfile`: `cad` target (python:3.13-slim) and default `kicad` target (kicad/kicad + uv-installed Python 3.13) | One pinned environment for CI; Noto Sans from the distro gives identical text geometry to local builds |
 
 ## Fastener stock
@@ -99,8 +100,10 @@ Context and rules for AI coding agents working in this repo.
 - ISO 10642 starts at M3: there is no M2 hex countersunk in bd_warehouse. M2
   "ISO 10642" screws sold online aren't standard; measure them before
   modelling.
-- `Text()` defaults to Arial, which isn't on most Linux systems; the
-  fallback font is unpredictable. Always pass `font=`.
+- `Text(font=...)` silently falls back to another installed font when the
+  requested one is missing, changing geometry, exports and renders. Always
+  use `Text(..., font_path=cadlib.fonts.path("Noto Sans"))`, which fails if
+  the font isn't installed. Don't commit font files (OFL vs CC0).
 - System fontconfig may print a flood of warnings when `Text` is used; they
   are harmless and come from the host, not the repo.
 - `Plane.XY.reverse()` flips Y as well as Z. Fine for symmetric profiles;
@@ -134,8 +137,8 @@ Context and rules for AI coding agents working in this repo.
   module from the Gridfinity spec.
 - SKÅDIS slot size, pitch, board thickness and wall gap: owner to measure a
   real board; `WORST` is a guess (slots -0.3 mm, board +0.3 mm).
-- Font: "Noto Sans" (installed locally and in the Docker image via
-  fonts-noto-core). Fine unless a specific panel-label font is wanted.
+- CI workflow: renders are byte-identical between local and the Docker
+  image, so CI can run `--render` and fail on `git diff --exit-code projects/`.
 - Whether generated exports (STEP/STL/DXF) are committed or built in CI
   (currently written to gitignored `build/`).
 - CI pipeline itself (the Docker image exists; no workflow yet).

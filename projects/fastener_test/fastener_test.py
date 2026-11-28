@@ -14,6 +14,7 @@ real part.
 
 from build123d import *
 
+from cadlib import fonts
 from cadlib.fasteners import ClearanceHole, InsertHole, NutTrap, insert, nut, screw
 from cadlib.project import Project, Render
 
@@ -25,7 +26,7 @@ PITCH_Y = 15.0
 LABEL_W = 20.0  # left margin for row names
 TEXT = 2.6
 ENGRAVE = 0.4
-FONT = "Noto Sans"  # system font; see AGENTS.md "Not decided yet"
+FONT = "Noto Sans"  # must be installed; resolved by cadlib.fonts (no silent fallback)
 
 INSERTS = {"M3": "M3-0.5-5.7", "M2": "M2-0.4-3"}  # cadlib.fasteners.INSERT_BRAND sizes
 
@@ -81,11 +82,11 @@ class FastenerTest(Project):
                 _, y = hole_pos(r, 0)
                 with BuildSketch(Plane.XY.offset(BASE)) as labels:
                     with Locations((-WIDTH / 2 + 2, y)):
-                        Text(label, TEXT, font=FONT, align=(Align.MIN, Align.CENTER))
+                        Text(label, TEXT, font_path=fonts.path(FONT), align=(Align.MIN, Align.CENTER))
                     for c, adj in enumerate(adjustments):
                         x, _ = hole_pos(r, c)
                         with Locations((x, y - PITCH_Y / 2 + TEXT / 2 + 0.3)):
-                            Text(fmt(adj), TEXT * 0.8, font=FONT, align=(Align.CENTER, Align.CENTER))
+                            Text(fmt(adj), TEXT * 0.8, font_path=fonts.path(FONT), align=(Align.CENTER, Align.CENTER))
                 extrude(amount=-ENGRAVE, mode=Mode.SUBTRACT)
         return coupon.part
 

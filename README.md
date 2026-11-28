@@ -9,6 +9,8 @@ and enclosures around KiCad boards.
 - Python **3.13** (build123d's OCP kernel has no 3.14 wheels yet)
 - `uv` (only needed to regenerate the lock file)
 - KiCad 10 with `kicad-cli` on `PATH` (only for PCB integration)
+- Noto Sans and fontconfig (for engraved text: `noto-fonts` on Arch,
+  `fonts-noto-core` on Debian/Ubuntu); a missing font is an error
 
 ## Setup
 
@@ -30,6 +32,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   preview.py     show() that's a no-op when the viewer isn't running
   project.py     Project base class: build/check/export/render/preview pipeline
   render.py      SVG line-drawing renders for READMEs
+  fonts.py       font name -> file, error if missing (no silent fallback)
   sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/

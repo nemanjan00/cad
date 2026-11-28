@@ -49,12 +49,16 @@ def render_svg(
 
 def _finish(path: Path, width_px: int) -> None:
     """Pixel size instead of mm (sensible README size) and a white background."""
+    # Depends on ExportSVG's exact output; fail loudly if an upgrade changes it.
     text = path.read_text()
-    x, y, w, h = map(float, re.search(r'viewBox="([^"]+)"', text).group(1).split())
+    viewbox = re.search(r'viewBox="([^"]+)"', text)
+    assert viewbox, f"{path}: no viewBox in ExportSVG output"
+    x, y, w, h = map(float, viewbox.group(1).split())
     height_px = round(width_px * h / w)
-    text = re.sub(r'width="[^"]+mm" height="[^"]+mm"',
-                  f'width="{width_px}" height="{height_px}"', text, count=1)
-    text = re.sub(r"(<svg[^>]*>)",
-                  rf'\1\n  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="white" />',
-                  text, count=1)
+    text, n_size = re.subn(r'width="[^"]+mm" height="[^"]+mm"',
+                           f'width="{width_px}" height="{height_px}"', text, count=1)
+    text, n_bg = re.subn(r"(<svg[^>]*>)",
+                         rf'\1\n  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="white" />',
+                         text, count=1)
+    assert n_size == 1 and n_bg == 1, f"{path}: unexpected ExportSVG output format"
     path.write_text(text)
