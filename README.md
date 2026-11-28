@@ -92,3 +92,7 @@ kicad-cli pcb export dxf  board.kicad_pcb -l Edge.Cuts -o outline.dxf
 ```
 
 In the other direction, a build123d DXF export can be imported into KiCad as an `Edge.Cuts` board outline.
+
+## License
+
+[CC0 1.0](LICENSE): public domain. Do whatever you want with it; no credit required.

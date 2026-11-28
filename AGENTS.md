@@ -16,6 +16,14 @@ Context and rules for AI coding agents working in this repo.
   HTTP server.
 - Reproducible: everything runs from `.venv` built from `requirements.txt`,
   so it can run in CI.
+- **This repo is public** and released under CC0 (public domain). Never commit:
+  - secrets, tokens, or private hostnames/IPs, including in comments, CI
+    config and example commands
+  - third-party files whose license is incompatible with CC0 or unclear:
+    vendor STEP models, KiCad library 3D models, datasheet drawings. Reference
+    them by URL, or fetch them at build time, and ask the owner first.
+  - anything the owner hasn't explicitly marked as fine to publish (photos,
+    device serials, client or work-related designs)
 
 ## Owner profile
 
@@ -50,6 +58,7 @@ Context and rules for AI coding agents working in this repo.
 
 | Decision | Choice | Why |
 |----------|--------|-----|
+| License | CC0 1.0 | Most permissive possible: no conditions, no credit required. Unlike the Unlicense/WTFPL, CC0 falls back to an anything-goes license where rights can't be waived (EU) |
 | CAD library | build123d | STEP import/export, real B-rep kernel (OCP); OpenSCAD lacked this |
 | Python | 3.13, documented in README (no `.tool-versions`) | OCP has no 3.14 wheels |
 | Dependency pinning | `requirements.in` → `uv pip compile` → `requirements.txt` | Hand-picked dependencies kept separate from the full pinned lock |
