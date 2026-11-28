@@ -8,7 +8,7 @@
 # cadlib importable without installing it, so nothing is written into the
 # checkout as root).
 #
-#   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad python designs/<name>/<name>.py
+#   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad python projects/<name>/<name>.py
 
 ARG PYTHON_VERSION=3.13.12
 ARG KICAD_TAG=10.0.7

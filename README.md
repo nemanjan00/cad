@@ -30,7 +30,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   preview.py     show() that's a no-op when the viewer isn't running
   sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
-designs/<name>/  one directory per design; scripts export to build/<name>/
+projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
 build/           generated STEP/STL output (gitignored)
 ```
 
@@ -64,7 +64,7 @@ The values in `cadlib/tolerances.py` are uncalibrated starting points. Print the
 test plate and copy the best-fitting values back:
 
 ```sh
-python designs/fastener_test/fastener_test.py   # -> build/fastener_test/*.step, *.stl
+python projects/fastener_test/fastener_test.py   # -> build/fastener_test/*.step, *.stl
 ```
 
 ## Sick of Beige boards
@@ -93,16 +93,35 @@ Hooks for parts that hang on an IKEA SKÅDIS pegboard. The back of the part is
 the XY plane at z=0, +Y is up; hooks stick out along -Z.
 
 ```python
-from cadlib.skadis import Hook, slot_positions
+from cadlib.skadis import Hook, check_mount, panel, slot_positions
 
 with BuildPart() as holder:
     Box(60, 40, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
     with Locations(*slot_positions(cols=2)):   # two slots, 40 mm apart
         Hook()
+
+board = panel(120, 80, anchor=(20, 0))         # board section, slot at (20, 0)
+check_mount(holder.part, board)                # {'insert': 0.0, 'drop': 0.0, 'hung': 0.0}
 ```
+
+- `slot_positions(cols, rows, row_step=2)` gives a rectangular hook grid with
+  rows 40 mm apart; `row_step=1` uses the staggered rows in between.
+- `panel()` is a board section with rounded slots, in the same frame as the
+  part, so a part modelled with hooks is already hung on it. Use it in
+  `show(part, board)` and for collision checks.
+- `check_mount()` lifts the part, pushes it straight in, drops it, and
+  reports the worst overlap with the board in each phase (mm³). Projects
+  exit non-zero on a collision, so CI catches parts that won't mount.
 
 Board dimensions in `cadlib/skadis.py` are community-measured; check them
 against a real board.
+
+## Projects
+
+| Project | What |
+|---------|------|
+| [fastener_test](projects/fastener_test/) | tolerance calibration plate for M2/M3 holes, nuts, inserts |
+| [skadis_pen_holder](projects/skadis_pen_holder/) | pen cup for SKÅDIS, with mount collision check |
 
 ## Docker / CI
 
@@ -114,7 +133,7 @@ docker build -t cad .                    # with KiCad 10 (~3.8 GB)
 docker build -t cad:slim --target cad .  # build123d only (~1.4 GB)
 
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad \
-    python designs/fastener_test/fastener_test.py
+    python projects/fastener_test/fastener_test.py
 ```
 
 The repo is mounted, not baked in; `PYTHONPATH=/work` makes `cadlib`
@@ -156,10 +175,11 @@ server. Scripts push models to it with `show()` and the browser updates live.
 
 3. Open <http://localhost:3939> locally.
 
-4. Re-run a design on every save:
+4. Re-run a project on every save (with the venv activated: watchfiles runs
+   the command through `PATH`, so `python` must be the venv's):
 
    ```sh
-   watchfiles 'python path/to/design.py' path/to/
+   watchfiles 'python projects/<name>/<name>.py' projects/<name>/ cadlib/
    ```
 
 In the design script:

@@ -4,7 +4,7 @@ All values are in mm and are added to a *diameter* (or across-flats width):
 positive makes a cavity bigger. They apply on top of nominal ISO dimensions.
 
 UNCALIBRATED: these are common FDM starting points, not measured values for
-the X2D + PETG HF. Print designs/fastener_test and replace them with what fits.
+the X2D + PETG HF. Print projects/fastener_test and replace them with what fits.
 """
 
 # Extra diameter for screw clearance holes (on top of ISO 273 fit).
