@@ -95,6 +95,8 @@ Context and rules for AI coding agents working in this repo.
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
 | Fonts | Noto Sans, resolved to a file by `cadlib.fonts` (hard error if missing), installed from the distro, not committed | Silent font fallback changed geometry on a reviewer's machine; OFL fonts can't go in a CC0 repo |
 | CI image | `Dockerfile`: `cad` target (python:3.13-slim) and default `kicad` target (kicad/kicad + uv-installed Python 3.13) | One pinned environment for CI; Noto Sans from the distro gives identical text geometry to local builds |
+| RFID dispenser exit slot | Card as a parameter with a thickness *range*; slot auto = midpoint of t_max and 2 t_min on the layer grid; checked geometrically (thickest card sweeps out, two thinnest hit the front wall) | The slot is the one dimension that makes or breaks the part; a 0.1 mm slicer rounding decides between doubles and jams |
+| RFID dispenser front stop | Full-width lintel (a bridge) above the slot, fill window above it | A bridge anchored at both ends sags less than the corner stubs of the OpenSCAD version (cantilevers) and catches the card along its whole straight edge |
 
 ## Fastener stock
 
@@ -165,8 +167,9 @@ Context and rules for AI coding agents working in this repo.
 ## Where we left off (2026-11-28)
 
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
-  T-clips), `skadis_sockerbit_bracket`. None printed yet.
-- Owner to do: print `fastener_test` (set `INSERT_BRAND` first) and copy the
+  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`. None printed yet.
+- Owner to do: measure the RFID cards (`CARD` thickness range in
+  `rfid-dispenser`); print `fastener_test` (set `INSERT_BRAND` first) and copy the
   results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom
   (`BOX_BOTTOM`, feet/ribs, rim flange); measure a SKÅDIS board's
   **thickness** (decides whether T-clips turn: WORST 5.2 mm squeezes +0.48
