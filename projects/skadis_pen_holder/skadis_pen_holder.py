@@ -12,7 +12,7 @@ from functools import cached_property
 from build123d import *
 
 from cadlib.project import CheckFailed, Project, Render
-from cadlib.skadis import Hook, check_mount, panel, slot_positions
+from cadlib.skadis import NOMINAL, WORST, Board, Hook, check_mount, panel, slot_positions
 
 WIDTH = 60.0  # along the board (X); 2 slots are 40 mm apart
 HEIGHT = 90.0  # (Y)
@@ -21,6 +21,8 @@ WALL = 2.0  # walls and floor
 CORNER_R = 8.0  # front vertical edges
 HOOK_ROWS = 2  # rows 40 mm apart; 1 is enough for light loads
 TOP_HOOK_Y = HEIGHT - 10.0  # slot center of the top row of hooks
+# Mount checks: a real gap on a nominal board, and at least a fit on a worst-case one.
+FIT_CHECKS = [(NOMINAL, 0.2), (WORST, 0.0)]  # (board, clearance mm)
 
 
 class SkadisPenHolder(Project):
@@ -43,11 +45,16 @@ class SkadisPenHolder(Project):
                 Hook()
         return cup.part
 
-    @cached_property
-    def board(self) -> Part:
+    def panel(self, board: Board = NOMINAL, clearance: float = 0.0, wall: bool = True) -> Part:
         """SKÅDIS board section around the part, slots aligned with its hooks."""
         anchor = self.hooks[0].position
-        return panel(WIDTH + 80, HEIGHT + 40, center=(0, HEIGHT / 2), anchor=(anchor.X, anchor.Y))
+        return panel(WIDTH + 80, HEIGHT + 40, center=(0, HEIGHT / 2), anchor=(anchor.X, anchor.Y),
+                     board=board, clearance=clearance, wall=wall)
+
+    @cached_property
+    def board(self) -> Part:
+        """For preview and renders: nominal board, no wall."""
+        return self.panel(wall=False)
 
     def build(self) -> Part:
         # Print upright: Y (up on the board) becomes Z (up on the bed).
@@ -55,10 +62,12 @@ class SkadisPenHolder(Project):
         return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
 
     def check(self) -> None:
-        fit = check_mount(self.cup, self.board)
-        print("SKÅDIS fit (overlap mm³ per phase):", fit)
-        if any(fit.values()):
-            raise CheckFailed(f"collides with the SKÅDIS board: {fit}")
+        for board, clearance in FIT_CHECKS:
+            result = check_mount(self.cup, self.panel(board, clearance))
+            label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
+            print(f"SKÅDIS {label}: {result}")
+            if not result.ok():
+                raise CheckFailed(f"won't mount on {label}: {result}")
 
     def preview(self):
         return [("pen holder", self.cup, 1.0), ("skadis", self.board, 0.4)]

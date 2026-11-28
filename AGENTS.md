@@ -77,7 +77,10 @@ Context and rules for AI coding agents working in this repo.
 | DP9056 | 90 x 56 | The suf_sob.pretty footprint draws 90 x 58 (asymmetric, looks like a drawing error); name, retail listings and the golden-ratio series say 56 |
 | SKÅDIS | Own module (`cadlib/skadis.py`) | No maintained build123d library exists |
 | SKÅDIS hooks | Stadium-shaped front profile, round-bottomed neck | Slots have rounded ends: a flat-bottomed neck digs into them (caught by `check_mount`) and a rectangular hook won't pass straight through |
-| Mount verification | `check_mount()` against `panel()` in every SKÅDIS project; script exits non-zero on collision | Fit is checked in CI, not discovered after printing |
+| Mount verification | `check_mount()` against `panel()` in every SKÅDIS project; script exits non-zero on failure | Fit is checked in CI, not discovered after printing |
+| Mount metric | Lift window >= 1.5 mm (`MIN_LIFT_WINDOW`), plus a clean rest position | Zero overlap at one lift isn't usable: the default hook used to mount only within 0.5-0.7 mm of lift. Default `tail_drop` 6 and a round neck top give 4 mm |
+| Board variants | `Board` dataclass, `NOMINAL` + `WORST`; projects check (NOMINAL, clearance 0.2) and (WORST, 0) | Real gaps on a nominal board; still fits on a bad one. WORST + clearance is too strict (slot narrower than the hook) |
+| Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
 | CI image | `Dockerfile`: `cad` target (python:3.13-slim) and default `kicad` target (kicad/kicad + uv-installed Python 3.13) | One pinned environment for CI; Noto Sans from the distro gives identical text geometry to local builds |
 
@@ -129,7 +132,8 @@ Context and rules for AI coding agents working in this repo.
   unpinned build123d) as a commit-pinned git dependency. Not yet evaluated:
   installing it was blocked pending the owner's approval. Alternative: own
   module from the Gridfinity spec.
-- SKÅDIS slot size, pitch and board thickness: owner to measure a real board.
+- SKÅDIS slot size, pitch, board thickness and wall gap: owner to measure a
+  real board; `WORST` is a guess (slots -0.3 mm, board +0.3 mm).
 - Font: "Noto Sans" (installed locally and in the Docker image via
   fonts-noto-core). Fine unless a specific panel-label font is wanted.
 - Whether generated exports (STEP/STL/DXF) are committed or built in CI

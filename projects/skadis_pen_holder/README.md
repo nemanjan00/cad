@@ -16,7 +16,9 @@ python projects/skadis_pen_holder/skadis_pen_holder.py --render   # also update 
 # -> build/skadis_pen_holder/skadis_pen_holder.{step,stl}
 ```
 
-Fails (exit 1) if the part would collide with the board while mounting.
+Fails (exit 1) unless it mounts cleanly on a nominal board with 0.2 mm clearance
+and on a worst-case board, each with a lift window of at least 1.5 mm (see
+`cadlib.skadis.check_mount`). Currently: 3.78 mm and 3.68 mm.
 
 ## Parameters
 

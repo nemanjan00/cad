@@ -1,12 +1,16 @@
-"""IKEA SKÅDIS pegboard: slot grid, hooks, and a test panel for fit checks.
+"""IKEA SKÅDIS pegboard: slot grid, hooks, a test panel and mount checks.
 
 Slots are vertical 5 x 15 mm with rounded ends, 40 mm apart along a row;
 every other row is shifted 20 mm in X and rows are 20 mm apart, so the
 pattern is a diagonal grid on a 20 mm pitch.
 
-UNVERIFIED: slot size, pitch and board thickness are community-measured
-(https://pegboardly.com/skadis/skadis-sizes-and-dimensions,
-https://www.printables.com/model/228663). Measure a real board and fix here.
+Board dimensions live in a ``Board`` (``NOMINAL``, ``WORST``) so checks can
+run against several boards.
+
+UNVERIFIED: slot size, pitch, board thickness and wall gap are
+community-measured (https://pegboardly.com/skadis/skadis-sizes-and-dimensions,
+https://www.printables.com/model/228663); ``WORST`` is a guess. Measure a
+real board and fix here.
 
 Coordinates: the back of the part (the face against the board) is the XY
 plane at z=0, +Y is up, and hooks stick out along -Z into the board. A part
@@ -17,9 +21,11 @@ modelled this way is already in its hung position on ``panel()``.
         with Locations(*slot_positions(cols=2)):
             Hook()
 
-    board = panel(120, 80, anchor=(20, 0))
-    assert not any(check_mount(holder.part, board).values())
+    result = check_mount(holder.part, panel(120, 80, anchor=(20, 0), clearance=0.2))
+    assert result.ok()
 """
+
+from dataclasses import dataclass, replace
 
 from build123d import (
     Align,
@@ -27,7 +33,6 @@ from build123d import (
     Box,
     BuildPart,
     BuildSketch,
-    Circle,
     Locations,
     Mode,
     Part,
@@ -38,17 +43,28 @@ from build123d import (
     extrude,
 )
 
-SLOT_W = 5.0
-SLOT_H = 15.0
-PITCH = 40.0  # between slots in the same row
-ROW_PITCH = 20.0  # between rows (alternate rows offset by PITCH / 2)
-BOARD_T = 5.0
 
-TAIL_DROP = 8.0  # default Hook tail drop; also how far a part is lifted to insert it
+@dataclass(frozen=True)
+class Board:
+    slot_w: float = 5.0
+    slot_h: float = 15.0
+    pitch: float = 40.0  # between slots in the same row
+    row_pitch: float = 20.0  # between rows (alternate rows offset by pitch / 2)
+    thickness: float = 5.0
+    wall_gap: float = 20.0  # board back face to wall (IKEA spacers)
+
+
+NOMINAL = Board()
+# Worst case for fit: swollen fibreboard, slots undersized. A guess until measured.
+WORST = replace(NOMINAL, slot_w=4.7, slot_h=14.7, thickness=5.3)
+
+TAIL_DROP = 6.0  # default Hook tail drop
+MIN_LIFT_WINDOW = 1.5  # mm of lift range that must mount cleanly (usability margin)
 
 
 def slot_positions(
-    cols: int = 2, rows: int = 1, row_step: int = 1, row_offset: bool = False
+    cols: int = 2, rows: int = 1, row_step: int = 1, row_offset: bool = False,
+    board: Board = NOMINAL,
 ) -> list[Pos]:
     """Hook positions (slot centers) for a part spanning ``cols`` slots per row
     and ``rows`` rows, centered on the origin. Rows go upward from the bottom,
@@ -58,9 +74,9 @@ def slot_positions(
     pts = []
     for r in range(rows):
         board_row = r * row_step
-        shift = PITCH / 2 if (board_row + row_offset) % 2 else 0
+        shift = board.pitch / 2 if (board_row + row_offset) % 2 else 0
         for c in range(cols):
-            pts.append((c * PITCH + shift, board_row * ROW_PITCH))
+            pts.append((c * board.pitch + shift, board_row * board.row_pitch))
     cx = (max(p[0] for p in pts) + min(p[0] for p in pts)) / 2
     cy = (max(p[1] for p in pts) + min(p[1] for p in pts)) / 2
     return [Pos(x - cx, y - cy, 0) for x, y in pts]
@@ -71,49 +87,48 @@ class Hook(BasePartObject):
     behind it. Located at the slot center; when hung, the neck's rounded
     bottom sits in the rounded bottom of the slot.
 
-    Mounting: lift the part by ``tail_drop``, push it straight in, drop it.
-    Seen from the front, the whole hook is a stadium that passes through the
+    Mounting: lift the part by about ``tail_drop``, push it straight in, drop
+    it. Seen from the front, neck and tail are stadiums that pass through the
     slot. Printed upright, the tail starts in mid-air: use supports.
 
     Args:
-        width: across the slot (X), less than SLOT_W
-        neck_h: neck height (Y), including its rounded bottom
-        tail_drop: how far the tail reaches below the neck
+        width: across the slot (X), less than the slot width
+        neck_h: neck height (Y)
+        tail_drop: how far the tail reaches below the neck; shorter widens
+            the lift window, longer holds better
         tail_t: tail thickness (Z) behind the board
-        clearance: extra neck length beyond BOARD_T
+        clearance: extra neck length beyond the board thickness
+        board: board the hook is designed for
     """
 
     _applies_to = [BuildPart._tag]
 
     def __init__(
         self,
-        width: float = SLOT_W - 0.6,
+        width: float | None = None,
         neck_h: float = 5.0,
         tail_drop: float = TAIL_DROP,
         tail_t: float = 2.5,
         clearance: float = 0.4,
+        board: Board = NOMINAL,
         mode: Mode = Mode.ADD,
     ):
-        r = width / 2
+        width = board.slot_w - 0.6 if width is None else width
         tail_h = neck_h + tail_drop
-        if tail_h > SLOT_H - 0.5:
+        if tail_h > board.slot_h - 0.5:
             raise ValueError("hook won't fit through the slot: reduce neck_h or tail_drop")
         if neck_h < width:
             raise ValueError("neck_h must be at least the hook width")
-        neck_len = BOARD_T + clearance
-        bottom = -SLOT_H / 2  # neck bottom rests on the slot bottom
+        neck_len = board.thickness + clearance
+        bottom = -board.slot_h / 2  # neck bottom rests on the slot bottom
         top = bottom + neck_h
 
         with BuildPart() as hook:
-            # Neck: flat top, round bottom matching the slot end.
-            with BuildSketch():
-                with Locations((0, top - (neck_h - r) / 2)):
-                    Rectangle(width, neck_h - r)
-                with Locations((0, bottom + r)):
-                    Circle(r)
+            with BuildSketch():  # neck: stadium, round bottom matches the slot end
+                with Locations((0, bottom + neck_h / 2)):
+                    SlotOverall(neck_h, width, rotation=90)
             extrude(amount=-neck_len)
-            # Tail: stadium behind the board, flush with the neck top.
-            with BuildSketch(Plane.XY.offset(-neck_len)):
+            with BuildSketch(Plane.XY.offset(-neck_len)):  # tail, flush with the neck top
                 with Locations((0, top - tail_h / 2)):
                     SlotOverall(tail_h, width, rotation=90)
             extrude(amount=-tail_t)
@@ -125,43 +140,58 @@ def panel(
     height: float = 200,
     center: tuple[float, float] = (0, 0),
     anchor: tuple[float, float] = (0, 0),
+    board: Board = NOMINAL,
+    clearance: float = 0.0,
+    wall: bool = True,
     margin: float = 5.0,
 ) -> Part:
-    """Section of a SKÅDIS board for fit and collision checks. Front face at
-    z=0, board behind it (z from -BOARD_T to 0), in the same frame as hooks.
+    """Section of a SKÅDIS board (and the wall behind it) for fit and
+    collision checks, in the same frame as hooks: front face at z=0.
 
     Args:
         width, height: panel size
         center: panel center
         anchor: a slot center the grid passes through; use one of the part's
             hook positions so the slots line up with its hooks
+        board: board dimensions
+        clearance: grow the obstacles by this much to demand real gaps:
+            slots shrink on the sides and top, the board and wall move
+            closer at the back. The surfaces the part bears on (slot bottoms,
+            board front) stay put, so intended contact still passes.
+        wall: include the wall behind the board
         margin: minimum board material between a slot and the panel edge
     """
     cx, cy = center
     ax, ay = anchor
-    x_lim = width / 2 - SLOT_W / 2 - margin
-    y_lim = height / 2 - SLOT_H / 2 - margin
+    x_lim = width / 2 - board.slot_w / 2 - margin
+    y_lim = height / 2 - board.slot_h / 2 - margin
     slots = []
-    j_min = int((cy - height / 2 - ay) // ROW_PITCH) - 1
-    j_max = int((cy + height / 2 - ay) // ROW_PITCH) + 1
+    j_min = int((cy - height / 2 - ay) // board.row_pitch) - 1
+    j_max = int((cy + height / 2 - ay) // board.row_pitch) + 1
     for j in range(j_min, j_max + 1):
-        y = ay + j * ROW_PITCH
-        shift = PITCH / 2 if j % 2 else 0
-        i_min = int((cx - width / 2 - ax - shift) // PITCH) - 1
-        i_max = int((cx + width / 2 - ax - shift) // PITCH) + 1
+        y = ay + j * board.row_pitch
+        shift = board.pitch / 2 if j % 2 else 0
+        i_min = int((cx - width / 2 - ax - shift) // board.pitch) - 1
+        i_max = int((cx + width / 2 - ax - shift) // board.pitch) + 1
         for i in range(i_min, i_max + 1):
-            x = ax + shift + i * PITCH
+            x = ax + shift + i * board.pitch
             if abs(x - cx) <= x_lim and abs(y - cy) <= y_lim:
                 slots.append((x, y))
 
-    with BuildPart() as board:
+    thickness = board.thickness + clearance
+    slot_w = board.slot_w - 2 * clearance
+    slot_h = board.slot_h - clearance  # top comes down; bottom stays
+    with BuildPart() as obstacles:
         with Locations((cx, cy, 0)):
-            Box(width, height, BOARD_T, align=(Align.CENTER, Align.CENTER, Align.MAX))
-        with BuildSketch() as cutouts:
-            with Locations(*slots):
-                SlotOverall(SLOT_H, SLOT_W, rotation=90)
-        extrude(amount=-BOARD_T, mode=Mode.SUBTRACT)
-    return board.part
+            Box(width, height, thickness, align=(Align.CENTER, Align.CENTER, Align.MAX))
+        with BuildSketch():
+            with Locations(*[(x, y - clearance / 2) for x, y in slots]):
+                SlotOverall(slot_h, slot_w, rotation=90)
+        extrude(amount=-thickness, mode=Mode.SUBTRACT)
+        if wall:
+            with Locations((cx, cy, -(board.thickness + board.wall_gap - clearance))):
+                Box(width, height, 2, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    return obstacles.part
 
 
 def interference(a: Part, b: Part) -> float:
@@ -170,24 +200,97 @@ def interference(a: Part, b: Part) -> float:
     return 0.0 if common is None else sum(s.volume for s in common.solids())
 
 
-def check_mount(
-    part: Part, board: Part, lift: float = TAIL_DROP, steps: int = 6, tol: float = 1e-3
-) -> dict[str, float]:
-    """Simulate hanging ``part`` on ``board`` and report the worst overlap
-    (mm³) in each phase; all zeros means it mounts without collision.
+@dataclass(frozen=True)
+class MountCheck:
+    """Heights are Y offsets from the modelled (hung) position, in mm."""
 
-    Phases: ``insert`` (lifted by ``lift``, pushed straight in from in front
-    of the board), ``drop`` (flush against the board, lowered by ``lift``),
-    and ``hung`` (final position, as modelled).
+    window: tuple[float, float] | None  # lifts from which push-in and drop are clean
+    rest: float | None  # where the part actually comes to rest; None: nowhere clean
+
+    @property
+    def width(self) -> float:
+        return 0.0 if self.window is None else self.window[1] - self.window[0]
+
+    def ok(self, min_window: float = MIN_LIFT_WINDOW) -> bool:
+        return self.rest is not None and self.width >= min_window
+
+    def __str__(self) -> str:
+        if self.rest is None:
+            return "no collision-free position against the board"
+        w = "none" if self.window is None else f"{self.window[0]:.2f}..{self.window[1]:.2f} mm"
+        return f"lift window {w} (width {self.width:.2f} mm), rests at {self.rest:+.2f} mm"
+
+
+def check_mount(
+    part: Part, obstacles: Part, z_step: float = 1.0, resolution: float = 0.05,
+    max_lift: float | None = None, tol: float = 1e-3,
+) -> MountCheck:
+    """Simulate hanging ``part`` on ``obstacles`` (from ``panel()``): lift to
+    L, push straight in, slide down the board face until it rests. Finds the
+    range of L for which no step collides, and the rest height (on a
+    different board than designed for, the part may rest a bit higher or
+    lower than modelled).
+
+    ``z_step`` must stay below the thinnest feature that could slip past an
+    obstacle between two steps (tail and board are >= 2.5 mm). The window
+    edges are located to ``resolution``.
     """
-    depth = -part.bounding_box().min.Z + 0.1  # start with hooks clear of the board
-    phases = {
-        "insert": [Pos(0, lift, depth * (1 - k / steps)) for k in range(steps + 1)],
-        "drop": [Pos(0, lift * (1 - k / steps), 0) for k in range(steps + 1)],
-        "hung": [Pos(0, 0, 0)],
-    }
-    result = {}
-    for name, poses in phases.items():
-        worst = max(interference(pose * part, board) for pose in poses)
-        result[name] = 0.0 if worst < tol else round(worst, 3)
-    return result
+    bb = part.bounding_box()
+    depth = -bb.min.Z + 0.1  # push-in starts with everything clear of the board
+    # Only the part's back can reach the obstacles while moving by <= depth.
+    with BuildPart() as clip:
+        with Locations((bb.center().X, bb.center().Y, bb.min.Z - 1)):
+            Box(bb.size.X + 2, bb.size.Y + 2, depth + 1.1,
+                align=(Align.CENTER, Align.CENTER, Align.MIN))
+    back = part & clip.part
+    max_lift = bb.size.Y if max_lift is None else max_lift
+    steps = max(2, int(depth / z_step) + 1)
+
+    def free(pos: Pos) -> bool:
+        return interference(pos * back, obstacles) < tol
+
+    def insert_free(lift: float) -> bool:
+        return all(free(Pos(0, lift, depth * (1 - k / steps))) for k in range(steps + 1))
+
+    def flush_free(lift: float) -> bool:
+        return free(Pos(0, lift, 0))
+
+    def edge(ok_at: float, bad_at: float, test) -> float:
+        """Bisect the boundary between a passing and a failing value."""
+        while abs(bad_at - ok_at) > resolution:
+            mid = (ok_at + bad_at) / 2
+            ok_at, bad_at = (mid, bad_at) if test(mid) else (ok_at, mid)
+        return ok_at
+
+    def last_ok(start: float, test, step: float = 0.5, limit: float = max_lift) -> float:
+        """Walk from a passing value in coarse steps (negative step: downward),
+        then bisect the edge."""
+        x = start
+        while abs(x + step) <= limit and test(x + step):
+            x += step
+        return x if abs(x + step) > limit else edge(x, x + step, test)
+
+    # Rest height: the lowest clean flush position (where the hooks bear on
+    # the slot bottoms). Search near the modelled position.
+    if flush_free(0.0):
+        rest = last_ok(0.0, flush_free, step=-0.5, limit=5.0)
+    else:
+        rest = next((y for y in (k * 0.5 for k in range(1, 11)) if flush_free(y)), None)
+        if rest is not None:
+            rest = edge(rest, rest - 0.5, flush_free)
+    if rest is None:
+        return MountCheck(window=None, rest=None)
+
+    # Sliding down the board face from the lift to the rest height must be
+    # clean all the way, which caps the window at the highest clean height.
+    drop_max = last_ok(rest, flush_free)
+
+    coarse = [rest + k * 0.5 for k in range(int((max_lift - rest) / 0.5) + 1)]
+    seed = next((l for l in coarse if insert_free(l)), None)
+    window = None
+    if seed is not None:
+        lo = edge(seed, seed - 0.5, insert_free) if seed > rest else rest
+        hi = min(last_ok(seed, insert_free), drop_max)
+        if hi >= lo:
+            window = (round(lo, 2), round(hi, 2))
+    return MountCheck(window=window, rest=round(rest, 2))

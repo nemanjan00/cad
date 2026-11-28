@@ -95,25 +95,36 @@ Hooks for parts that hang on an IKEA SKÅDIS pegboard. The back of the part is
 the XY plane at z=0, +Y is up; hooks stick out along -Z.
 
 ```python
-from cadlib.skadis import Hook, check_mount, panel, slot_positions
+from cadlib.skadis import NOMINAL, WORST, Hook, check_mount, panel, slot_positions
 
 with BuildPart() as holder:
     Box(60, 40, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
     with Locations(*slot_positions(cols=2)):   # two slots, 40 mm apart
         Hook()
 
-board = panel(120, 80, anchor=(20, 0))         # board section, slot at (20, 0)
-check_mount(holder.part, board)                # {'insert': 0.0, 'drop': 0.0, 'hung': 0.0}
+result = check_mount(holder.part, panel(120, 80, anchor=(20, 0), clearance=0.2))
+print(result)    # lift window 6.00..9.78 mm (width 3.78 mm), rests at +0.00 mm
+assert result.ok()  # rests somewhere clean, lift window >= MIN_LIFT_WINDOW (1.5 mm)
 ```
 
+- `Board` holds the board dimensions; `NOMINAL` and `WORST` (swollen board,
+  undersized slots) are provided, and `panel()`, `Hook` and `slot_positions()`
+  take one.
 - `slot_positions(cols, rows, row_step=2)` gives a rectangular hook grid with
   rows 40 mm apart; `row_step=1` uses the staggered rows in between.
-- `panel()` is a board section with rounded slots, in the same frame as the
-  part, so a part modelled with hooks is already hung on it. Use it in
-  `show(part, board)` and for collision checks.
-- `check_mount()` lifts the part, pushes it straight in, drops it, and
-  reports the worst overlap with the board in each phase (mm³). Projects
-  exit non-zero on a collision, so CI catches parts that won't mount.
+- `panel()` is a board section with rounded slots plus the wall behind it, in
+  the same frame as the part, so a part modelled with hooks is already hung on
+  it. `clearance=c` grows the obstacles by c (slots narrower and lower, board
+  and wall closer) but keeps the surfaces the part rests on, so passing means
+  real gaps, not just touching.
+- `check_mount()` simulates lift, push in, slide down. It reports the **lift
+  window** (the range of lifts that mount cleanly: the usability margin when
+  hanging the part by hand) and where the part comes to rest. Projects check a
+  nominal board with clearance and a worst-case board, and exit non-zero if
+  either fails.
+- `Hook` front profile is two stadiums (neck and tail), so it passes through
+  the rounded slots; shorter `tail_drop` widens the lift window
+  (window = 10 - tail_drop with the defaults).
 
 Board dimensions in `cadlib/skadis.py` are community-measured; check them
 against a real board.
