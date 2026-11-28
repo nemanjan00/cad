@@ -139,12 +139,12 @@ How a part attaches is a `Mount`, chosen per project:
 |-------|---------------|-----------------|----------|
 | `IntegratedHooks()` | hooks | none | under the tails if printed upright; none if printed on its side |
 | `GluedHooks()` | sockets (+ bosses for thin walls) | hooks, printed flat, glued in (keyed: only fit the right way up) | none |
-| `TClips()` | *planned*: pockets for T-clips | clips | none |
+| `TClips()` | a seat per clip (needs a ~30 mm clear circle in front for the handle) | T-clips, printed flat; compatible with the popular SKÅDIS T-clip system | none |
 
 A SKÅDIS project subclasses `SkadisProject`, sets `MOUNT`, and provides
 `hooks` (slot positions) and `hung` (the part in the board frame, built with
-`self.MOUNT.add(self.hooks)`). The base checks mounting on the nominal and
-worst-case boards with the separate pieces in place, exports them
+`self.MOUNT.add(self.hooks)`). The base checks mounting (hooks: lift, push in, drop; T-clips:
+push in upright, turn 90°, hold) with the separate pieces in place, exports them
 (`build/<name>/<name>_hook.*`), and provides `self.board` for previews.
 
 Board dimensions in `cadlib/skadis.py` are community-measured; check them

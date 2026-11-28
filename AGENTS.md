@@ -83,7 +83,9 @@ Context and rules for AI coding agents working in this repo.
 | Retention | `MIN_RETENTION` 3 mm (lift before the part can come off) | A peg (no tail) or a part with nothing bearing on the board passed the old check but would fall off or be knocked off |
 | Rest offset | `MAX_REST_OFFSET` 0.5 mm, on the board the part is designed for | Hooks modelled too high passed while the part hung 3 mm lower than designed; other boards legitimately shift it |
 | Expected failures | `cadlib.CadlibError` base (CheckFailed, FontNotFound): one-line message + exit 1 | Tracebacks buried the cause in the watch loop |
-| SKÅDIS mounts | `Mount` strategy per project (`IntegratedHooks`, `GluedHooks`, T-clips planned) + `SkadisProject` base | Same part, different trade-offs (supports vs gluing vs clips); mount checks, exports and panels live once in the base |
+| SKÅDIS mounts | `Mount` strategy per project (`IntegratedHooks`, `GluedHooks`, `TClips`) + `SkadisProject` base | Same part, different trade-offs (supports vs gluing vs clips); mount checks, exports and panels live once in the base |
+| T-clips | Own model, compatible with the popular T-clip system: interface measured from the owner's reference clip and seat (`ref/tclip/`, gitignored); `tools/tclip_compat.py` runs the reference clip through our seat and board | Use existing clips and models; publishing their files isn't ours to do |
+| T-clip turn tolerance | 2 mm³ per clip (board + seat) while turning; insert and hold strict | The clips' 0.55 mm fillets bear on slot edges modelled perfectly sharp; the reference clip itself shows 1.34 mm³ |
 | Separate prints | `Project.extra_parts()` -> `build/<name>/<name>_<piece>.*` with counts | Glue-in hooks and clips are printed apart from the part |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
@@ -144,12 +146,12 @@ Context and rules for AI coding agents working in this repo.
   community sources (IKEA publishes no drawing), so they stand. Still open:
   the wall gap (owner's boards are on the wall; one source says ~20 mm) and
   `WORST` (a guess: slots -0.3 mm, board +0.3 mm; one source gives 5 mm
-  +-0.2 for thickness). After
+  +-0.2 for thickness). Evidence from the T-clip: its 5.0 mm stem sits
+  across a slot once turned, so real slots are >= 5.0 wide (the seat's
+  author used 5.2 x 15.2); WORST's 4.7 is too pessimistic. A caliper
+  reading of slot width would settle NOMINAL and WORST. After
   measuring, recheck the hook neck length first: on WORST (5.3 mm) the tail
   clears the board back by only 0.1 mm.
-- T-clip mount: compatible with the popular SKÅDIS T-clip system; geometry
-  from the owner's reference files (kept in gitignored `ref/`, not
-  committed: license unknown).
 - Mount check speed: ~3 s per board for the pen holder (booleans per hook
   against a local board chunk). If the watch loop gets too slow: a fast mode
   (nominal board only) locally, full check in CI.

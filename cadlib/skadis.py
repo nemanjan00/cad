@@ -33,19 +33,26 @@ from dataclasses import dataclass, field, replace
 
 from build123d import (
     Align,
+    Axis,
     BasePartObject,
     Box,
     BuildPart,
     BuildSketch,
+    Cone,
+    Cylinder,
+    Location,
     Locations,
     Mode,
     Part,
     Plane,
+    Polygon,
     Pos,
     Rectangle,
     Rot,
     SlotOverall,
+    add,
     extrude,
+    fillet,
 )
 
 
@@ -156,6 +163,9 @@ class Hook(BasePartObject):
 class Mount:
     """Base: hooks/clips at slot positions, in the cadlib.skadis frame."""
 
+    # Boards to check against, (board, clearance); None: the project's default.
+    fit_checks: list | None = None
+
     def add(self, positions: list[Pos]) -> None:
         """Add features to the part being built (call inside BuildPart)."""
         raise NotImplementedError
@@ -172,6 +182,11 @@ class Mount:
         """The part with its separate pieces in place."""
         pieces = self.loose(positions)
         return part if not pieces else part.fuse(*pieces).clean()
+
+    def check(self, part: Part, positions: list[Pos], obstacles: Part):
+        """Mounting check against ``obstacles`` (from ``panel()``); the result
+        has ``problems(**limits)``. Hooks: lift, push in, drop (check_mount)."""
+        return check_mount(self.assemble(part, positions), obstacles)
 
     def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
         """Assembly problems (separate pieces colliding with the part)."""
@@ -464,6 +479,219 @@ def check_mount(
     return MountCheck(window=window, rest=round(rest, 2))
 
 
+# --- T-clips -----------------------------------------------------------------
+#
+# Compatible with the popular SKÅDIS T-clip system (Line Arc Line et al.):
+# interface dimensions measured from the owner's reference clip and seat
+# (not committed: ref/tclip/). Geometry here is our own model of them.
+#
+# A flat clip (4.8 thick): handle in front, a tapered section that turns in
+# the seat's conical recess, a stem through the seat floor and the board, and
+# a locking bar behind the board. Push the part flat against the board with
+# the clips upright, turn each clip 90 degrees: the bar locks across the slot.
+# Two opposite stem corners are rounded (R2.4), so a clip turns one way only;
+# the matching edges of the bar's bearing face are ramped to cam it tight.
+
+TCLIP_T = 4.8  # clip thickness (across the slot)
+TCLIP_HANDLE = (20 * 2 ** 0.5, 3.5)  # width x height; width = seat diameter
+TCLIP_TAPER = (16.1, 21.28, 3.0)  # width at stem end, at handle end, length
+TCLIP_STEM_W = 5.0
+TCLIP_BAR = (14.8, 5.0)  # locking bar: length x height
+TCLIP_PRELOAD = 0.28  # bar presses this far into the board back (reference: unpainted)
+SEAT_D = 20 * 2 ** 0.5  # seat disc; seats tile the 20 mm diagonal grid
+SEAT_FLOOR = 2.4
+SEAT_DEPTH = 5.4
+SEAT_SLOT = (5.2, 15.2)
+SEAT_CONE = (17.0, 23.0)  # recess diameter at the floor, at the front
+
+
+def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
+    """One T-clip in its own frame: profile in XY (Y along the clip, shoulder
+    at y=0, handle up), thickness along Z centered on 0."""
+    grip = SEAT_FLOOR + board.thickness - preload  # shoulder to bar face
+    hw, hh = TCLIP_HANDLE[0] / 2, TCLIP_HANDLE[1]
+    tw0, tw1, tl = TCLIP_TAPER[0] / 2, TCLIP_TAPER[1] / 2, TCLIP_TAPER[2]
+    sw = TCLIP_STEM_W / 2
+    bw, bh = TCLIP_BAR[0] / 2, TCLIP_BAR[1]
+    right = [(0, tl + hh), (hw, tl + hh), (hw, tl), (tw1, tl), (tw0, 0), (sw, 0),
+             (sw, -grip), (bw, -grip), (bw, -grip - bh + 1.4), (bw - 1.4, -grip - bh),
+             (0, -grip - bh)]
+    outline = right + [(-x, y) for x, y in reversed(right[1:-1])]
+    t = TCLIP_T / 2
+    with BuildPart() as clip:
+        with BuildSketch(Plane.XY.offset(-t)) as sk:
+            Polygon(*outline, align=None)
+            fillet(sk.vertices().filter_by_position(Axis.Y, tl + hh - 0.01, tl + hh + 0.01), 1.5)
+            fillet(sk.vertices().filter_by_position(Axis.X, sw - 0.01, sw + 0.01), 0.55)
+        extrude(amount=TCLIP_T)
+        # Stem: round two opposite corners (R = t about the stem axis) so the
+        # clip can turn one way inside the slot.
+        for sx in (1, -1):
+            with BuildPart(mode=Mode.PRIVATE) as cutter:
+                with Locations((sx * (sw + 1) / 2, -grip / 2, sx * t)):
+                    Box(sw + 1, grip, 2 * t, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+                with Locations((0, -grip / 2, 0)):
+                    Cylinder(t, grip + 2, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+            add(cutter.part, mode=Mode.SUBTRACT)
+            # Matching ramp on the bar's bearing face edge (lead-in for turning).
+            with BuildSketch(Plane.YZ.offset(sx * sw)):
+                Polygon((-grip, sx * (t - 1.5)), (-grip, sx * t), (-grip - 0.6, sx * t), align=None)
+            extrude(amount=sx * (bw - sw + 0.1), mode=Mode.SUBTRACT)
+        # Lead-in chamfers on the bar's far edges (both faces).
+        for sz in (1, -1):
+            with BuildSketch(Plane.YZ.offset(-bw - 1)):
+                Polygon((-grip - bh, sz * t), (-grip - bh + 1.5, sz * t), (-grip - bh, sz * (t - 1.5)), align=None)
+            extrude(amount=2 * bw + 2, mode=Mode.SUBTRACT)
+    # Bar ends fully rounded across the thickness, so the bar passes the
+    # slot's rounded ends when upright.
+    with BuildPart() as keep:
+        with Locations((0, -grip, 0)):  # everything above the bar, untouched
+            Box(2 * hw + 2, grip + tl + hh + 1, 2 * t + 2, align=(Align.CENTER, Align.MIN, Align.CENTER))
+        with BuildSketch(Plane.XZ.offset(grip)):
+            SlotOverall(2 * bw, 2 * t)
+        extrude(amount=bh + 1)
+    return clip.part & keep.part
+
+
+def _clip_to_board(angle: float = 0.0) -> Location:
+    """Clip frame -> board frame at a slot center: clip axis along -Z with the
+    shoulder on the seat floor; angle 0 = upright (bar along the slot)."""
+    upright = Location(Plane(origin=(0, 0, SEAT_FLOOR), x_dir=(0, 1, 0), z_dir=(1, 0, 0)))
+    return Rot(0, 0, angle) * upright
+
+
+@dataclass(frozen=True)
+class TClipCheck:
+    insert_ok: bool  # pushed flat against the board with the clips upright
+    turn: str | None  # direction the clips turn 90 degrees freely: "cw", "ccw" or None
+    retained: bool  # once turned, pulling the part off hits the bar
+    reason: str = ""
+
+    def problems(self, **_limits) -> list[str]:
+        out = []
+        if not self.insert_ok:
+            out.append(self.reason or "clips don't pass through the board when upright")
+        if self.turn is None:
+            out.append("clips can't turn 90 degrees in either direction")
+        if not self.retained:
+            out.append("turned clips don't hold the part")
+        return out
+
+    def ok(self, **_limits) -> bool:
+        return not self.problems()
+
+    def __str__(self) -> str:
+        return (f"insert {'ok' if self.insert_ok else 'BLOCKED'}, turn {self.turn or 'BLOCKED'}, "
+                f"{'retained' if self.retained else 'NOT retained'}")
+
+
+@dataclass
+class TClips(Mount):
+    """T-clips (compatible with the SKÅDIS T-clip system): the part gets a
+    seat per position, clips are printed flat and separately.
+
+    Each seat needs a clear circle of SEAT_D + 2 * handle_clearance (~30 mm)
+    in front of the part's back for the handle to turn, reachable by hand:
+    anything there is cut away. Keep positions that far from side walls.
+    Verified compatible with the reference clip: tools/tclip_compat.py."""
+
+    preload: float = TCLIP_PRELOAD
+    handle_clearance: float = 1.0  # room around the handle's sweep in the part
+    board: Board = NOMINAL
+    # The clip is 4.8 thick in a ~5 mm slot: only a nominal board without
+    # extra clearance makes sense (real slots must be >= 5.0: the stem sits
+    # across one when turned).
+    fit_checks: list | None = field(default_factory=lambda: [(NOMINAL, 0.0)])
+
+    def add(self, positions: list[Pos]) -> None:
+        with Locations(*positions):  # seat disc
+            Cylinder(SEAT_D / 2, SEAT_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        with Locations(*[p * Pos(0, 0, SEAT_DEPTH) for p in positions]):  # handle sweep
+            Cylinder(SEAT_D / 2 + self.handle_clearance, TCLIP_HANDLE[1] + self.handle_clearance,
+                     align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+        with Locations(*[p * Pos(0, 0, SEAT_FLOOR) for p in positions]):  # conical recess
+            Cone(SEAT_CONE[0] / 2, SEAT_CONE[1] / 2, SEAT_DEPTH - SEAT_FLOOR,
+                 align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+        with BuildSketch() as floor_slots:  # slot through the floor, like the board's
+            with Locations(*[(p.position.X, p.position.Y) for p in positions]):
+                SlotOverall(SEAT_SLOT[1], SEAT_SLOT[0], rotation=90)
+        extrude(floor_slots.sketch, amount=SEAT_FLOOR, mode=Mode.SUBTRACT)
+
+    def clip(self, preload: float | None = None) -> Part:
+        return tclip(self.board, self.preload if preload is None else preload)
+
+    def loose(self, positions: list[Pos], angle: float = 90.0) -> list[Part]:
+        clip = self.clip()
+        return [p * _clip_to_board(angle) * clip for p in positions]
+
+    def prints(self, positions: list[Pos]) -> list[tuple[str, Part, int]]:
+        flat = self.clip()
+        return [("tclip", flat.moved(Pos(0, 0, TCLIP_T / 2)), len(positions))]
+
+    def check(self, part: Part, positions: list[Pos], obstacles: Part, clip: Part | None = None,
+              tol: float = 1e-3) -> TClipCheck:
+        # Check with zero preload: the squeeze is elastic, not a collision.
+        clip = self.clip(preload=0.0) if clip is None else clip
+        return check_tclips(part, positions, obstacles, clip, tol=tol)
+
+    def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
+        return []  # clips turn inside the seat; check() covers it
+
+
+TCLIP_TURN_TOL = 2.0  # mm³ per clip while turning: see check_tclips
+
+
+def check_tclips(part: Part, positions: list[Pos], obstacles: Part, clip: Part,
+                 step: float = 7.5, tol: float = 1e-3, turn_tol: float = TCLIP_TURN_TOL) -> TClipCheck:
+    """Push the part flat against the board with ``clip`` upright in every
+    seat, turn the clips 90 degrees (each direction), and see whether they
+    hold. ``clip`` is in the tclip() frame, without preload (the squeeze is
+    elastic); pass the reference clip to test compatibility.
+
+    While turning, up to ``turn_tol`` overlap per clip (board and seat
+    together) is allowed: the 0.55 mm fillets where the stem meets the bar
+    and the shoulder bear on the board's and the seat floor's slot edges,
+    which the models have perfectly sharp (the reference clip shows ~0.67 mm³ per
+    edge, 1.34 per clip; it is part of the tight fit, not a blocked turn). Pushing in and
+    holding are checked strictly."""
+    def near(shape: Part, p: Pos, z0: float, z1: float) -> Part:
+        with BuildPart() as region:
+            with Locations(p * Pos(0, 0, z0)):
+                Cylinder(SEAT_D / 2 + 3, z1 - z0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        return shape & region.part
+
+    def clear(a: Part, b: Part) -> bool:
+        return interference(a, b) < tol
+
+    bb = clip.bounding_box()
+    depth = bb.size.Y  # far enough out to start clear of the board
+    local = [(p, near(obstacles, p, -40, 1), near(part, p, -1, 20)) for p in positions]
+
+    insert_ok = all(
+        clear(Pos(0, 0, depth * (1 - k / 8)) * p * _clip_to_board(0) * clip, obs)
+        for p, obs, _ in local for k in range(9)
+    )
+    if not insert_ok:
+        return TClipCheck(False, None, False, "upright clips don't pass through the board")
+
+    turn = None
+    for name, sign in (("ccw", 1), ("cw", -1)):
+        angles = [sign * step * k for k in range(1, int(90 / step) + 1)]
+        def bite(a: float, p: Pos, obs: Part, own: Part) -> float:
+            c = p * _clip_to_board(a) * clip
+            return interference(c, obs) + interference(c, own)
+
+        if all(bite(a, p, obs, own) < turn_tol for a in angles for p, obs, own in local):
+            turn = name
+            break
+    final = 90 if turn != "cw" else -90
+    retained = all(
+        interference(Pos(0, 0, 1.0) * p * _clip_to_board(final) * clip, obs) > tol
+        for p, obs, _ in local
+    )
+    return TClipCheck(True, turn, retained)
+
+
 # --- Project base -------------------------------------------------------------
 
 from functools import cached_property  # noqa: E402
@@ -511,8 +739,8 @@ class SkadisProject(Project):
         problems = self.MOUNT.problems(self.hung, self.hooks)
         if problems:
             raise CheckFailed("; ".join(problems))
-        for board, clearance in self.FIT_CHECKS:
-            result = check_mount(self.assembled, self.panel(board, clearance))
+        for board, clearance in self.MOUNT.fit_checks or self.FIT_CHECKS:
+            result = self.MOUNT.check(self.hung, self.hooks, self.panel(board, clearance))
             label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
             print(f"SKÅDIS {label}: {result}")
             # The rest height must match the model on the board it's designed for.
