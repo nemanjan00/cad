@@ -88,6 +88,7 @@ Context and rules for AI coding agents working in this repo.
 | T-clip board thickness | Judged as squeeze (bar into board back) = thickness - design thickness + preload, within `TCLIP_SQUEEZE` (-0.05..+0.5 mm); geometry checked with a clip matched to each board | A cam clip's real sensitivity: thinner rattles, thicker won't turn; a rigid collision check can't see either |
 | T-clip handle sweep | `TClips.problems()`: each sweep circle must lie inside the part's back outline | add() cuts the sweep; on a too-narrow part it silently cut the side walls |
 | T-clip turn tolerance | 2 mm³ per clip (board + seat) while turning; insert and hold strict | The clips' 0.55 mm fillets bear on slot edges modelled perfectly sharp; the reference clip itself shows 1.34 mm³ |
+| Reverse-engineering STLs | `docs/stl-reversing.md` + `cadlib/mesh.py` + `tools/stl_reverse.py` | Repeatable method from the T-clip: slice, measure, hypothesise constructions, model, compare by slices (not just volumes) |
 | Separate prints | `Project.extra_parts()` -> `build/<name>/<name>_<piece>.*` with counts | Glue-in hooks and clips are printed apart from the part |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
@@ -117,6 +118,10 @@ Context and rules for AI coding agents working in this repo.
   are harmless and come from the host, not the repo.
 - `Plane.XY.reverse()` flips Y as well as Z. Fine for symmetric profiles;
   for anything else sketch on `Plane.XY` and extrude a negative amount.
+- Booleans between a mesh solid (from STL) and curved B-rep surfaces can
+  fail silently (empty result = "no difference") or return a null shape.
+  Use `cadlib.mesh.cut/diff` (fuzzy retry) and verify with slices or
+  `mesh.sampled_overlap()`; see docs/stl-reversing.md.
 - `watchfiles` runs its command through `PATH`: activate the venv first or
   `python` is the system one (no build123d).
 

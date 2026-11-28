@@ -2,7 +2,10 @@
 
 Needs the reference clip STL in ref/tclip/ (gitignored: not ours to publish).
 Converts it to a solid and compares shapes: cadlib's clip must match it to
-the resolution of the STL (MAX_ONLY_*). Then runs the push-in / turn / hold
+the resolution of the STL (MAX_ONLY_*). Volume diffs against a mesh can
+miss differences (see docs/stl-reversing.md, step 5): when changing the
+clip, also review slice overlays (tools/stl_reverse.py slice ... --model
+cadlib.skadis:tclip). Then runs the push-in / turn / hold
 check with cadlib's clip in cadlib's seat.
 
 The reference itself isn't run through the seat check: booleans between the
@@ -18,35 +21,21 @@ import sys
 from pathlib import Path
 
 from build123d import Align, Box, BuildPart, Pos, Solid
-from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeSolid, BRepBuilderAPI_Sewing
-from OCP.StlAPI import StlAPI_Reader
-from OCP.TopAbs import TopAbs_SHELL
-from OCP.TopExp import TopExp_Explorer
-from OCP.TopoDS import TopoDS, TopoDS_Shape
 
+from cadlib import mesh
 from cadlib.skadis import TClips, panel, tclip
 
 REF = Path(__file__).resolve().parents[1] / "ref" / "tclip" / "T-Clip for Unpainted Skadis.stl"
 # STL resolution: facets lie ~0.002 mm inside the true curved surfaces, which
-# over the handle alone adds up to ~0.95 mm³ "only in cadlib".
-MAX_ONLY_CADLIB = 1.5  # mm³
+# over the clip's curved surfaces adds up to ~1.9 mm³ "only in cadlib".
+MAX_ONLY_CADLIB = 2.5  # mm³
 MAX_ONLY_REFERENCE = 0.5  # mm³
 SHOULDER = 2.81  # reference clip: shoulder above its bounding-box center (measured)
 
 
 def load_reference(path: Path) -> Solid:
-    shape = TopoDS_Shape()
-    if not StlAPI_Reader().Read(shape, str(path)):
-        raise RuntimeError(f"can't read {path}")
-    sew = BRepBuilderAPI_Sewing(1e-4)
-    sew.Add(shape)
-    sew.Perform()
-    shell = TopExp_Explorer(sew.SewedShape(), TopAbs_SHELL).Current()
-    solid = Solid(BRepBuilderAPI_MakeSolid(TopoDS.Shell(shell)).Solid())
-    if solid.volume < 0:
-        solid = Solid(solid.wrapped.Reversed())
-    bb = solid.bounding_box()  # to the tclip() frame
-    return Pos(-bb.center().X, -(bb.center().Y + SHOULDER), -bb.center().Z) * solid
+    """Reference clip as a solid, in the tclip() frame (shoulder at y=0)."""
+    return Pos(0, -SHOULDER, 0) * mesh.centered(mesh.load_solid(path))
 
 
 def main() -> int:
@@ -55,8 +44,8 @@ def main() -> int:
         return 0
     ref = load_reference(REF)
     ours = tclip()
-    only_ours = sum(s.volume for s in (ours - ref).solids())
-    only_ref = sum(s.volume for s in (ref - ours).solids())
+    d = mesh.diff(ours, ref)  # fuzzy booleans: plain ones fail on this mesh
+    only_ours, only_ref = d["only_model"], d["only_reference"]
     shape_ok = only_ours <= MAX_ONLY_CADLIB and only_ref <= MAX_ONLY_REFERENCE
     print(f"shape: only in cadlib {only_ours:.2f} mm³ (max {MAX_ONLY_CADLIB}), only in reference "
           f"{only_ref:.2f} mm³ (max {MAX_ONLY_REFERENCE}), of {ref.volume:.0f}: "

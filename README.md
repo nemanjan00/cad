@@ -33,6 +33,9 @@ cadlib/          shared library (installable package, see pyproject.toml)
   project.py     Project base class: build/check/export/render/preview pipeline
   render.py      SVG line-drawing renders for READMEs
   fonts.py       font name -> file, error if missing (no silent fallback)
+  mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
+tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py
+docs/            stl-reversing.md: how to rebuild an STL as a parametric model
   sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
