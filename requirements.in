@@ -1,0 +1,6 @@
+# Top-level dependencies. Edit this file, then regenerate requirements.txt:
+#   uv pip compile requirements.in -o requirements.txt --python-version 3.13
+
+build123d
+ocp_viewer
+watchfiles
