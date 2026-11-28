@@ -162,6 +162,17 @@ def gate(slot: float) -> Part:
     return g.part
 
 
+def arrow(start: tuple, end: tuple, r: float = 0.8) -> Part:
+    """Arrow solid from start to end, for README drawings."""
+    a, b = Vector(*start), Vector(*end)
+    d = b - a
+    head = min(6 * r, d.length / 2)
+    plane = Plane(origin=a, z_dir=d)
+    shaft = plane * Cylinder(r, d.length - head, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    tip = plane * Pos(0, 0, d.length - head) * Cone(2.5 * r, 0, head, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return shaft + tip
+
+
 def gate_name(slot: float) -> str:
     return f"gate_{slot:.2f}"
 
@@ -298,8 +309,36 @@ class RfidDispenser(SkadisProject):
         return [
             Render("render.svg", [*parts, self.stack, self.board], direction=(1.0, 0.6, 1.4), up=(0, 1, 0)),
             Render("render_bottom.svg", [*parts, self.stack], direction=(0.8, -1.0, 1.3), up=(0, 1, 0)),
-            Render("render_gate.svg", self.gates[SLOT], direction=(0.3, 0.2, 1.0), up=(0, 1, 0)),
+            Render("render_gate.svg", self.gate_insert, direction=(1.0, 0.7, 1.4), up=(0, 1, 0)),
+            Render("render_section.svg", self.section, direction=(-1, 0, 0), up=(0, 1, 0), width_px=640),
         ]
+
+    @cached_property
+    def gate_insert(self) -> list[Part]:
+        """Exploded: the gate lifted out of its grooves, arrow down."""
+        lift = HEIGHT + 8
+        g = Pos(0, lift, 0) * self.gates[SLOT]
+        x, z = OUT_W / 2 + 8, FRONT + GATE_PLAY + GATE_T / 2
+        down = arrow((x, lift + 30, z), (x, HEIGHT - 10, z), r=1.2)
+        return [p for _, p in self.parts] + [g, down]
+
+    @cached_property
+    def section(self) -> list[Part]:
+        """Thin slice at the centre (through the thumb notch), close-up of
+        the exit: the bottom card on its way out under the gate, the next
+        ones held back by it."""
+        n = 6
+        back = THUMB_DEPTH + 12  # behind the notch, so the floor shows
+        clip = Pos(0, -1, OUT_D - back) * Box(1, FLOOR + n * CARD.t_max + 5, back + 20,
+                                           align=(Align.MIN, Align.MIN, Align.MIN))
+        out_by = 14.0
+        cards = [Pos(0, 0, out_by) * card_volume(FLOOR, CARD.t_max)]
+        cards += [card_volume(FLOOR + i * CARD.t_max, CARD.t_max) for i in range(1, n)]
+        y_card = FLOOR + CARD.t_max / 2
+        z_tip = CAV_Z + CARD.length / 2 + out_by
+        push = arrow((0.5, -2.5, z_tip - 30), (0.5, -2.5, z_tip - 16), r=0.6)
+        cut = [s & clip for s in [self.slot_test, self.gates[SLOT], *cards]]
+        return [c for c in cut if c.volume > 0] + [push]
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # RFID card dispenser
 
-<img src="render.svg" width="45%" alt="Dispenser on a SKÅDIS board, bottom card half out"> <img src="render_bottom.svg" width="33%" alt="Underside with the thumb notch"> <img src="render_gate.svg" width="18%" alt="The gate">
+<img src="render.svg" width="55%" alt="Dispenser on a SKÅDIS board, bottom card half out"> <img src="render_bottom.svg" width="40%" alt="Underside with the thumb notch">
 
 Gravity-feed (FIFO) magazine for RFID cards on a SKÅDIS board. Load cards at
 the open top; the stack drops under its own weight. Push the bottom card out
@@ -96,9 +96,15 @@ At the top of `rfid-dispenser.py`:
 
 ## Use
 
-Drop the gate into the grooves from the top until its feet stand on the
-floor, hang the body, load cards from the top. Pull the gate out by its tab
-to swap it.
+<img src="render_gate.svg" width="35%" alt="Gate lifted above the body, arrow showing it sliding down into the grooves"> <img src="render_section.svg" width="60%" alt="Section through the exit: bottom card sliding out under the gate, the next ones held back">
+
+1. **Gate in:** slide it down the grooves from the top (label facing out)
+   until its feet stand on the floor. Pull it out by the tab to swap it.
+2. Hang the body, load cards at the top.
+3. **Take a card:** thumb up through the floor notch onto the bottom card,
+   push it forward. It passes under the gate (right: slice through the
+   middle); the gate's lower edge catches the next card. The gap between
+   the bottom card and that edge is the clearance the checks report.
 
 ## Status
 
