@@ -34,7 +34,7 @@ At the top of `skadis_pen_holder.py`:
 | `WALL` | 2 mm | walls and floor |
 | `CORNER_R` | 8 mm | front vertical edges |
 | `HOOK_ROWS` | 2 | 1 is enough for light loads |
-| `MOUNT` | `IntegratedHooks()` | `GluedHooks()`: no supports, 4 hooks printed flat and glued in |
+| `MOUNT` | `IntegratedHooks()` | `GluedHooks()`: no supports, 4 hooks printed flat and glued in. `TClips()` doesn't fit: the handle sweeps (~30 mm) would cut the 60 mm cup's side walls (the check refuses) |
 
 ## Printing
 

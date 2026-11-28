@@ -144,7 +144,8 @@ How a part attaches is a `Mount`, chosen per project:
 A SKÅDIS project subclasses `SkadisProject`, sets `MOUNT`, and provides
 `hooks` (slot positions) and `hung` (the part in the board frame, built with
 `self.MOUNT.add(self.hooks)`). The base checks mounting (hooks: lift, push in, drop; T-clips:
-push in upright, turn 90°, hold) with the separate pieces in place, exports them
+push in upright, turn 90°, hold, squeeze within range for the board's
+thickness; handle sweeps inside the part) with the separate pieces in place, exports them
 (`build/<name>/<name>_hook.*`), and provides `self.board` for previews.
 
 Board dimensions in `cadlib/skadis.py` are community-measured; check them

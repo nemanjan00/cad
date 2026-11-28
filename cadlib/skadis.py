@@ -41,6 +41,7 @@ from build123d import (
     BuildSketch,
     Cone,
     Cylinder,
+    Face,
     Location,
     Locations,
     Mode,
@@ -51,6 +52,7 @@ from build123d import (
     Rectangle,
     Rot,
     SlotOverall,
+    Wire,
     add,
     extrude,
     fillet,
@@ -70,8 +72,11 @@ class Board:
 
 
 NOMINAL = Board()
-# Worst case for fit: swollen fibreboard, slots undersized. A guess until measured.
-WORST = replace(NOMINAL, slot_w=4.7, slot_h=14.7, thickness=5.3)
+# Worst case for fit. Evidence: reference T-clips work on real boards, and
+# their 5.0 mm stem sits across a slot once turned and their 14.8 mm bar
+# passes along it, so real slots are >= 5.0 x 14.8. Thickness: +0.2 (one
+# source gives 5 +-0.2; 5.3 would squeeze a T-clip past its working range).
+WORST = replace(NOMINAL, slot_w=5.0, slot_h=14.8, thickness=5.2)
 
 TAIL_DROP = 6.0  # default Hook tail drop
 MIN_LIFT_WINDOW = 1.5  # mm of lift range that must mount cleanly (usability margin)
@@ -186,9 +191,10 @@ class Mount:
         pieces = self.loose(positions)
         return part if not pieces else part.fuse(*pieces).clean()
 
-    def check(self, part: Part, positions: list[Pos], obstacles: Part):
-        """Mounting check against ``obstacles`` (from ``panel()``); the result
-        has ``problems(**limits)``. Hooks: lift, push in, drop (check_mount)."""
+    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board = NOMINAL):
+        """Mounting check against ``obstacles`` (from ``panel()`` for
+        ``board``); the result has ``problems(**limits)``. Hooks: lift, push
+        in, drop (check_mount)."""
         return check_mount(self.assemble(part, positions), obstacles)
 
     def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
@@ -504,6 +510,8 @@ TCLIP_TAPER = (16.1, 21.28, 3.0)  # width at stem end, at handle end, length
 TCLIP_STEM_W = 5.0
 TCLIP_BAR = (14.8, 5.0)  # locking bar: length x height
 TCLIP_PRELOAD = 0.28  # bar presses this far into the board back (reference: unpainted)
+# Working squeeze range: below it the clip rattles, above it it won't turn.
+TCLIP_SQUEEZE = (-0.05, 0.5)
 SEAT_D = 20 * 2 ** 0.5  # seat disc; seats tile the 20 mm diagonal grid
 SEAT_FLOOR = 2.4
 SEAT_DEPTH = 5.4
@@ -572,9 +580,16 @@ class TClipCheck:
     turn: str | None  # direction the clips turn 90 degrees freely: "cw", "ccw" or None
     retained: bool  # once turned, pulling the part off hits the bar
     reason: str = ""
+    squeeze: float | None = None  # how far the bar presses into the board back (mm)
 
     def problems(self, **_limits) -> list[str]:
         out = []
+        if self.squeeze is not None:
+            lo, hi = TCLIP_SQUEEZE
+            if self.squeeze < lo:
+                out.append(f"clip loose by {lo - self.squeeze:.2f} mm (squeeze {self.squeeze:+.2f}): it rattles")
+            elif self.squeeze > hi:
+                out.append(f"clip squeezed {self.squeeze:+.2f} mm (> {hi}): it won't turn")
         if not self.insert_ok:
             out.append(self.reason or "clips don't pass through the board when upright")
         if self.turn is None:
@@ -587,8 +602,9 @@ class TClipCheck:
         return not self.problems()
 
     def __str__(self) -> str:
+        sq = "" if self.squeeze is None else f", squeeze {self.squeeze:+.2f} mm"
         return (f"insert {'ok' if self.insert_ok else 'BLOCKED'}, turn {self.turn or 'BLOCKED'}, "
-                f"{'retained' if self.retained else 'NOT retained'}")
+                f"{'retained' if self.retained else 'NOT retained'}{sq}")
 
 
 @dataclass(frozen=True)
@@ -604,10 +620,9 @@ class TClips(Mount):
     preload: float = TCLIP_PRELOAD
     handle_clearance: float = 1.0  # room around the handle's sweep in the part
     board: Board = NOMINAL
-    # The clip is 4.8 thick in a ~5 mm slot: only a nominal board without
-    # extra clearance makes sense (real slots must be >= 5.0: the stem sits
-    # across one when turned).
-    fit_checks: list | None = field(default_factory=lambda: [(NOMINAL, 0.0)])
+    # The clip is 4.8 thick in a ~5 mm slot: no extra clearance. Board
+    # thickness is judged as squeeze (TCLIP_SQUEEZE), not as a collision.
+    fit_checks: list | None = field(default_factory=lambda: [(NOMINAL, 0.0), (WORST, 0.0)])
 
     def add(self, positions: list[Pos]) -> None:
         with Locations(*positions):  # seat disc
@@ -634,14 +649,39 @@ class TClips(Mount):
         flat = self.clip()
         return [("tclip", flat.moved(Pos(0, 0, TCLIP_T / 2)), len(positions))]
 
-    def check(self, part: Part, positions: list[Pos], obstacles: Part, clip: Part | None = None,
-              tol: float = 1e-3) -> TClipCheck:
-        # Check with zero preload: the squeeze is elastic, not a collision.
-        clip = self.clip(preload=0.0) if clip is None else clip
-        return check_tclips(part, positions, obstacles, clip, tol=tol)
+    def squeeze(self, board: Board) -> float:
+        """How far the clip's bar presses into ``board``'s back (analytic)."""
+        grip = SEAT_FLOOR + self.board.thickness - self.preload
+        return SEAT_FLOOR + board.thickness - grip
 
-    def problems(self, part: Part, positions: list[Pos], tol: float = 1e-3) -> list[str]:
-        return []  # clips turn inside the seat; check() covers it
+    def check(self, part: Part, positions: list[Pos], obstacles: Part, board: Board = NOMINAL,
+              clip: Part | None = None, tol: float = 1e-3) -> TClipCheck:
+        # Geometry with a clip that just reaches this board's back: the
+        # squeeze is elastic and judged on its own (TCLIP_SQUEEZE).
+        clip = tclip(board, preload=0.0) if clip is None else clip
+        result = check_tclips(part, positions, obstacles, clip, tol=tol)
+        return replace(result, squeeze=round(self.squeeze(board), 3))
+
+    def problems(self, part: Part, positions: list[Pos], tol: float = 1e-2) -> list[str]:
+        """Each handle sweep must stay inside the part's back outline, or
+        add() has cut through a side wall."""
+        back = [f for f in part.faces()
+                if abs(f.center().Z) < 1e-6 and f.normal_at().Z < -0.99]
+        if not back:
+            return ["part has no back face at z=0"]
+        filled = Face(back[0].outer_wire())
+        for f in back[1:]:
+            filled = filled.fuse(Face(f.outer_wire()))
+        out = []
+        r = SEAT_D / 2 + self.handle_clearance
+        for i, p in enumerate(positions):
+            disc = Face(Wire.make_circle(r)).moved(Location((p.position.X, p.position.Y, 0)))
+            outside = disc.cut(filled)
+            area = sum(f.area for f in outside.faces()) if outside else 0.0
+            if area > tol:
+                out.append(f"clip {i}: handle sweep (R{r:.1f}) reaches {area:.0f} mm² outside the "
+                           f"part's back: it cuts through a wall; move the clip or widen the part")
+        return out
 
 
 TCLIP_TURN_TOL = 2.0  # mm³ per clip while turning: see check_tclips
@@ -742,7 +782,7 @@ class SkadisProject(Project):
         if problems:
             raise CheckFailed("; ".join(problems))
         for board, clearance in self.MOUNT.fit_checks or self.FIT_CHECKS:
-            result = self.MOUNT.check(self.hung, self.hooks, self.panel(board, clearance))
+            result = self.MOUNT.check(self.hung, self.hooks, self.panel(board, clearance), board)
             label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
             print(f"SKÅDIS {label}: {result}")
             # The rest height must match the model on the board it's designed for.

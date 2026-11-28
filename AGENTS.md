@@ -85,6 +85,8 @@ Context and rules for AI coding agents working in this repo.
 | Expected failures | `cadlib.CadlibError` base (CheckFailed, FontNotFound): one-line message + exit 1 | Tracebacks buried the cause in the watch loop |
 | SKÅDIS mounts | `Mount` strategy per project (`IntegratedHooks`, `GluedHooks`, `TClips`) + `SkadisProject` base | Same part, different trade-offs (supports vs gluing vs clips); mount checks, exports and panels live once in the base |
 | T-clips | Own model, compatible with the popular T-clip system: interface measured from the owner's reference clip and seat (`ref/tclip/`, gitignored); `tools/tclip_compat.py` runs the reference clip through our seat and board | Use existing clips and models; publishing their files isn't ours to do |
+| T-clip board thickness | Judged as squeeze (bar into board back) = thickness - design thickness + preload, within `TCLIP_SQUEEZE` (-0.05..+0.5 mm); geometry checked with a clip matched to each board | A cam clip's real sensitivity: thinner rattles, thicker won't turn; a rigid collision check can't see either |
+| T-clip handle sweep | `TClips.problems()`: each sweep circle must lie inside the part's back outline | add() cuts the sweep; on a too-narrow part it silently cut the side walls |
 | T-clip turn tolerance | 2 mm³ per clip (board + seat) while turning; insert and hold strict | The clips' 0.55 mm fillets bear on slot edges modelled perfectly sharp; the reference clip itself shows 1.34 mm³ |
 | Separate prints | `Project.extra_parts()` -> `build/<name>/<name>_<piece>.*` with counts | Glue-in hooks and clips are printed apart from the part |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
@@ -143,13 +145,13 @@ Context and rules for AI coding agents working in this repo.
   installing it was blocked pending the owner's approval. Alternative: own
   module from the Gridfinity spec.
 - SKÅDIS: slot size, pitch and 5 mm thickness agree across several
-  community sources (IKEA publishes no drawing), so they stand. Still open:
-  the wall gap (owner's boards are on the wall; one source says ~20 mm) and
-  `WORST` (a guess: slots -0.3 mm, board +0.3 mm; one source gives 5 mm
-  +-0.2 for thickness). Evidence from the T-clip: its 5.0 mm stem sits
-  across a slot once turned, so real slots are >= 5.0 wide (the seat's
-  author used 5.2 x 15.2); WORST's 4.7 is too pessimistic. A caliper
-  reading of slot width would settle NOMINAL and WORST. After
+  community sources (IKEA publishes no drawing), so they stand. `WORST` is
+  5.0 x 14.8 x 5.2 from evidence (reference T-clips work on real boards:
+  stem 5.0 across a slot, bar 14.8 along it; thickness +0.2 from one
+  source). Still open: the wall gap (one source: ~20 mm) and a caliper
+  reading of slot width (the seat's author used 5.2 x 15.2).
+- T-clip turn tolerance (2 mm³) could be replaced by modelling ~0.5 mm
+  radii on the board's slot edges in `panel()` with a strict check. After
   measuring, recheck the hook neck length first: on WORST (5.3 mm) the tail
   clears the board back by only 0.1 mm.
 - Mount check speed: ~3 s per board for the pen holder (booleans per hook
