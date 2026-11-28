@@ -22,7 +22,7 @@ modelled this way is already in its hung position on ``panel()``.
             Hook()
 
     result = check_mount(holder.part, panel(120, 80, anchor=(20, 0), clearance=0.2))
-    assert result.ok()
+    assert result.ok(max_rest=MAX_REST_OFFSET), result.problems()
 """
 
 from dataclasses import dataclass, replace
@@ -60,6 +60,8 @@ WORST = replace(NOMINAL, slot_w=4.7, slot_h=14.7, thickness=5.3)
 
 TAIL_DROP = 6.0  # default Hook tail drop
 MIN_LIFT_WINDOW = 1.5  # mm of lift range that must mount cleanly (usability margin)
+MIN_RETENTION = 3.0  # mm of lift before the part can come off (bump resistance)
+MAX_REST_OFFSET = 0.5  # mm the rest height may differ from the model on its own board
 
 
 def slot_positions(
@@ -89,7 +91,9 @@ class Hook(BasePartObject):
 
     Mounting: lift the part by about ``tail_drop``, push it straight in, drop
     it. Seen from the front, neck and tail are stadiums that pass through the
-    slot. Printed upright, the tail starts in mid-air: use supports.
+    slot. Print upright (as hung): the neck's bending load then runs along
+    the extrusion lines instead of across layers. The tail starts in mid-air,
+    so use supports; don't "fix" this by printing on the back.
 
     Args:
         width: across the slot (X), less than the slot width
@@ -205,20 +209,45 @@ class MountCheck:
     """Heights are Y offsets from the modelled (hung) position, in mm."""
 
     window: tuple[float, float] | None  # lifts from which push-in and drop are clean
-    rest: float | None  # where the part actually comes to rest; None: nowhere clean
+    rest: float | None  # where the part actually comes to rest; None: see reason
+    reason: str = ""  # why there is no rest/window
 
     @property
     def width(self) -> float:
         return 0.0 if self.window is None else self.window[1] - self.window[0]
 
-    def ok(self, min_window: float = MIN_LIFT_WINDOW) -> bool:
-        return self.rest is not None and self.width >= min_window
+    @property
+    def retention(self) -> float:
+        """Lift needed before the part can come off: 0 means a bump knocks it off."""
+        return 0.0 if self.window is None or self.rest is None else self.window[0] - self.rest
+
+    def problems(
+        self, min_window: float = MIN_LIFT_WINDOW, min_retention: float = MIN_RETENTION,
+        max_rest: float | None = None,
+    ) -> list[str]:
+        """Reasons this mount isn't usable; empty if it is. ``max_rest`` bounds
+        how far the rest height may be from the modelled one (use it on the
+        board the part was designed for)."""
+        if self.rest is None:
+            return [self.reason or "no collision-free position"]
+        out = []
+        if self.width < min_window:
+            out.append(f"lift window {self.width:.2f} mm < {min_window} mm")
+        if self.retention < min_retention:
+            out.append(f"retention {self.retention:.2f} mm < {min_retention} mm (falls off)")
+        if max_rest is not None and abs(self.rest) > max_rest:
+            out.append(f"rests {self.rest:+.2f} mm from where modelled (max {max_rest})")
+        return out
+
+    def ok(self, **limits) -> bool:
+        return not self.problems(**limits)
 
     def __str__(self) -> str:
         if self.rest is None:
-            return "no collision-free position against the board"
+            return self.reason or "no collision-free position"
         w = "none" if self.window is None else f"{self.window[0]:.2f}..{self.window[1]:.2f} mm"
-        return f"lift window {w} (width {self.width:.2f} mm), rests at {self.rest:+.2f} mm"
+        return (f"lift window {w} (width {self.width:.2f} mm), retention "
+                f"{self.retention:.2f} mm, rests at {self.rest:+.2f} mm")
 
 
 def check_mount(
@@ -227,27 +256,48 @@ def check_mount(
 ) -> MountCheck:
     """Simulate hanging ``part`` on ``obstacles`` (from ``panel()``): lift to
     L, push straight in, slide down the board face until it rests. Finds the
-    range of L for which no step collides, and the rest height (on a
-    different board than designed for, the part may rest a bit higher or
-    lower than modelled).
+    range of L for which no step collides, the rest height (on a different
+    board than designed for, the part may rest a bit higher or lower than
+    modelled) and the retention (lift needed before it can come off).
+
+    Assumes obstacles lie at z <= 0 (board and wall, as from ``panel()``):
+    only the part's features behind its back face (hooks) can hit them, and
+    each is checked against a local chunk of the obstacles, which is much
+    faster than the whole panel.
 
     ``z_step`` must stay below the thinnest feature that could slip past an
     obstacle between two steps (tail and board are >= 2.5 mm). The window
     edges are located to ``resolution``.
     """
     bb = part.bounding_box()
+    obb = obstacles.bounding_box()
+    if obb.max.Z > tol:
+        raise ValueError("check_mount expects obstacles at z <= 0 (in front of the board is the part)")
     depth = -bb.min.Z + 0.1  # push-in starts with everything clear of the board
-    # Only the part's back can reach the obstacles while moving by <= depth.
-    with BuildPart() as clip:
-        with Locations((bb.center().X, bb.center().Y, bb.min.Z - 1)):
-            Box(bb.size.X + 2, bb.size.Y + 2, depth + 1.1,
-                align=(Align.CENTER, Align.CENTER, Align.MIN))
-    back = part & clip.part
     max_lift = bb.size.Y if max_lift is None else max_lift
     steps = max(2, int(depth / z_step) + 1)
 
+    # Features behind the back face, each with the obstacles it can reach while
+    # moving: from 5 mm below (rest search) to max_lift above, depth in front.
+    with BuildPart() as behind:
+        with Locations((bb.center().X, bb.center().Y, 0)):
+            Box(bb.size.X + 2, bb.size.Y + 2, -bb.min.Z + 1, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    pieces = [] if bb.min.Z >= -tol else (part & behind.part).solids()
+    if not pieces:
+        return MountCheck(window=None, rest=None, reason="nothing reaches into the board (no hooks)")
+    local = []
+    for piece in pieces:
+        pb = piece.bounding_box()
+        with BuildPart() as region:
+            with Locations((pb.center().X, (pb.min.Y - 5 + pb.max.Y + max_lift) / 2, obb.min.Z - 1)):
+                Box(pb.size.X + 2, pb.size.Y + max_lift + 7, obb.size.Z + 2 + depth,
+                    align=(Align.CENTER, Align.CENTER, Align.MIN))
+        local.append((piece, obstacles & region.part))
+
+    # One small boolean per hook beats one boolean against the union of
+    # chunks (measured: ~4 ms each vs ~55 ms for the compound).
     def free(pos: Pos) -> bool:
-        return interference(pos * back, obstacles) < tol
+        return all(interference(pos * piece, near) < tol for piece, near in local)
 
     def insert_free(lift: float) -> bool:
         return all(free(Pos(0, lift, depth * (1 - k / steps))) for k in range(steps + 1))
@@ -262,35 +312,39 @@ def check_mount(
             ok_at, bad_at = (mid, bad_at) if test(mid) else (ok_at, mid)
         return ok_at
 
-    def last_ok(start: float, test, step: float = 0.5, limit: float = max_lift) -> float:
+    def last_ok(start: float, test, step: float = 0.5, limit: float = max_lift) -> float | None:
         """Walk from a passing value in coarse steps (negative step: downward),
-        then bisect the edge."""
+        then bisect the edge. None if the limit is reached without hitting
+        anything: unbounded, not a measured edge."""
         x = start
         while abs(x + step) <= limit and test(x + step):
             x += step
-        return x if abs(x + step) > limit else edge(x, x + step, test)
+        return None if abs(x + step) > limit else edge(x, x + step, test)
 
     # Rest height: the lowest clean flush position (where the hooks bear on
     # the slot bottoms). Search near the modelled position.
     if flush_free(0.0):
         rest = last_ok(0.0, flush_free, step=-0.5, limit=5.0)
+        if rest is None:
+            return MountCheck(window=None, rest=None, reason="nothing bears on the board: it falls")
     else:
         rest = next((y for y in (k * 0.5 for k in range(1, 11)) if flush_free(y)), None)
-        if rest is not None:
-            rest = edge(rest, rest - 0.5, flush_free)
-    if rest is None:
-        return MountCheck(window=None, rest=None)
+        if rest is None:
+            return MountCheck(window=None, rest=None, reason="no collision-free position against the board")
+        rest = edge(rest, rest - 0.5, flush_free)
 
     # Sliding down the board face from the lift to the rest height must be
     # clean all the way, which caps the window at the highest clean height.
     drop_max = last_ok(rest, flush_free)
+    drop_max = max_lift if drop_max is None else drop_max
 
     coarse = [rest + k * 0.5 for k in range(int((max_lift - rest) / 0.5) + 1)]
     seed = next((l for l in coarse if insert_free(l)), None)
     window = None
     if seed is not None:
         lo = edge(seed, seed - 0.5, insert_free) if seed > rest else rest
-        hi = min(last_ok(seed, insert_free), drop_max)
+        hi = last_ok(seed, insert_free)
+        hi = min(max_lift if hi is None else hi, drop_max)
         if hi >= lo:
             window = (round(lo, 2), round(hi, 2))
     return MountCheck(window=window, rest=round(rest, 2))

@@ -27,13 +27,14 @@ from pathlib import Path
 
 from build123d import Part, Shape, export_step, export_stl
 
+from cadlib import CadlibError
 from cadlib.preview import show
 from cadlib.render import ISO, render_svg
 
 REPO = Path(__file__).resolve().parents[1]
 
 
-class CheckFailed(Exception):
+class CheckFailed(CadlibError):
     """Raised from ``Project.check()`` when the design is not usable."""
 
 
@@ -122,10 +123,12 @@ class Project:
         project = cls()
         try:
             project.check()
+            project.export()
+            if args.render:
+                project.render()
         except CheckFailed as e:
             sys.exit(f"{project.name}: check failed: {e}")
-        project.export()
-        if args.render:
-            project.render()
+        except CadlibError as e:  # e.g. missing font: one clear line, not a traceback
+            sys.exit(f"{project.name}: {type(e).__name__}: {e}")
         if not args.no_show:
             project.show()

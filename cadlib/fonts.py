@@ -15,10 +15,12 @@ import shutil
 import subprocess
 from functools import cache
 
+from cadlib import CadlibError
+
 DEFAULT = "Noto Sans"
 
 
-class FontNotFound(RuntimeError):
+class FontNotFound(CadlibError):
     pass
 
 

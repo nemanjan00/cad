@@ -80,6 +80,9 @@ Context and rules for AI coding agents working in this repo.
 | Mount verification | `check_mount()` against `panel()` in every SKÅDIS project; script exits non-zero on failure | Fit is checked in CI, not discovered after printing |
 | Mount metric | Lift window >= 1.5 mm (`MIN_LIFT_WINDOW`), plus a clean rest position | Zero overlap at one lift isn't usable: the default hook used to mount only within 0.5-0.7 mm of lift. Default `tail_drop` 6 and a round neck top give 4 mm |
 | Board variants | `Board` dataclass, `NOMINAL` + `WORST`; projects check (NOMINAL, clearance 0.2) and (WORST, 0) | Real gaps on a nominal board; still fits on a bad one. WORST + clearance is too strict (slot narrower than the hook) |
+| Retention | `MIN_RETENTION` 3 mm (lift before the part can come off) | A peg (no tail) or a part with nothing bearing on the board passed the old check but would fall off or be knocked off |
+| Rest offset | `MAX_REST_OFFSET` 0.5 mm, on the board the part is designed for | Hooks modelled too high passed while the part hung 3 mm lower than designed; other boards legitimately shift it |
+| Expected failures | `cadlib.CadlibError` base (CheckFailed, FontNotFound): one-line message + exit 1 | Tracebacks buried the cause in the watch loop |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
 | Fonts | Noto Sans, resolved to a file by `cadlib.fonts` (hard error if missing), installed from the distro, not committed | Silent font fallback changed geometry on a reviewer's machine; OFL fonts can't go in a CC0 repo |
@@ -136,7 +139,12 @@ Context and rules for AI coding agents working in this repo.
   installing it was blocked pending the owner's approval. Alternative: own
   module from the Gridfinity spec.
 - SKÅDIS slot size, pitch, board thickness and wall gap: owner to measure a
-  real board; `WORST` is a guess (slots -0.3 mm, board +0.3 mm).
+  real board; `WORST` is a guess (slots -0.3 mm, board +0.3 mm). After
+  measuring, recheck the hook neck length first: on WORST (5.3 mm) the tail
+  clears the board back by only 0.1 mm.
+- Mount check speed: ~3 s per board for the pen holder (booleans per hook
+  against a local board chunk). If the watch loop gets too slow: a fast mode
+  (nominal board only) locally, full check in CI.
 - CI workflow: renders are byte-identical between local and the Docker
   image, so CI can run `--render` and fail on `git diff --exit-code projects/`.
 - Whether generated exports (STEP/STL/DXF) are committed or built in CI

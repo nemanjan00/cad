@@ -12,7 +12,9 @@ from functools import cached_property
 from build123d import *
 
 from cadlib.project import CheckFailed, Project, Render
-from cadlib.skadis import NOMINAL, WORST, Board, Hook, check_mount, panel, slot_positions
+from cadlib.skadis import (
+    MAX_REST_OFFSET, NOMINAL, WORST, Board, Hook, check_mount, panel, slot_positions,
+)
 
 WIDTH = 60.0  # along the board (X); 2 slots are 40 mm apart
 HEIGHT = 90.0  # (Y)
@@ -66,8 +68,10 @@ class SkadisPenHolder(Project):
             result = check_mount(self.cup, self.panel(board, clearance))
             label = f"{'nominal' if board == NOMINAL else 'worst-case'} board, clearance {clearance}"
             print(f"SKÅDIS {label}: {result}")
-            if not result.ok():
-                raise CheckFailed(f"won't mount on {label}: {result}")
+            # The rest height must match the model on the board it's designed for.
+            problems = result.problems(max_rest=MAX_REST_OFFSET if board == NOMINAL else None)
+            if problems:
+                raise CheckFailed(f"{label}: {'; '.join(problems)}")
 
     def preview(self):
         return [("pen holder", self.cup, 1.0), ("skadis", self.board, 0.4)]
