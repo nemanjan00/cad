@@ -29,6 +29,7 @@ modelled this way is already in its hung position on ``panel()``.
     assert result.ok(max_rest=MAX_REST_OFFSET), result.problems()
 """
 
+import math
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
@@ -56,6 +57,8 @@ from build123d import (
     add,
     extrude,
     fillet,
+    loft,
+    revolve,
 )
 
 from cadlib.project import CheckFailed, Project
@@ -505,10 +508,13 @@ def check_mount(
 # the matching edges of the bar's bearing face are ramped to cam it tight.
 
 TCLIP_T = 4.8  # clip thickness (across the slot)
-TCLIP_HANDLE = (20 * 2 ** 0.5, 3.5)  # width x height; width = seat diameter
-TCLIP_TAPER = (16.1, 21.28, 3.0)  # width at stem end, at handle end, length
-TCLIP_STEM_W = 5.0
+TCLIP_HANDLE_R = 10 * 2 ** 0.5  # handle ends are arcs of this circle (= seat radius)
+TCLIP_HANDLE = (3.0, 6.5)  # handle y range above the shoulder
+TCLIP_CONE = (8.09, 0.845)  # tapered section: radius a + b*y for y in [0, 3]
+TCLIP_STEM_HW = 2.5
 TCLIP_BAR = (14.8, 5.0)  # locking bar: length x height
+TCLIP_CAM_R = 2.4  # stem cam corners (two opposite quadrants)
+TCLIP_RAMP = (1.4, 0.6, 2.0)  # bar bearing-face ramp: start z, drop per mm, blend radius
 TCLIP_PRELOAD = 0.28  # bar presses this far into the board back (reference: unpainted)
 # Working squeeze range: below it the clip rattles, above it it won't turn.
 TCLIP_SQUEEZE = (-0.05, 0.5)
@@ -517,54 +523,145 @@ SEAT_FLOOR = 2.4
 SEAT_DEPTH = 5.4
 SEAT_SLOT = (5.2, 15.2)
 SEAT_CONE = (17.0, 23.0)  # recess diameter at the floor, at the front
+SEAT_ROUNDING = 0.75  # slot rim, cone foot and mouth
 
 
 def tclip(board: Board = NOMINAL, preload: float = TCLIP_PRELOAD) -> Part:
     """One T-clip in its own frame: profile in XY (Y along the clip, shoulder
-    at y=0, handle up), thickness along Z centered on 0."""
+    at y=0, handle up), thickness along Z centered on 0.
+
+    Built like the reference: a flat T profile intersected with solids of
+    revolution about the clip axis (handle cylinder and tapered cone; the
+    stem's cam corners), with planar 0.5 mm chamfers on the handle's top and
+    ends and a blended ramp on the bar's bearing face. Matches the reference
+    clip to the resolution of its STL (tools/tclip_compat.py).
+    """
     grip = SEAT_FLOOR + board.thickness - preload  # shoulder to bar face
-    hw, hh = TCLIP_HANDLE[0] / 2, TCLIP_HANDLE[1]
-    tw0, tw1, tl = TCLIP_TAPER[0] / 2, TCLIP_TAPER[1] / 2, TCLIP_TAPER[2]
-    sw = TCLIP_STEM_W / 2
-    bw, bh = TCLIP_BAR[0] / 2, TCLIP_BAR[1]
-    right = [(0, tl + hh), (hw, tl + hh), (hw, tl), (tw1, tl), (tw0, 0), (sw, 0),
-             (sw, -grip), (bw, -grip), (bw, -grip - bh + 1.4), (bw - 1.4, -grip - bh),
-             (0, -grip - bh)]
-    outline = right + [(-x, y) for x, y in reversed(right[1:-1])]
     t = TCLIP_T / 2
-    with BuildPart() as clip:
+    hr, (hy0, hy1) = TCLIP_HANDLE_R, TCLIP_HANDLE
+    ca, cb = TCLIP_CONE
+    cone_top = ca + cb * hy0
+    sw = TCLIP_STEM_HW
+    bw, bh = TCLIP_BAR[0] / 2, TCLIP_BAR[1]
+
+    def at_x(vertices, x, y=None):
+        return [v for v in vertices if abs(abs(v.X) - x) < 0.01 and (y is None or abs(v.Y - y) < 0.01)]
+
+    # 1. Flat T profile.
+    right = [(0, hy1), (hr, hy1), (hr, hy0 + 0.5), (hr - 0.5, hy0), (cone_top, hy0), (ca, 0), (sw, 0),
+             (sw, -grip), (bw, -grip), (bw, -grip - bh + 1.4), (bw - 1.4, -grip - bh), (0, -grip - bh)]
+    outline = right + [(-x, y) for x, y in reversed(right[1:-1])]
+    with BuildPart() as flat:
         with BuildSketch(Plane.XY.offset(-t)) as sk:
             Polygon(*outline, align=None)
-            fillet(sk.vertices().filter_by_position(Axis.Y, tl + hh - 0.01, tl + hh + 0.01), 1.5)
-            fillet(sk.vertices().filter_by_position(Axis.X, sw - 0.01, sw + 0.01), 0.55)
+            fillet(sk.vertices().filter_by_position(Axis.Y, hy1 - 0.01, hy1 + 0.01), 1.5)
+            fillet(at_x(sk.vertices(), sw), 1.0)
+            fillet(at_x(sk.vertices(), cone_top), 1.1)
+            fillet(at_x(sk.vertices(), ca, 0.0), 1.2)
         extrude(amount=TCLIP_T)
-        # Stem: round two opposite corners (R = t about the stem axis) so the
-        # clip can turn one way inside the slot.
-        for sx in (1, -1):
-            with BuildPart(mode=Mode.PRIVATE) as cutter:
-                with Locations((sx * (sw + 1) / 2, -grip / 2, sx * t)):
-                    Box(sw + 1, grip, 2 * t, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-                with Locations((0, -grip / 2, 0)):
-                    Cylinder(t, grip + 2, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
-            add(cutter.part, mode=Mode.SUBTRACT)
-            # Matching ramp on the bar's bearing face edge (lead-in for turning).
-            with BuildSketch(Plane.YZ.offset(sx * sw)):
-                Polygon((-grip, sx * (t - 1.5)), (-grip, sx * t), (-grip - 0.6, sx * t), align=None)
-            extrude(amount=sx * (bw - sw + 0.1), mode=Mode.SUBTRACT)
-        # Lead-in chamfers on the bar's far edges (both faces).
+    part = flat.part
+
+    # 2. Solid of revolution: handle cylinder and cone; below the shoulder untouched.
+    with BuildPart() as outer:
+        with BuildSketch(Plane.XY) as prof:
+            Polygon((0, -30), (30, -30), (30, 0), (ca, 0), (cone_top, hy0), (hr, hy0),
+                    (hr, hy1 + 1), (0, hy1 + 1), align=None)
+            fillet([v for v in prof.vertices() if abs(v.X - cone_top) < 0.01], 1.1)
+        revolve(axis=Axis.Y)
+    part = part & outer.part
+
+    # 3. Handle chamfers (0.5 mm, top and ends, both faces) as an envelope:
+    # OCC's chamfer fails on these edges.
+    c0 = t - 0.5
+    xe0, xe1 = (hr ** 2 - c0 ** 2) ** 0.5, (hr ** 2 - t ** 2) ** 0.5 - 0.5
+
+    def section(z, xe, top, r):
+        with BuildSketch(Plane.XY.offset(z)) as sec:
+            with Locations((0, (top + 2.0) / 2)):
+                Rectangle(2 * xe, top - 2.0)
+            fillet(sec.vertices().filter_by_position(Axis.Y, top - 0.01, top + 0.01), r)
+        return sec.sketch
+
+    with BuildPart() as envelope:
         for sz in (1, -1):
+            loft([section(sz * c0, xe0, hy1, 1.5), section(sz * t, xe1, hy1 - 0.5, 1.0)])
+        with Locations((0, (hy1 + 2.0) / 2, 0)):
+            Box(2 * hr + 2, hy1 - 2.0, 2 * c0)  # ends: the cylinder decides
+        with Locations((0, hy0 + 0.3, 0)):  # below the handle: untouched
+            Box(40, 40, TCLIP_T + 2, align=(Align.CENTER, Align.MAX, Align.CENTER))
+    part = part & envelope.part
+
+    # 4. Cam: two opposite stem quadrants follow a revolution (R2.4, flaring
+    # R1 into the shoulder only), so the clip turns one way only in the slot.
+    with BuildPart() as cam:
+        with BuildSketch(Plane.XY) as prof:
+            Polygon((0, -grip - 1), (TCLIP_CAM_R, -grip - 1), (TCLIP_CAM_R, 0),
+                    (6, 0), (6, 1), (0, 1), align=None)
+            fillet([v for v in prof.vertices() if abs(v.X - TCLIP_CAM_R) < 0.01 and abs(v.Y) < 0.01], 1.0)
+        revolve(axis=Axis.Y)
+    for sx in (1, -1):
+        quadrant = Box(6, grip, t + 1).located(Location((sx * 3, -grip / 2, sx * (t + 1) / 2)))
+        part = part - (quadrant - cam.part)
+
+    # 5. Bar bearing face: ramp on the same quadrants (lead-in to cam it tight).
+    z0, k, r = TCLIP_RAMP
+    theta = math.atan(k)
+    tlen = r * math.tan(theta / 2)
+    za, zb = z0 - tlen, z0 + tlen * math.cos(theta)
+    curve = [(za + (zb - za) * i / 24, -grip - r + (r * r - ((zb - za) * i / 24) ** 2) ** 0.5) for i in range(25)]
+    curve.append((t + 0.3, -grip - k * (t + 0.3 - z0)))
+    for sx in (1, -1):
+        poly = [(y, sx * z) for z, y in curve] + [(-grip + 0.01, sx * (t + 0.3)), (-grip + 0.01, sx * za)]
+        with BuildPart() as ramp:
+            with BuildSketch(Plane.YZ.offset(sx * (sw - 0.2))):
+                Polygon(*poly, align=None)
+            extrude(amount=sx * (bw - sw + 0.5))
+        part = part - ramp.part
+
+    # 6. Bar: chamfered far edges; ends fully rounded across the thickness so
+    # the bar passes the slot's rounded ends when upright.
+    for sz in (1, -1):
+        with BuildPart() as ch:
             with BuildSketch(Plane.YZ.offset(-bw - 1)):
                 Polygon((-grip - bh, sz * t), (-grip - bh + 1.5, sz * t), (-grip - bh, sz * (t - 1.5)), align=None)
-            extrude(amount=2 * bw + 2, mode=Mode.SUBTRACT)
-    # Bar ends fully rounded across the thickness, so the bar passes the
-    # slot's rounded ends when upright.
+            extrude(amount=2 * bw + 2)
+        part = part - ch.part
     with BuildPart() as keep:
-        with Locations((0, -grip, 0)):  # everything above the bar, untouched
-            Box(2 * hw + 2, grip + tl + hh + 1, 2 * t + 2, align=(Align.CENTER, Align.MIN, Align.CENTER))
+        with Locations((0, -grip, 0)):
+            Box(2 * hr + 2, grip + hy1 + 1, TCLIP_T + 2, align=(Align.CENTER, Align.MIN, Align.CENTER))
         with BuildSketch(Plane.XZ.offset(grip)):
-            SlotOverall(2 * bw, 2 * t)
+            SlotOverall(2 * bw, TCLIP_T)
         extrude(amount=bh + 1)
-    return clip.part & keep.part
+    return part & keep.part
+
+
+def _seat_cutter() -> Part:
+    """What a seat removes (besides the handle clearance), built like the
+    reference: a conical recess with a rounded foot (leaves a fillet in the
+    seat) and a flared mouth, and a floor slot with a flared rim."""
+    rr = SEAT_ROUNDING
+    r0, r1 = SEAT_CONE[0] / 2, SEAT_CONE[1] / 2
+    with BuildPart() as cut:
+        with BuildSketch(Plane.XZ) as prof:  # (r, z) profile; Plane.XZ: local y = Z
+            Polygon((0, SEAT_FLOOR), (r0, SEAT_FLOOR), (r1, SEAT_DEPTH), (r1 + 3, SEAT_DEPTH),
+                    (r1 + 3, SEAT_DEPTH + 1), (0, SEAT_DEPTH + 1), align=None)
+            fillet([v for v in prof.vertices() if abs(v.X - r0) < 0.01], rr)
+            fillet([v for v in prof.vertices() if abs(v.X - r1) < 0.01], rr)
+        revolve(axis=Axis.Z)
+        with BuildSketch():
+            SlotOverall(SEAT_SLOT[1], SEAT_SLOT[0], rotation=90)
+        extrude(amount=SEAT_FLOOR)
+        # Flared rim: sections following a quarter round of radius rr.
+        sections = []
+        for i in range(7):
+            a = math.pi / 2 * i / 6
+            z = SEAT_FLOOR - rr + rr * math.sin(a)
+            grow = rr - rr * math.cos(a)
+            with BuildSketch(Plane.XY.offset(z)) as sec:
+                SlotOverall(SEAT_SLOT[1] + 2 * grow, SEAT_SLOT[0] + 2 * grow, rotation=90)
+            sections.append(sec.sketch)
+        loft(sections)
+    return cut.part
 
 
 def _clip_to_board(angle: float = 0.0) -> Location:
@@ -628,15 +725,10 @@ class TClips(Mount):
         with Locations(*positions):  # seat disc
             Cylinder(SEAT_D / 2, SEAT_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MIN))
         with Locations(*[p * Pos(0, 0, SEAT_DEPTH) for p in positions]):  # handle sweep
-            Cylinder(SEAT_D / 2 + self.handle_clearance, TCLIP_HANDLE[1] + self.handle_clearance,
+            Cylinder(SEAT_D / 2 + self.handle_clearance, TCLIP_HANDLE[1] - TCLIP_HANDLE[0] + self.handle_clearance,
                      align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
-        with Locations(*[p * Pos(0, 0, SEAT_FLOOR) for p in positions]):  # conical recess
-            Cone(SEAT_CONE[0] / 2, SEAT_CONE[1] / 2, SEAT_DEPTH - SEAT_FLOOR,
-                 align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
-        with BuildSketch() as floor_slots:  # slot through the floor, like the board's
-            with Locations(*[(p.position.X, p.position.Y) for p in positions]):
-                SlotOverall(SEAT_SLOT[1], SEAT_SLOT[0], rotation=90)
-        extrude(floor_slots.sketch, amount=SEAT_FLOOR, mode=Mode.SUBTRACT)
+        for p in positions:
+            add(p * _seat_cutter(), mode=Mode.SUBTRACT)
 
     def clip(self, preload: float | None = None) -> Part:
         return tclip(self.board, self.preload if preload is None else preload)
@@ -695,11 +787,12 @@ def check_tclips(part: Part, positions: list[Pos], obstacles: Part, clip: Part,
     elastic); pass the reference clip to test compatibility.
 
     While turning, up to ``turn_tol`` overlap per clip (board and seat
-    together) is allowed: the 0.55 mm fillets where the stem meets the bar
-    and the shoulder bear on the board's and the seat floor's slot edges,
-    which the models have perfectly sharp (the reference clip shows ~0.67 mm³ per
-    edge, 1.34 per clip; it is part of the tight fit, not a blocked turn). Pushing in and
-    holding are checked strictly."""
+    together) is allowed: the clip's R1 stem fillets bear on the board's slot
+    edges, which the board model has perfectly sharp (real fibreboard edges
+    aren't). Measured at 90 degrees: the reference clip 1.34 mm³ on the board;
+    cadlib's clip 1.03 on the board + 0.13 on the seat (which has the
+    reference's 0.75 mm roundings). Pushing in and holding are checked
+    strictly."""
     def near(shape: Part, p: Pos, z0: float, z1: float) -> Part:
         with BuildPart() as region:
             with Locations(p * Pos(0, 0, z0)):
