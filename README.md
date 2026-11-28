@@ -172,6 +172,7 @@ loop); `--no-show` skips the viewer.
 |---------|------|
 | [fastener_test](projects/fastener_test/) | tolerance calibration plate for M2/M3 holes, nuts, inserts |
 | [skadis_pen_holder](projects/skadis_pen_holder/) | pen cup for SKÅDIS, with mount collision check |
+| [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
 
 ## Docker / CI
 
