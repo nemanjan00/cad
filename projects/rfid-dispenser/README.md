@@ -85,7 +85,13 @@ At the top of `rfid-dispenser.py`:
 - **Slot test first** (`_slot_test`): the bottom 12 mm of the body (floor,
   grooves, lips, thumb notch; ~22 g), upright, no supports. Drop each gate in and
   push real cards through: checks `GATE_PLAY` and picks the gate before the
-  full print.
+  full print. Things the checks can't see:
+  - **Does the gate stay down?** Only its weight (~12 g) and friction hold
+    it. Pull cards out at an upward angle too: if the gate's edge rides up,
+    the slot opens and you get doubles. Fix: less `GATE_PLAY`, or a small
+    detent in one groove.
+  - **Feet:** 1.5 mm wide (`GROOVE - 2 x GATE_PLAY`). Check the slicer
+    preview doesn't thin or drop them.
 - Approx. 77 g body + 12 g per gate; body 61 x 102 x 72 mm (W x D x H)
 
 ## Use
@@ -96,7 +102,9 @@ to swap it.
 
 ## Status
 
-- [ ] Card thickness measured (`CARD` range)
+- [ ] Card thickness measured (`CARD` range): several cards, and for
+      `t_max` the thickest point *across* the card (clamshells bulge in the
+      middle), not just the edge
 - [ ] Slot test printed: gates slide, best gate picked
 - [ ] Printed (body)
 - [ ] One card at a time, no doubles, no jams; note which gate works best

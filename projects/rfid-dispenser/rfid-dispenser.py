@@ -44,7 +44,8 @@ class Card:
 # ISO/IEC 7810 ID-1 (CR80). Thin ISO cards: 0.76-0.84 mm.
 ISO_ID1 = Card("ISO ID-1", 85.60, 53.98, 3.18, 0.76, 0.84)
 # Cheap 125 kHz clamshell cards, ~1.8 mm (owner). Range and outline are an
-# ESTIMATE (clamshells run a bit larger than ID-1): measure a few.
+# ESTIMATE (clamshells run a bit larger than ID-1): measure a few; for
+# t_max take the thickest point across the card (they bulge in the middle).
 CLAMSHELL = Card("clamshell", 86.0, 54.0, 3.18, 1.70, 1.90)
 
 # --- Card and capacity -----------------------------------------------------
