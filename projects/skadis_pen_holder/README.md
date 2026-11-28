@@ -10,6 +10,10 @@ apart.
 against the board so the clips go through the slots, then reach into the cup
 and turn each clip **clockwise** 90° until the bar locks across the slot.
 
+Hand access isn't checked: the lower clip sits ~60 mm down inside the
+56 x 41 mm opening. Fingers should reach it; if not, use a tool (e.g. a flat
+stick across the handle).
+
 First project in the repo; mainly a test of the toolchain and of
 `cadlib.skadis` hooks.
 
@@ -54,3 +58,4 @@ At the top of `skadis_pen_holder.py`:
 - [ ] Printed (cup + 2 clips)
 - [ ] Clips go through the slots and turn clockwise to lock
 - [ ] Squeeze feels right (tight, no rattle) on the owner's boards
+- [ ] Lower clip reachable by hand

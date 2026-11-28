@@ -168,8 +168,10 @@ Context and rules for AI coding agents working in this repo.
   T-clips), `skadis_sockerbit_bracket`. None printed yet.
 - Owner to do: print `fastener_test` (set `INSERT_BRAND` first) and copy the
   results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom
-  (`BOX_BOTTOM`, feet/ribs, rim flange); measure a SKÅDIS slot width and the
-  wall gap; print the pen holder and report how the clips feel.
+  (`BOX_BOTTOM`, feet/ribs, rim flange); measure a SKÅDIS board's
+  **thickness** (decides whether T-clips turn: WORST 5.2 mm squeezes +0.48
+  against the 0.5 limit; a painted ~5.23 mm board would fail), slot width
+  and the wall gap; print the pen holder and report how the clips feel.
 - T-clip model matches the reference at every slice; only a tiny tick at the
   handle's bottom outer corners at z = ±2.1 remains (not chased).
 - Offered, waiting for the owner's choice:
