@@ -58,3 +58,16 @@ At the top of `skadis_sockerbit_bracket.py`:
 - [ ] Box bottom measured (`BOX_BOTTOM`, `BOX_MEASURED`)
 - [ ] Printed (x2)
 - [ ] Hung and loaded
+
+## Notes
+
+- **Measuring the box:** besides the bottom size, check whether the bottom
+  has feet or ribs that land on a 10 mm arm, and whether the rim has a
+  flange where it touches the board; either changes `BOX_SETBACK`.
+- **Load (rough):** 3 kg in the box is ~15 N per bracket, centre of mass
+  ~95 mm out: ~35 N pull on the upper hook and ~2 MPa in the arm beyond the
+  brace (PETG: 30-50 MPa). Large margins; no creep concern.
+- **Wobble:** each bracket hangs from one slot column, and 4.4 mm hooks in
+  5 mm slots let it yaw a little. The box across both brackets mostly
+  stops that; if it still wobbles, use two hook columns per bracket
+  (wider back plate).

@@ -30,6 +30,7 @@ modelled this way is already in its hung position on ``panel()``.
 """
 
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 
 from build123d import (
     Align,
@@ -54,6 +55,8 @@ from build123d import (
     extrude,
     fillet,
 )
+
+from cadlib.project import CheckFailed, Project
 
 
 @dataclass(frozen=True)
@@ -197,7 +200,7 @@ class Mount:
         return out
 
 
-@dataclass
+@dataclass(frozen=True)
 class IntegratedHooks(Mount):
     """Hooks printed as part of the part. No assembly; printed upright the
     hook tails need supports (printed on their side, they don't)."""
@@ -209,7 +212,7 @@ class IntegratedHooks(Mount):
             Hook(**self.hook)
 
 
-@dataclass
+@dataclass(frozen=True)
 class GluedHooks(Mount):
     """Hooks printed separately and glued into sockets in the part's back.
 
@@ -218,6 +221,9 @@ class GluedHooks(Mount):
     exactly at the back face. The tenon reaches above the neck, so it only
     fits the right way up. Bosses around the sockets give thin walls enough
     material; they grow into the part's interior.
+
+    Glue with epoxy: cyanoacrylate bonds poorly to PETG. The joint is far
+    from its limit (~160 mm² of tenon in shear against tens of N).
     """
 
     hook: dict = field(default_factory=dict)  # Hook() arguments
@@ -585,7 +591,7 @@ class TClipCheck:
                 f"{'retained' if self.retained else 'NOT retained'}")
 
 
-@dataclass
+@dataclass(frozen=True)
 class TClips(Mount):
     """T-clips (compatible with the SKÅDIS T-clip system): the part gets a
     seat per position, clips are printed flat and separately.
@@ -693,10 +699,6 @@ def check_tclips(part: Part, positions: list[Pos], obstacles: Part, clip: Part,
 
 
 # --- Project base -------------------------------------------------------------
-
-from functools import cached_property  # noqa: E402
-
-from cadlib.project import CheckFailed, Project  # noqa: E402
 
 
 class SkadisProject(Project):

@@ -101,6 +101,14 @@ class Project:
     def build_dir(self) -> Path:
         return REPO / "build" / self.name
 
+    def check_solids(self) -> None:
+        """Every exported part must be one solid: anything else is accidental
+        loose geometry (e.g. a mount feature placed outside the part)."""
+        for name, part in [(self.name, self.part)] + [(f"{self.name}_{n}", p) for n, p, _ in self.extra_parts()]:
+            count = len(part.solids())
+            if count != 1:
+                raise CheckFailed(f"{name} is {count} separate solids, expected 1")
+
     def export(self) -> None:
         self.build_dir.mkdir(parents=True, exist_ok=True)
         export_step(self.part, self.build_dir / f"{self.name}.step")
@@ -132,6 +140,7 @@ class Project:
 
         project = cls()
         try:
+            project.check_solids()
             project.check()
             project.export()
             if args.render:
