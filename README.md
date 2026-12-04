@@ -34,8 +34,10 @@ cadlib/          shared library (installable package, see pyproject.toml)
   render.py      SVG line-drawing renders for READMEs
   fonts.py       font name -> file, error if missing (no silent fallback)
   mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
-tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py
-docs/            stl-reversing.md: how to rebuild an STL as a parametric model
+tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py,
+                 skadis_drawing.py (writes docs/skadis.svg)
+docs/            stl-reversing.md: how to rebuild an STL as a parametric model;
+                 skadis.svg: SKÅDIS reference drawing (generated)
   sob.py         Sick of Beige standard PCB sizes (outlines, holes, DXF)
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
@@ -150,6 +152,14 @@ A SKÅDIS project subclasses `SkadisProject`, sets `MOUNT`, and provides
 push in upright, turn 90°, hold, squeeze within range for the board's
 thickness; handle sweeps inside the part) with the separate pieces in place, exports them
 (`build/<name>/<name>_hook.*`), and provides `self.board` for previews.
+
+<img src="docs/skadis.svg" width="100%" alt="SKÅDIS reference drawing: front view with slot size, pitch, stagger and row pitch; section with board thickness and wall gap; table of values, sources and how to measure each">
+
+[`docs/skadis.svg`](docs/skadis.svg) is the reference drawing, generated from
+`cadlib/skadis.py` by `python tools/skadis_drawing.py`. Each value is tagged
+with its source (`SOURCES` in skadis.py): to replace one with a caliper
+measurement, change it in `Board`, set its source to `"measured"` and
+re-run the script. Printed at 100 % it is 1.5:1 (check the scale bar).
 
 Board dimensions in `cadlib/skadis.py` are community-measured. Confirmed on
 a real board (2026-12): `IntegratedHooks()` with default `Hook()` arguments

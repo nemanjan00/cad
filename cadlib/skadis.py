@@ -82,6 +82,17 @@ class Board:
 
 
 NOMINAL = Board()
+# Where each Board value comes from: "measured" (calipers on the owner's
+# board), "community" (the sources above agree) or "one source". Shown on the
+# reference drawing (tools/skadis_drawing.py -> docs/skadis.svg).
+SOURCES = {
+    "slot_w": "community",
+    "slot_h": "community",
+    "pitch": "community",
+    "row_pitch": "community",
+    "thickness": "community",
+    "wall_gap": "one source",
+}
 # Worst case for fit. Evidence: reference T-clips work on real boards, and
 # their 5.0 mm stem sits across a slot once turned and their 14.8 mm bar
 # passes along it, so real slots are >= 5.0 x 14.8. Thickness: +0.2 (one

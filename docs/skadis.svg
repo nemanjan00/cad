@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="244mm" viewBox="0 0 300 244" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<title>IKEA SKÅDIS pegboard: reference dimensions</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="2.8" markerHeight="2.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#1f5fa8"/></marker>
+<pattern id="hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="#1b1f24" stroke-width="0.18"/></pattern>
+<pattern id="wall" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2.4" stroke="#6e7781" stroke-width="0.25"/></pattern>
+</defs>
+<rect width="300" height="244" fill="#ffffff"/>
+<rect x="4" y="4" width="292" height="236" fill="none" stroke="#1b1f24" stroke-width="0.5"/>
+<text x="12.00" y="16.00" font-size="6" text-anchor="start" fill="#1b1f24" font-weight="bold">IKEA SKÅDIS pegboard: reference dimensions</text>
+<text x="12.00" y="23.00" font-size="2.8" text-anchor="start" fill="#57606a" font-weight="normal">All dimensions mm. Generated from cadlib/skadis.py by tools/skadis_drawing.py: do not edit by hand.</text>
+<rect x="273.30" y="12.6" width="2.4" height="2.4" rx="0.4" fill="#6e7781"/>
+<text x="276.70" y="14.90" font-size="2.6" text-anchor="start" fill="#6e7781" font-weight="normal">derived</text>
+<rect x="250.80" y="12.6" width="2.4" height="2.4" rx="0.4" fill="#cf222e"/>
+<text x="254.20" y="14.90" font-size="2.6" text-anchor="start" fill="#cf222e" font-weight="normal">one source</text>
+<rect x="229.90" y="12.6" width="2.4" height="2.4" rx="0.4" fill="#9a6700"/>
+<text x="233.30" y="14.90" font-size="2.6" text-anchor="start" fill="#9a6700" font-weight="normal">community</text>
+<rect x="210.60" y="12.6" width="2.4" height="2.4" rx="0.4" fill="#1a7f37"/>
+<text x="214.00" y="14.90" font-size="2.6" text-anchor="start" fill="#1a7f37" font-weight="normal">measured</text>
+<text x="288.00" y="22.00" font-size="2.4" text-anchor="end" fill="#57606a" font-weight="normal">value source</text>
+<rect x="16.25" y="45.25" width="157.50" height="97.50" fill="#eef1f4" stroke="#1b1f24" stroke-width="0.35" stroke-dasharray="4 1.2 0.6 1.2"/>
+<rect x="31.25" y="112.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="29.75" y1="124.00" x2="40.25" y2="124.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="35.00" y1="111.25" x2="35.00" y2="136.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="91.25" y="112.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="89.75" y1="124.00" x2="100.25" y2="124.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="95.00" y1="111.25" x2="95.00" y2="136.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="151.25" y="112.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="149.75" y1="124.00" x2="160.25" y2="124.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="155.00" y1="111.25" x2="155.00" y2="136.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="61.25" y="82.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="59.75" y1="94.00" x2="70.25" y2="94.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="65.00" y1="81.25" x2="65.00" y2="106.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="121.25" y="82.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="119.75" y1="94.00" x2="130.25" y2="94.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="125.00" y1="81.25" x2="125.00" y2="106.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="31.25" y="52.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="29.75" y1="64.00" x2="40.25" y2="64.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="35.00" y1="51.25" x2="35.00" y2="76.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="91.25" y="52.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="89.75" y1="64.00" x2="100.25" y2="64.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="95.00" y1="51.25" x2="95.00" y2="76.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<rect x="151.25" y="52.75" width="7.50" height="22.50" rx="3.75" fill="#ffffff" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="149.75" y1="64.00" x2="160.25" y2="64.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="155.00" y1="51.25" x2="155.00" y2="76.75" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="95.00" y1="63.00" x2="95.00" y2="37.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="155.00" y1="63.00" x2="155.00" y2="37.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="95.00" y1="38.75" x2="155.00" y2="38.75" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="125.00" y="37.55" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal">pitch 40</text>
+<text x="125.00" y="42.35" font-size="2.2" text-anchor="middle" fill="#9a6700" font-weight="normal">community</text>
+<line x1="151.25" y1="136.25" x2="151.25" y2="153.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="158.75" y1="136.25" x2="158.75" y2="153.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="151.25" y1="151.75" x2="158.75" y2="151.75" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="155.00" y="150.55" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal"></text>
+<text x="161.75" y="150.55" font-size="3.2" text-anchor="start" fill="#1f5fa8" font-weight="normal">slot width 5</text>
+<text x="161.75" y="153.95" font-size="2.2" text-anchor="start" fill="#9a6700" font-weight="normal">community</text>
+<line x1="157.65" y1="53.85" x2="171.65" y2="44.85" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="171.65" y1="44.85" x2="178.65" y2="44.85" stroke="#1f5fa8" stroke-width="0.18"/>
+<text x="179.45" y="45.85" font-size="3.2" text-anchor="start" fill="#1f5fa8" font-weight="normal">R2.5</text>
+<text x="179.45" y="48.65" font-size="2.2" text-anchor="start" fill="#6e7781" font-weight="normal">= width / 2</text>
+<line x1="30.25" y1="112.75" x2="7.75" y2="112.75" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="30.25" y1="135.25" x2="7.75" y2="135.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="9.25" y1="112.75" x2="9.25" y2="135.25" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="8.05" y="124.00" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal" transform="rotate(-90 8.05 124.00)">slot length 15</text>
+<text x="12.65" y="124.00" font-size="2.2" text-anchor="middle" fill="#9a6700" font-weight="normal" transform="rotate(-90 12.65 124.00)">community</text>
+<line x1="159.75" y1="94.00" x2="182.25" y2="94.00" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="129.75" y1="124.00" x2="182.25" y2="124.00" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="180.75" y1="94.00" x2="180.75" y2="124.00" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="179.55" y="109.00" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal" transform="rotate(-90 179.55 109.00)">row pitch 20</text>
+<text x="184.15" y="109.00" font-size="2.2" text-anchor="middle" fill="#9a6700" font-weight="normal" transform="rotate(-90 184.15 109.00)">community</text>
+<line x1="35.00" y1="136.25" x2="35.00" y2="153.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="65.00" y1="106.25" x2="65.00" y2="153.25" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="35.00" y1="151.75" x2="65.00" y2="151.75" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="50.00" y="150.55" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal">stagger 20</text>
+<text x="50.00" y="155.35" font-size="2.2" text-anchor="middle" fill="#6e7781" font-weight="normal">= pitch / 2</text>
+<line x1="35.00" y1="39.25" x2="35.00" y2="148.75" stroke="#1b1f24" stroke-width="0.35" stroke-dasharray="5 1.2 0.8 1.2"/>
+<line x1="35.00" y1="39.25" x2="31.00" y2="39.25" stroke="#1b1f24" stroke-width="0.45"/>
+<path d="M29.80,39.25 l2,-1 l0,2 z" fill="#1b1f24"/>
+<text x="37.20" y="40.45" font-size="3.4" text-anchor="start" fill="#1b1f24" font-weight="bold">A</text>
+<line x1="35.00" y1="148.75" x2="31.00" y2="148.75" stroke="#1b1f24" stroke-width="0.45"/>
+<path d="M29.80,148.75 l2,-1 l0,2 z" fill="#1b1f24"/>
+<text x="37.20" y="149.95" font-size="3.4" text-anchor="start" fill="#1b1f24" font-weight="bold">A</text>
+<text x="95.00" y="164.75" font-size="3.6" text-anchor="middle" fill="#1b1f24" font-weight="bold">FRONT VIEW  1.5 : 1</text>
+<text x="95.00" y="169.15" font-size="2.6" text-anchor="middle" fill="#57606a" font-weight="normal">looking at the side parts hang on</text>
+<rect x="212.00" y="135.25" width="7.50" height="7.50" fill="url(#hatch)" stroke="#1b1f24" stroke-width="0.45"/>
+<rect x="212.00" y="75.25" width="7.50" height="37.50" fill="url(#hatch)" stroke="#1b1f24" stroke-width="0.45"/>
+<rect x="212.00" y="45.25" width="7.50" height="7.50" fill="url(#hatch)" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="210.50" y1="45.25" x2="221.00" y2="45.25" stroke="#1b1f24" stroke-width="0.2" stroke-dasharray="1.2 0.8"/>
+<line x1="210.50" y1="142.75" x2="221.00" y2="142.75" stroke="#1b1f24" stroke-width="0.2" stroke-dasharray="1.2 0.8"/>
+<rect x="249.50" y="39.25" width="7" height="109.50" fill="url(#wall)" stroke="none"/>
+<line x1="249.50" y1="39.25" x2="249.50" y2="148.75" stroke="#1b1f24" stroke-width="0.45"/>
+<line x1="209.00" y1="124.00" x2="222.50" y2="124.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="209.00" y1="64.00" x2="222.50" y2="64.00" stroke="#8a5a00" stroke-width="0.15" stroke-dasharray="3 0.8 0.5 0.8"/>
+<line x1="212.00" y1="44.25" x2="212.00" y2="33.75" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="219.50" y1="44.25" x2="219.50" y2="33.75" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="212.00" y1="35.25" x2="219.50" y2="35.25" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="215.75" y="34.05" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal"></text>
+<text x="209.50" y="36.25" font-size="3.2" text-anchor="end" fill="#1f5fa8" font-weight="normal">thickness 5</text>
+<text x="209.50" y="39.65" font-size="2.2" text-anchor="end" fill="#9a6700" font-weight="normal">community</text>
+<line x1="219.50" y1="44.25" x2="219.50" y2="33.75" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="249.50" y1="38.25" x2="249.50" y2="33.75" stroke="#1f5fa8" stroke-width="0.18"/>
+<line x1="219.50" y1="35.25" x2="249.50" y2="35.25" stroke="#1f5fa8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="234.50" y="34.05" font-size="3.2" text-anchor="middle" fill="#1f5fa8" font-weight="normal">wall gap 20</text>
+<text x="234.50" y="38.85" font-size="2.2" text-anchor="middle" fill="#cf222e" font-weight="normal">one source</text>
+<text x="209.00" y="94.00" font-size="2.6" text-anchor="middle" fill="#57606a" font-weight="normal" transform="rotate(-90 209.00 94.00)">FRONT</text>
+<text x="260.00" y="94.00" font-size="2.6" text-anchor="middle" fill="#57606a" font-weight="normal" transform="rotate(-90 260.00 94.00)">WALL</text>
+<text x="230.75" y="164.75" font-size="3.6" text-anchor="middle" fill="#1b1f24" font-weight="bold">SECTION A–A  1.5 : 1</text>
+<text x="230.75" y="169.15" font-size="2.6" text-anchor="middle" fill="#57606a" font-weight="normal">through a column of slots</text>
+<rect x="213.00" y="227.00" width="15.00" height="1.6" fill="#1b1f24" stroke="#1b1f24" stroke-width="0.2"/>
+<rect x="228.00" y="227.00" width="15.00" height="1.6" fill="#ffffff" stroke="#1b1f24" stroke-width="0.2"/>
+<rect x="243.00" y="227.00" width="15.00" height="1.6" fill="#1b1f24" stroke="#1b1f24" stroke-width="0.2"/>
+<rect x="258.00" y="227.00" width="15.00" height="1.6" fill="#ffffff" stroke="#1b1f24" stroke-width="0.2"/>
+<rect x="273.00" y="227.00" width="15.00" height="1.6" fill="#1b1f24" stroke="#1b1f24" stroke-width="0.2"/>
+<text x="213.00" y="225.80" font-size="2.2" text-anchor="middle" fill="#1b1f24" font-weight="normal">0</text>
+<text x="288.00" y="225.80" font-size="2.2" text-anchor="middle" fill="#1b1f24" font-weight="normal">50</text>
+<text x="250.50" y="231.80" font-size="2.2" text-anchor="middle" fill="#57606a" font-weight="normal">scale check: 50 mm of board = 75 mm on paper at 100 %</text>
+<text x="12.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">Dimension</text>
+<text x="50.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">Board field</text>
+<text x="80.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">Nominal</text>
+<text x="100.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">Worst</text>
+<text x="120.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">Source</text>
+<text x="146.00" y="177.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="bold">How to measure</text>
+<line x1="10.00" y1="178.60" x2="290.00" y2="178.60" stroke="#1b1f24" stroke-width="0.35"/>
+<text x="12.00" y="182.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Slot width</text>
+<text x="50.00" y="182.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">slot_w</text>
+<text x="80.00" y="182.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">5</text>
+<text x="100.00" y="182.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="182.40" font-size="2.8" text-anchor="start" fill="#9a6700" font-weight="bold">community</text>
+<text x="146.00" y="182.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">inside jaws, across the middle of a slot; several slots</text>
+<line x1="10.00" y1="184.20" x2="290.00" y2="184.20" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="187.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Slot length</text>
+<text x="50.00" y="187.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">slot_h</text>
+<text x="80.00" y="187.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">15</text>
+<text x="100.00" y="187.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">14.8</text>
+<text x="120.00" y="187.80" font-size="2.8" text-anchor="start" fill="#9a6700" font-weight="bold">community</text>
+<text x="146.00" y="187.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">inside jaws, end to end along the slot</text>
+<line x1="10.00" y1="189.60" x2="290.00" y2="189.60" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="193.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Slot end radius</text>
+<text x="50.00" y="193.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal"></text>
+<text x="80.00" y="193.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">2.5</text>
+<text x="100.00" y="193.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="193.20" font-size="2.8" text-anchor="start" fill="#6e7781" font-weight="bold">derived</text>
+<text x="146.00" y="193.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">= slot width / 2 (full round ends)</text>
+<line x1="10.00" y1="195.00" x2="290.00" y2="195.00" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="198.60" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Pitch (in a row)</text>
+<text x="50.00" y="198.60" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">pitch</text>
+<text x="80.00" y="198.60" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">40</text>
+<text x="100.00" y="198.60" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="198.60" font-size="2.8" text-anchor="start" fill="#9a6700" font-weight="bold">community</text>
+<text x="146.00" y="198.60" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">across 5 slots in a row (4 pitches), same edge to same edge, / 4</text>
+<line x1="10.00" y1="200.40" x2="290.00" y2="200.40" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="204.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Stagger</text>
+<text x="50.00" y="204.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal"></text>
+<text x="80.00" y="204.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">20</text>
+<text x="100.00" y="204.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="204.00" font-size="2.8" text-anchor="start" fill="#6e7781" font-weight="bold">derived</text>
+<text x="146.00" y="204.00" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">= pitch / 2: every other row shifted half a pitch</text>
+<line x1="10.00" y1="205.80" x2="290.00" y2="205.80" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="209.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Row pitch</text>
+<text x="50.00" y="209.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">row_pitch</text>
+<text x="80.00" y="209.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">20</text>
+<text x="100.00" y="209.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="209.40" font-size="2.8" text-anchor="start" fill="#9a6700" font-weight="bold">community</text>
+<text x="146.00" y="209.40" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">rows 0 to 4 in one column (4 row pitches), same edge to same edge, / 4</text>
+<line x1="10.00" y1="211.20" x2="290.00" y2="211.20" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="214.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Board thickness</text>
+<text x="50.00" y="214.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">thickness</text>
+<text x="80.00" y="214.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">5</text>
+<text x="100.00" y="214.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">5.2</text>
+<text x="120.00" y="214.80" font-size="2.8" text-anchor="start" fill="#9a6700" font-weight="bold">community</text>
+<text x="146.00" y="214.80" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">outside jaws at several points, away from the edges</text>
+<line x1="10.00" y1="216.60" x2="290.00" y2="216.60" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="220.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">Wall gap</text>
+<text x="50.00" y="220.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">wall_gap</text>
+<text x="80.00" y="220.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">20</text>
+<text x="100.00" y="220.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">–</text>
+<text x="120.00" y="220.20" font-size="2.8" text-anchor="start" fill="#cf222e" font-weight="bold">one source</text>
+<text x="146.00" y="220.20" font-size="2.8" text-anchor="start" fill="#1b1f24" font-weight="normal">depth gauge: board back face to wall, next to a spacer</text>
+<line x1="10.00" y1="222.00" x2="290.00" y2="222.00" stroke="#d0d7de" stroke-width="0.15"/>
+<text x="12.00" y="227.20" font-size="2.4" text-anchor="start" fill="#57606a" font-weight="normal">Worst = the board the fit checks also pass on (cadlib.skadis.WORST). Print-tested: IntegratedHooks with default Hook() fit a real board (rfid-dispenser, PETG HF, 2026-12).</text>
+</svg>
