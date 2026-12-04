@@ -112,6 +112,7 @@ At the top of `rfid-dispenser.py`:
       `t_max` the thickest point *across* the card (clamshells bulge in the
       middle), not just the edge
 - [ ] Slot test printed: gates slide, best gate picked
-- [ ] Printed (body)
-- [ ] One card at a time, no doubles, no jams; note which gate works best
-- [ ] Last few cards still drop (if not: a printed follower weight)
+- [x] Printed (body)
+- [x] One card at a time, no doubles, no jams; note which gate works best:
+      **`_2.45`** (the tighter one)
+- [x] Last few cards still drop (no follower weight needed)
