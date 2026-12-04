@@ -151,8 +151,10 @@ push in upright, turn 90°, hold, squeeze within range for the board's
 thickness; handle sweeps inside the part) with the separate pieces in place, exports them
 (`build/<name>/<name>_hook.*`), and provides `self.board` for previews.
 
-Board dimensions in `cadlib/skadis.py` are community-measured; check them
-against a real board.
+Board dimensions in `cadlib/skadis.py` are community-measured. Confirmed on
+a real board (2026-12): `IntegratedHooks()` with default `Hook()` arguments
+(`rfid-dispenser`, 2x2 hooks, PETG HF, printed upright) fits perfectly.
+`GluedHooks()` and `TClips()` are not yet print-tested.
 
 ## Writing a project
 

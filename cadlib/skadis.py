@@ -13,8 +13,10 @@ independent community measurements and compatible designs
 (https://pegboardly.com/skadis/skadis-sizes-and-dimensions,
 https://www.printables.com/model/228663,
 https://github.com/soloh4cker/skadis_pegboard_studio,
-https://buildcad.ai/library/skadis-tool-holder: 5 mm +-0.2). UNVERIFIED:
-the wall gap (one source) and ``WORST`` (a guess).
+https://buildcad.ai/library/skadis-tool-holder: 5 mm +-0.2). Print-tested
+(2026-12): ``IntegratedHooks()`` with default ``Hook()`` arguments fits a real
+board perfectly (rfid-dispenser, PETG HF). UNVERIFIED: the wall gap (one
+source), ``WORST`` (a guess), ``GluedHooks()`` and ``TClips()``.
 
 Coordinates: the back of the part (the face against the board) is the XY
 plane at z=0, +Y is up, and hooks stick out along -Z into the board. A part
