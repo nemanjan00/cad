@@ -98,6 +98,8 @@ Context and rules for AI coding agents working in this repo.
 | RFID dispenser exit slot | Card as a parameter with a thickness *range*; slot = midpoint of t_max and 2 t_min; checked geometrically for every gate (thickest card sweeps out anywhere across the width, two thinnest are caught) | The slot is the one dimension that makes or breaks the part |
 | RFID dispenser gate | Separate gate printed flat, slides down grooves, stands on feet on the floor; feet length = slot; value engraved; SLOT -0.2/0/+0.2 exported | First version was hard to pull from: slot sized for 0.76 mm cards (owner's are ~1.8 mm clamshells), no side clearance, slot under a sagging ~54 mm bridge. Flat print = accurate XY edge, no bridge, floor height cancels out; tuning = reprint a 12 g gate, not the body |
 | Bit holder fit | Crush ribs (3 on alternate flats of an oversize hex pocket); check that interference stays in range for every bit size x hole error | Insensitive to uncalibrated printer tolerances: the fit is designed to survive +-0.15 mm hole error instead of depending on a calibrated value |
+| Coin tray layout | Coins on edge in troughs sloped 25° toward the user, front stop with a thumb notch (owner chose this over top-grab or bottom-dispense tubes) | The next coin is always in the same place; a top-grab tube's top coin sinks as it empties |
+| Coin tray print orientation | Standing on its front face, ribs underneath instead of a solid wedge | Trough floors become vertical walls (smooth for sliding) instead of a 25° staircase; no supports or bridges |
 
 ## Fastener stock
 

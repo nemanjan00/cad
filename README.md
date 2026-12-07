@@ -207,6 +207,7 @@ loop); `--no-show` skips the viewer.
 | [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
 | [rfid-dispenser](projects/rfid-dispenser/) | gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness |
 | [skadis_bit_holder](projects/skadis_bit_holder/) | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
+| [coin_tray](projects/coin_tray/) | desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch |
 
 ## Docker / CI
 
