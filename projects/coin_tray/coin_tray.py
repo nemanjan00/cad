@@ -30,7 +30,9 @@ COINS = RSD  # left to right, seen from the front
 ANGLE = 25.0  # trough slope (deg). Must beat coin-on-PETG friction, see MU
 MU = 0.35  # static friction coin on printed PETG: ESTIMATE, not measured
 SLIDE_MARGIN = 3.0  # ANGLE must exceed atan(MU) by this (deg)
-TROUGH_L = 80.0  # coin stack length along the trough (~40 coins)
+COUNT = 50  # coins per trough: they come in rolls of 50
+STACK_MARGIN = 1.10  # extra length over COUNT x thickness: thickness not
+#                      measured (numista), worn/dirty coins, gaps in the stack
 
 # --- Trough ------------------------------------------------------------------
 CLEARANCE = 0.5  # per side around the coin
@@ -52,6 +54,7 @@ LABEL_H = 7.0
 LABEL_DEPTH = 0.6
 
 # --- Derived -----------------------------------------------------------------
+TROUGH_L = math.ceil(COUNT * max(c.thick for c in COINS) * STACK_MARGIN)  # stack length
 SIN, COS = math.sin(math.radians(ANGLE)), math.cos(math.radians(ANGLE))
 
 
@@ -201,6 +204,8 @@ class CoinTray(Project):
             if (stack & self.slab).volume > tol:
                 problems.append(f"{name}: a full stack doesn't fit the trough with {GAP_MIN} mm per side")
             # The front coin leans on the stop beside the notch and above the lip.
+            if capacity(c) < COUNT:
+                problems.append(f"{name}: holds {capacity(c)}, need {COUNT}")
             if notch_w(c) > c.dia - 2 * BEAR_MIN + 1e-6:
                 problems.append(f"{name}: notch leaves less than {BEAR_MIN} mm of stop per side")
             if LIP * c.dia < 3:
@@ -222,12 +227,13 @@ class CoinTray(Project):
 
     @cached_property
     def coins(self) -> list[Part]:
-        """Sample coins (desk frame): each trough partly filled, leaning on
-        the stop; the 5s are half full, the 20s are nearly empty."""
-        fill = (0.8, 0.6, 0.5, 0.35, 0.3)
+        """Sample coins (desk frame), leaning on the stop: a full roll of
+        COUNT in the 20s (the thickest, the one that sets TROUGH_L), the
+        others partly used."""
+        fill = (0.8, 0.6, 0.5, 0.35, None)
         out = []
         for c, x, f in zip(COINS, centres(), fill):
-            n = max(2, int(capacity(c) * f))
+            n = COUNT if f is None else max(2, int(COUNT * f))
             out += [tilt(coin(c, x, i * c.thick)) for i in range(n)]
         return out
 
