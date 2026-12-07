@@ -100,6 +100,7 @@ Context and rules for AI coding agents working in this repo.
 | Bit holder fit | Crush ribs (3 on alternate flats of an oversize hex pocket); check that interference stays in range for every bit size x hole error | Insensitive to uncalibrated printer tolerances: the fit is designed to survive +-0.15 mm hole error instead of depending on a calibrated value |
 | Coin tray layout | Coins on edge in troughs sloped 25° toward the user, front stop with a thumb notch (owner chose this over top-grab or bottom-dispense tubes) | The next coin is always in the same place; a top-grab tube's top coin sinks as it empties |
 | Coin tray print orientation | Standing on its front face, ribs underneath instead of a solid wedge | Trough floors become vertical walls (smooth for sliding) instead of a 25° staircase; no supports or bridges |
+| Coin sorter | Stacked sieve trays (holes halfway between neighbouring diameters, rings packed from the wall in), printed floor down; coin data in `cadlib/coins.py` | Sorting by diameter is exact (a coin can't pass a hole narrower than it at any angle); a rolling-ramp sorter would need tighter tolerances for 2 mm steps. Owner asked for "simple" and left the choice to the agent |
 
 ## Fastener stock
 
@@ -170,7 +171,7 @@ Context and rules for AI coding agents working in this repo.
 ## Where we left off (2026-11-28)
 
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
-  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`. None
+  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`. None
   printed yet.
 - Owner to do: measure the RFID cards (`CARD` thickness range in
   `rfid-dispenser`); print `fastener_test` (set `INSERT_BRAND` first) and copy the

@@ -16,32 +16,14 @@ printed flat would get. Nothing needs supports: the trough ends ramp up at
 """
 
 import math
-from dataclasses import dataclass
 from functools import cached_property
 
 from build123d import *
 
 from cadlib import fonts
+from cadlib.coins import RSD, Coin
 from cadlib.project import CheckFailed, Project, Render
 
-
-@dataclass(frozen=True)
-class Coin:
-    label: str
-    dia: float
-    thick: float  # for capacity and the sample coins only
-    weight: float
-
-
-# Diameters and weights: owner. Thickness: numista (current series), not
-# measured; it only changes the capacity printed by the build.
-RSD = (
-    Coin("1", 20.0, 2.00, 4.3),
-    Coin("2", 22.0, 1.96, 5.05),
-    Coin("5", 24.0, 1.85, 5.78),
-    Coin("10", 26.0, 2.06, 7.77),
-    Coin("20", 28.0, 2.09, 9.0),
-)
 
 # --- Layout ------------------------------------------------------------------
 COINS = RSD  # left to right, seen from the front
