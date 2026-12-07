@@ -28,6 +28,9 @@ Context and rules for AI coding agents working in this repo.
     them by URL, or fetch them at build time, and ask the owner first.
   - anything the owner hasn't explicitly marked as fine to publish (photos,
     device serials, client or work-related designs)
+  - personal details: who a project is for, people in the owner's life,
+    their plans or schedules (keep READMEs, notes and commit messages about
+    the design)
 
 ## Owner profile
 
@@ -171,8 +174,12 @@ Context and rules for AI coding agents working in this repo.
 ## Where we left off (2026-11-28)
 
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
-  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`. None
-  printed yet.
+  T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
+  Printed: `rfid-dispenser` (works, see its README).
+- `coin_tray`: printing 2026-12-07 in PLA on the X2D, no brim. Ask how it
+  went: coins slide to the stop down to the last one (else raise `ANGLE`),
+  thumb notch, roll of 50 fits, tray stays put on the desk. Then tick the README status
+  and note PLA there (README says PETG HF).
 - Owner to do: measure the RFID cards (`CARD` thickness range in
   `rfid-dispenser`); print `fastener_test` (set `INSERT_BRAND` first) and copy the
   results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom
