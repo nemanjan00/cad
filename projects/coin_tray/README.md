@@ -83,7 +83,7 @@ At the top of `coin_tray.py`:
 - Brim recommended: tall (149 mm) on a 143 x 76 mm footprint.
 - Labels are engraved 0.6 mm on the band behind the troughs (a vertical
   wall in print).
-- 120 g (slicer, PLA, 15 % grid infill); 292 cm³ solid; tray
+- 120 g, 2 h 58 min on the X2D (slicer, PLA, 15 % grid infill); 292 cm³ solid; tray
   143 x 143 x 80 mm (W x D x H) on the desk.
 
 ## Status
