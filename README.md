@@ -210,7 +210,7 @@ loop); `--no-show` skips the viewer.
 | [skadis_bit_holder](projects/skadis_bit_holder/) | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
 | [coin_tray](projects/coin_tray/) | desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch |
 | [coin_sorter](projects/coin_sorter/) | stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins) |
-| [case_insert](projects/case_insert/) | insert for a Plastica Panaro MAX 235H105S case; currently a hex-mesh fit-test plate for the interior dims |
+| [case_insert](projects/case_insert/) | insert for a Plastica Panaro MAX 300 case; currently a segmented fit-test frame for the rim opening |
 
 ## Docker / CI
 
