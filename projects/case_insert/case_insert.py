@@ -1,17 +1,22 @@
-"""Fit-test plate for a Plastica Panaro MAX 235H105S case: the rim opening.
+"""Fit-test plate for a Plastica Panaro MAX 300 case: the rim opening.
 
 Dimensions come from Panaro's official 2D drawing (panarocases.com ->
-products/max235h105 -> MAX235H105_2D_Draw.pdf, tol +/-1.5%). The binding
-constraint for the insert is the rim opening (seal lip): 227 x 172 mm,
-corners R6.5. The interior widens just below it (235 x 180 at the rim) and
-tapers back to ~224 x 169 at the floor, 81.4 mm down. The floor itself is
-flat, no ribs; wall-to-floor transition is an R26.5 sweep.
+products/max300 -> MAX300_2D_Draw.pdf, tol +/-1.5%). The binding
+constraint for the insert is the rim opening (seal lip): 307 x 230 mm.
+The interior widens just below it (312.9 x 235.9 at the rim) and tapers
+back to 304 x 227 at the floor, 92.8 mm down. The lid is 29.5 mm deep.
+
+The drawing labels no radius for the lip itself: R23 is the rim's outer
+edge, R24 the lid opening (312.5 x 235.5, sealing against the base). The
+base interior just below the rim (312.9 x 235.9) matches the lid opening,
+so its corners are ~R24; CORNER_R below is that offset inward to the lip
+(concentric: 24 - (312.9-307)/2 ~= 21). The fit test confirms it.
 
 The plate is cut to the rim opening minus CLEARANCE. Drop it in: it should
 pass the lip with light friction and then wedge partway down the taper -
-that wedge is expected (the walls close in ~3 mm/axis over the depth).
+that wedge is expected (the walls close in ~4.5 mm/axis over the depth).
 What it must NOT do is stick at the lip itself; if it does, the real case
-is off the drawing (tol +/-1.5% = +/-3.4 mm on 227), so caliper it and
+is off the drawing (tol +/-1.5% = +/-4.6 mm on 307), so caliper it and
 update the parameters. A finger notch in one long edge pries it out.
 
 To save filament the plate is a solid frame (which carries the exact test
@@ -25,9 +30,9 @@ from build123d import *
 from cadlib.project import CheckFailed, Project
 
 # --- Case rim opening (Panaro 2D drawing, tol +/-1.5%) ------------------------
-INNER_L = 227.0  # rim opening length (seal lip): the narrowest pass-through
-INNER_W = 172.0  # rim opening width
-CORNER_R = 6.5  # rim opening corner radius
+INNER_L = 307.0  # rim opening length (seal lip): the narrowest pass-through
+INNER_W = 230.0  # rim opening width
+CORNER_R = 21.0  # lip corner radius: ESTIMATE (see docstring), fit test confirms
 
 # --- Plate -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the plate drops in without force
