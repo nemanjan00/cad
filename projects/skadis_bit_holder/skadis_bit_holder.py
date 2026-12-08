@@ -54,11 +54,11 @@ GRIP_MIN = 15.0  # exposed bit length to pinch
 COL_GAP_MIN = 4.0  # between neighbouring bits (fingertips)
 ROW_GAP_MIN = 6.0
 
-# GluedHooks(): no supports (the holder is solid, the sockets sit inside it).
 # IntegratedHooks(): one print, supports under the hook tails.
-MOUNT = GluedHooks()
+# GluedHooks(): no supports (the holder is solid, the sockets sit inside it).
+MOUNT = IntegratedHooks()
 HOOK_COLS = 3
-HOOK_Y = 28.0  # slot centre of the hook row; low enough that the sockets stay inside
+HOOK_Y = 28.0  # slot centre of the hook row; low enough that glue-in sockets would stay inside
 
 # --- Derived ---------------------------------------------------------------
 T = math.radians(TILT)

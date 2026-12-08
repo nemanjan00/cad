@@ -24,7 +24,7 @@ tolerance table isn't public, so the low end of `BIT_AF` (3.94) is assumed.
 ```sh
 python projects/skadis_bit_holder/skadis_bit_holder.py            # check, export, preview
 python projects/skadis_bit_holder/skadis_bit_holder.py --render   # also update the images above
-# -> build/skadis_bit_holder/skadis_bit_holder.{step,stl}, skadis_bit_holder_hook.{step,stl} (x3)
+# -> build/skadis_bit_holder/skadis_bit_holder.{step,stl}
 ```
 
 The build fails (exit 1) unless all of these pass:
@@ -53,20 +53,19 @@ At the top of `skadis_bit_holder.py`:
 | `POCKET_AF` | 4.30 mm | hex pocket |
 | `RIB_H`, `RIB_R` | 0.55, 0.6 mm | rib height into the pocket, rib radius |
 | `PRINT_ERR` | ±0.15 mm | hole size error the fit must survive (**assumed**, not calibrated) |
-| `MOUNT` | `GluedHooks()` | 3 hooks in one row, printed flat, glued in: no supports. `IntegratedHooks()`: one print, supports under the tails |
+| `MOUNT` | `IntegratedHooks()` | 3 hooks in one row, printed with the holder: one print, supports under the tails. `GluedHooks()`: hooks printed flat and glued in, no supports |
 
 ## Printing
 
 - Material: PETG HF
-- Holder: upright, as exported (bottom on the bed, back upright). Pockets
-  are 20° off vertical: no supports.
-- Hooks: **3x** `skadis_bit_holder_hook`, flat as exported; glue in with
-  epoxy (cyanoacrylate bonds poorly to PETG).
+- Upright, as exported (bottom on the bed, back upright). Pockets are 20°
+  off vertical and need nothing. **Supports under the 3 hook tails only**:
+  paint them on, or use a blocker; auto supports would also fill the pockets.
 - The block is solid in the model (~296 g at 100%); normal infill (15%,
   3 walls) prints it at a fraction of that. 150 x 47 x 52 mm (W x D x H)
 
 ## Status
 
-- [ ] Printed (holder + 3 hooks)
+- [ ] Printed
 - [ ] Bits go in with a firm push and don't fall out when the holder is bumped
 - [ ] Ribs survive repeated use (if they wear loose: raise `RIB_H`)
