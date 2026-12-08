@@ -1,14 +1,18 @@
-"""Fit-test base plate for a Plastica Panaro MAX 235H105S case.
+"""Fit-test plate for a Plastica Panaro MAX 235H105S case: the rim opening.
 
-Before designing the real insert, print this plate and drop it into the
-case: it confirms the interior length/width, the corner radius and whether
-the walls taper, none of which the listing specifies (it gives only the
-nominal 235 x 180 x 106 mm interior of the whole case, base + lid).
+Dimensions come from Panaro's official 2D drawing (panarocases.com ->
+products/max235h105 -> MAX235H105_2D_Draw.pdf, tol +/-1.5%). The binding
+constraint for the insert is the rim opening (seal lip): 227 x 172 mm,
+corners R6.5. The interior widens just below it (235 x 180 at the rim) and
+tapers back to ~224 x 169 at the floor, 81.4 mm down. The floor itself is
+flat, no ribs; wall-to-floor transition is an R26.5 sweep.
 
-If the plate doesn't drop flat to the floor: the walls taper inward or the
-corners are rounder than CORNER_R. Measure the real floor with calipers,
-update the parameters below and reprint. A finger notch in one long edge
-lets you pry the plate back out.
+The plate is cut to the rim opening minus CLEARANCE. Drop it in: it should
+pass the lip with light friction and then wedge partway down the taper -
+that wedge is expected (the walls close in ~3 mm/axis over the depth).
+What it must NOT do is stick at the lip itself; if it does, the real case
+is off the drawing (tol +/-1.5% = +/-3.4 mm on 227), so caliper it and
+update the parameters. A finger notch in one long edge pries it out.
 
 To save filament the plate is a solid frame (which carries the exact test
 outline) filled with a hex mesh a couple of layers thick.
@@ -20,10 +24,10 @@ from build123d import *
 
 from cadlib.project import CheckFailed, Project
 
-# --- Case interior (nominal from the listing; MEASURE the real case) ---------
-INNER_L = 235.0  # interior length at floor level
-INNER_W = 180.0  # interior width at floor level
-CORNER_R = 8.0  # interior corner radius: placeholder, caliper the case
+# --- Case rim opening (Panaro 2D drawing, tol +/-1.5%) ------------------------
+INNER_L = 227.0  # rim opening length (seal lip): the narrowest pass-through
+INNER_W = 172.0  # rim opening width
+CORNER_R = 6.5  # rim opening corner radius
 
 # --- Plate -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the plate drops in without force
