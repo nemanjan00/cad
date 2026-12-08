@@ -28,6 +28,14 @@ taper - that wedge is expected (the walls close in ~4.5 mm/axis over the
 depth). What they must NOT do is stick at the lip itself; if they do, the
 real case is off the drawing (tol +/-1.5% = +/-4.6 mm on 307), so caliper it
 and update the parameters.
+
+The case interior is modelled too (`CaseInsert.case`): a loft from the
+floor outline up to just below the lip, the lip ring on top, and the
+wall-to-floor fillet - the shape the owner confirmed against the physical
+case. It is exported as `case_insert_case.step` (reference, not a print)
+and shown translucent in the preview with the frame at the rim. When the
+real insert is designed, it becomes the boolean fit-check target: the
+insert must fit inside this cavity.
 """
 
 from functools import cached_property
@@ -37,10 +45,18 @@ from build123d import Shape
 
 from cadlib.project import CheckFailed, Project, Render
 
-# --- Case rim opening (Panaro 2D drawing, tol +/-1.5%) ------------------------
-INNER_L = 307.0  # rim opening length (seal lip): the narrowest pass-through
-INNER_W = 230.0  # rim opening width
-CORNER_R = 21.0  # lip corner radius: ESTIMATE (see docstring), measure with gauges
+# --- Case interior (Panaro 2D drawing, tol +/-1.5%) ---------------------------
+LIP_L = 307.0  # seal-lip pass-through length: the narrowest point
+LIP_W = 230.0  # seal-lip pass-through width
+LIP_R = 21.0  # lip corner radius: ESTIMATE (see docstring), measure with gauges
+RIM_L = 312.9  # interior just below the lip (widest)
+RIM_W = 235.9
+FLOOR_L = 304.0  # interior at the flat floor
+FLOOR_W = 227.0
+DEPTH = 92.8  # floor to rim top; the lid adds 26.5
+LIP_H = 6.0  # lip height: ESTIMATE from the drawing detail
+CORNER_R = 24.0  # vertical corner radius (lid detail R24): verify on the case
+FLOOR_FILLET = 10.0  # wall-to-floor fillet: ESTIMATE, measure with radius gauges
 
 # --- Frame -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the pieces drop in without force
@@ -50,9 +66,9 @@ LAYERS = 3  # thickness = LAYER_H * LAYERS; 3 so the strips lie flat
 TANGENT = 40.0  # straight run on each corner piece past the arc
 
 THICKNESS = LAYER_H * LAYERS
-PLATE_L = INNER_L - 2 * CLEARANCE
-PLATE_W = INNER_W - 2 * CLEARANCE
-R = CORNER_R - CLEARANCE
+PLATE_L = LIP_L - 2 * CLEARANCE
+PLATE_W = LIP_W - 2 * CLEARANCE
+R = LIP_R - CLEARANCE
 JX = PLATE_L / 2 - R - TANGENT  # joint planes on the long edges: x = +/-JX
 JY = PLATE_W / 2 - R - TANGENT  # joint planes on the short edges: y = +/-JY
 BIG = PLATE_L  # safely larger than the ring, for the cutting boxes
@@ -101,12 +117,37 @@ class CaseInsert(Project):
             self.edge_short, mirror(self.edge_short, about=Plane.YZ),
         ]
 
+    @cached_property
+    def case(self) -> Part:
+        """The case interior (the empty space), confirmed against the
+        physical case. Reference/preview only for now; the fit-check target
+        for the real insert. Radii are estimates - see the parameters."""
+        with BuildPart() as c:
+            with BuildSketch(Plane.XY):
+                RectangleRounded(FLOOR_L, FLOOR_W, CORNER_R)
+            with BuildSketch(Plane.XY.offset(DEPTH - LIP_H)):
+                RectangleRounded(RIM_L, RIM_W, CORNER_R)
+            loft()
+            with BuildSketch(Plane.XY.offset(DEPTH - LIP_H)):
+                RectangleRounded(RIM_L, RIM_W, CORNER_R)
+            with BuildSketch(Plane.XY.offset(DEPTH)):
+                RectangleRounded(LIP_L, LIP_W, LIP_R)
+            loft()
+            fillet(c.faces().sort_by(Axis.Z)[0].edges(), FLOOR_FILLET)
+        return c.part
+
     def extra_parts(self) -> list[tuple[str, Part, int]]:
         return [("edge_long", self.edge_long, 2), ("edge_short", self.edge_short, 2)]
 
+    def export(self) -> None:
+        super().export()
+        export_step(self.case, self.build_dir / f"{self.name}_case.step")
+        print(f"  + {self.name}_case.step (case interior, reference only)")
+
     def preview(self) -> list[tuple[str, Shape, float]]:
         names = ["corner"] * 4 + ["edge_long"] * 2 + ["edge_short"] * 2
-        return [(n, s, 1.0) for n, s in zip(names, self.assembly)]
+        at_rim = [Pos(0, 0, DEPTH - THICKNESS) * s for s in self.assembly]
+        return [(n, s, 1.0) for n, s in zip(names, at_rim)] + [("case", self.case, 0.25)]
 
     def renders(self) -> list[Render]:
         return [Render("render.svg", self.assembly)]

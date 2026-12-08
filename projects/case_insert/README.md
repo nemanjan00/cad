@@ -45,9 +45,9 @@ The frame is cut to the rim opening minus clearance. Lay the pieces in:
   update the parameters
 - they then **wedge partway down the taper** — expected, the walls close in
   toward the floor. They are not meant to reach the floor
-- the **corners** verify `CORNER_R`: flush all around = right; gap at the
+- the **corners** verify `LIP_R`: flush all around = right; gap at the
   middle of the arc = radius too small; binding at the arc ends = too big.
-  Correct `CORNER_R` and reprint only the corner pieces (a radius change
+  Correct `LIP_R` and reprint only the corner pieces (a radius change
   moves the joints by the same amount, so the edges then gap slightly at
   the joints — the lip still positions them; reprint the edges too if the
   change is large)
@@ -58,6 +58,8 @@ The frame is cut to the rim opening minus clearance. Lay the pieces in:
 python projects/case_insert/case_insert.py            # check, export, preview
 python projects/case_insert/case_insert.py --render   # also update the image above
 # -> build/case_insert/case_insert.{step,stl}
+#    (+ edge pieces + case_insert_case.step: the owner-confirmed 3D model of
+#     the case interior — reference now, boolean fit-check target for the insert)
 ```
 
 The build fails (exit 1) if the clearance makes the frame bigger than the
@@ -66,12 +68,24 @@ overlap (`TANGENT` + radius past half the frame).
 
 ## Parameters
 
-At the top of `case_insert.py`:
+At the top of `case_insert.py`. Case dimensions (from the drawing; the
+radii are estimates to verify on the case):
 
 | Name | Default | Notes |
 |------|---------|-------|
-| `INNER_L`, `INNER_W` | 307, 230 mm | rim opening, from the Panaro 2D drawing |
-| `CORNER_R` | 21 mm | lip corner radius: placeholder, measure the case with radius gauges |
+| `LIP_L`, `LIP_W` | 307, 230 mm | seal-lip pass-through: the narrowest point |
+| `LIP_R` | 21 mm | lip corner radius: ESTIMATE, measure with radius gauges |
+| `RIM_L`, `RIM_W` | 312.9, 235.9 mm | interior just below the lip (widest) |
+| `FLOOR_L`, `FLOOR_W` | 304, 227 mm | interior at the flat floor |
+| `DEPTH` | 92.8 mm | floor to rim top (the lid adds 26.5) |
+| `LIP_H` | 6 mm | lip height: estimate from the drawing detail |
+| `CORNER_R` | 24 mm | vertical corner radius (lid detail says R24): verify |
+| `FLOOR_FILLET` | 10 mm | wall-to-floor fillet: ESTIMATE, measure with radius gauges |
+
+Frame:
+
+| Name | Default | Notes |
+|------|---------|-------|
 | `CLEARANCE` | 0.3 mm | per side, so the pieces drop in without force |
 | `LAYER_H`, `LAYERS` | 0.2 mm, 3 | piece thickness = 0.6 mm, so the strips lie flat |
 | `FRAME_W` | 8 mm | ring width |
@@ -87,10 +101,12 @@ At the top of `case_insert.py`:
 
 ## Status
 
-- [ ] `CORNER_R` measured on the case with radius gauges (currently a
-      placeholder)
+- [ ] Case radii measured with radius gauges (`LIP_R`, `CORNER_R`,
+      `FLOOR_FILLET` — currently placeholders)
 - [ ] Printed
 - [ ] Frame passes the rim lip (else: caliper the real opening, update
       `INNER_L`/`INNER_W`/`CORNER_R`, reprint)
+- [x] Case interior modelled and confirmed against the physical case
+      (`case_insert_case.step`)
 - [ ] Real insert designed: fits through the rim, max height 92.8 mm in
-      the base (floor fillet radius not on the drawing: measure the case)
+      the base, footprint clears the floor fillet; needs the gear list
