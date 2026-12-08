@@ -23,17 +23,18 @@ From Panaro's official 2D drawing (`MAX300_2D_Draw.pdf` on the
 | Base depth | 92.8 mm (rim underside to floor); lid 26.5 mm |
 | Exterior | 336 x 300 x ~148 mm |
 
-Observed on the physical case (owner, A4-paper test): **all corners are
-rounded** and the bottom is curved twice over — the floor itself has a
-radius (it is not flat) plus a separate wall-to-floor fillet. A4 paper
-(297 x 210) collides with the fillet, so the flat floor area is smaller
-than the 304 x 227 floor outline. The drawing labels none of these radii.
-Consequences for the real insert: a flat-bottomed tray can't sit flush,
-and divider walls can't run straight down to the floor without profiling.
-Measure on the case before designing the insert floor: floor curve
-(straightedge across it + gap at the middle = sagitta), fillet radius
-(radius gauge), flat-area extents. The fit frame tests the rim, so it
-isn't affected.
+Observed on the physical case (owner, A4-paper test): the interior is a
+square box with **every sharp edge rounded over** — the floor is flat,
+but all four wall-to-floor edges carry a fillet and all vertical corners
+are rounded. A4 paper (297 x 210) collides with the fillet, so the flat
+floor area is smaller than the 304 x 227 floor outline. The drawing
+labels none of these radii. Consequences for the real insert: a
+flat-bottomed tray works, but its footprint must clear the floor fillet
+(stay inside the flat area, or relieve the bottom perimeter edges), and
+its corners must match the case's rounded vertical corners. Measure on
+the case before designing the insert floor: fillet radius and corner
+radius at floor level (radius gauges), flat-floor extents. The fit frame
+tests the rim, so it isn't affected.
 
 ## What the test shows
 
