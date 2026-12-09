@@ -91,10 +91,23 @@ TAIL_DEPTH = 4.0  # how far the dovetail reaches into the corner piece
 TAIL_CLEARANCE = 0.05  # per side, dovetail to socket: 0.15 printed loose (PETG HF, X2D)
 
 # --- Organiser: slot plates (cadlib/slots.py) in a case-shaped perimeter -----
-SLOTS = SlotSystem()  # the same defaults as projects/slot_plates: its plates fit here
+# Everything goes up to the lid seam: a flat plate in the lid (owner's) then
+# closes every cell and holds the drawers in. Same slot profile as
+# projects/slot_plates, but this tall: this project exports its own plates.
+ORGANISER_TOP_GAP = 0.5  # below the lid seam
+SLOTS = SlotSystem(height=DEPTH - ORGANISER_TOP_GAP)
 GRID_NX, GRID_NY = 7, 5  # cells: 280 x 200 mm at 40 mm, centred on the flat floor
 PERIM_RIB = 2.4  # ribs from the slotted wall out to the case wall
 PERIM_JOINT = 10.0  # joint blocks, where the perimeter is split into pieces
+# Drawers: each fills a region of the layout, (corner node, opposite corner
+# node), sliding out toward the lid; open toward the handle side (+y), which
+# is up when the case stands on its side, handle up. The region must be
+# empty inside; its shape (minus perimeter, plates, stubs) is the drawer's.
+DRAWERS = [((0, 0), (2, 2)), ((2, 0), (4, 2)), ((4, 2), (6, 5))]
+DRAWER_CLEARANCE = 0.4  # per side, to the plates, stubs and perimeter
+DRAWER_WALL = 1.2  # sides and bottom
+DRAWER_END = 1.6  # back (on the case floor) and front (under the lid's plate)
+
 # The walls inside: (start node (i, j), "x" or "y", length in pitches). Nodes
 # run i = 0 .. GRID_NX, j = 0 .. GRID_NY; ends on the outer nodes go into the
 # perimeter's slots, every inner end gets a stub. A wall another wall meets
@@ -355,6 +368,56 @@ class CaseInsert(Project):
                 pieces[f"stub @{i},{j}"] = Pos(*_node(i, j), 0) * SLOTS.stub()
         return pieces
 
+    def drawer_footprint(self, region) -> Sketch:
+        """A region's free space at the floor, from outlines: inside the
+        perimeter's face, minus every plate (a strip T wide) and stub (a
+        full square) - so empty T-slots leave no recesses - minus
+        DRAWER_CLEARANCE. The piece holding the region's centre."""
+        (i0, j0), (i1, j1) = region
+        (x0, y0), (x1, y1) = _node(min(i0, i1), min(j0, j1)), _node(max(i0, i1), max(j0, j1))
+        free = Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
+        free &= Rectangle(2 * _FX, 2 * _FY)
+        for (i, j), d, n in LAYOUT:
+            (ax, ay) = _node(i, j)
+            (bx, by) = _node(i + n, j) if d == "x" else _node(i, j + n)
+            w, h = (bx - ax, SLOTS.t) if d == "x" else (SLOTS.t, by - ay)
+            free -= Pos((ax + bx) / 2, (ay + by) / 2) * Rectangle(w, h)
+        for k in self.layout:
+            if k.startswith("stub"):
+                i, j = map(int, k.split("@")[1].split(","))
+                free -= Pos(*_node(i, j)) * Rectangle(2 * SLOTS.half, 2 * SLOTS.half)
+        faces = free.faces()
+        if len(faces) != 1:
+            raise CheckFailed(f"drawer region {region} is split by a wall into {len(faces)} parts")
+        return offset(faces[0], -DRAWER_CLEARANCE)
+
+    def drawer(self, region) -> Part:
+        """A drawer for `region`, in place: the footprint the full organiser
+        height, hollow, open toward +y (the handle side)."""
+        foot = self.drawer_footprint(region)
+        length = SLOTS.height
+        body = extrude(foot, amount=length)
+        inner = offset(foot, -DRAWER_WALL)
+        body -= extrude(inner, amount=length - 2 * DRAWER_END).moved(Location((0, 0, DRAWER_END)))
+        top = inner.bounding_box().max.Y  # the open side: everything past the inner face
+        bb = foot.bounding_box()
+        body -= Pos(bb.center().X, top + (bb.max.Y - top + 2) / 2, length / 2) * Box(
+            bb.size.X + 2, bb.max.Y - top + 2, length - 2 * DRAWER_END)
+        return body
+
+    @cached_property
+    def drawers(self) -> dict[str, Part]:
+        return {f"drawer {r[0][0]},{r[0][1]}-{r[1][0]},{r[1][1]}": self.drawer(r) for r in DRAWERS}
+
+    def drawer_prints(self) -> list[tuple[str, Part, int]]:
+        """Each drawer on its bottom, open side up (no overhangs)."""
+        out = []
+        for (a, b) in DRAWERS:
+            p = Rotation(90, 0, 0) * self.drawer((a, b))  # +y (open) -> +z
+            bb = p.bounding_box()
+            out.append((f"drawer_{a[0]}{a[1]}_{b[0]}{b[1]}", Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * p, 1))
+        return out
+
     def perimeter_prints(self) -> list[tuple[str, Part, int]]:
         """The distinct perimeter pieces, upside down (no overhangs):
         NE = SW and NW = SE turned 180 deg; NE and NW are mirror images."""
@@ -369,7 +432,14 @@ class CaseInsert(Project):
 
     def extra_parts(self) -> list[tuple[str, Part, int]]:
         return ([("edge_long", self.edge_long, 2), ("edge_short", self.edge_short, 2)]
-                + self.ring_prints() + self.perimeter_prints())
+                + self.ring_prints() + self.perimeter_prints() + self.organiser_prints() + self.drawer_prints())
+
+    def organiser_prints(self) -> list[tuple[str, Part, int]]:
+        """Stubs and plates for LAYOUT, standing as assembled (no overhangs)."""
+        lengths = sorted({n for _, _, n in LAYOUT})
+        stubs = sum(1 for k in self.layout if k.startswith("stub"))
+        out = [("stub", SLOTS.stub(), stubs)] if stubs else []
+        return out + [(f"plate_{n}", SLOTS.plate(n), sum(1 for *_, m in LAYOUT if m == n)) for n in lengths]
 
     def export(self) -> None:
         super().export()
@@ -381,13 +451,15 @@ class CaseInsert(Project):
         at_top = [Pos(0, 0, DEPTH - THICKNESS) * s for s in self.assembly]
         organiser = [(f"perimeter_{k}", p, 1.0) for k, p in self.perimeter.items()]
         organiser += [(k, p, 1.0) for k, p in self.layout.items()]
+        organiser += [(k, p, 1.0) for k, p in self.drawers.items()]
         return organiser + [("case", self.case, 0.25)]
 
     def renders(self) -> list[Render]:
-        organiser = list(self.perimeter.values()) + list(self.layout.values())
+        organiser = list(self.perimeter.values()) + list(self.layout.values()) + list(self.drawers.values())
         return [Render("render.svg", self.assembly), Render("render_ring.svg", list(self.ring.values())),
                 Render("render_organiser.svg", organiser, width_px=640),
-                Render("render_organiser_top.svg", organiser, direction=(0, 0, 1), up=(0, 1, 0), width_px=640)]
+                Render("render_organiser_top.svg", organiser, direction=(0, 0, 1), up=(0, 1, 0), width_px=640),
+                Render("render_drawer.svg", self.drawer_prints()[-1][1], direction=(-1.0, -1.4, 1.1))]
 
     def check(self) -> None:
         if CLEARANCE < 0:
@@ -421,7 +493,8 @@ class CaseInsert(Project):
             return (a.min.X <= b.max.X and b.min.X <= a.max.X and a.min.Y <= b.max.Y
                     and b.min.Y <= a.max.Y and a.min.Z <= b.max.Z and b.min.Z <= a.max.Z)
 
-        pieces = [(f"perimeter {k}", p) for k, p in perimeter.items()] + list(layout.items())
+        pieces = ([(f"perimeter {k}", p) for k, p in perimeter.items()] + list(layout.items())
+                  + list(self.drawers.items()))
         boxes = [p.bounding_box() for _, p in pieces]
         for i, (a, pa) in enumerate(pieces):
             for j in range(i + 1, len(pieces)):
@@ -451,6 +524,29 @@ class CaseInsert(Project):
             off = ((p & Pos(0, 0, 0.05) * Box(2 * FLOOR_L, 2 * FLOOR_L, 0.1)) - flat).volume / 0.1
             if off > 0.5:
                 raise CheckFailed(f"{name}: {off:.1f} mm2 of its footprint is off the flat floor")
+        # drawer regions: no two share a cell (overlapping drawers that are
+        # identical would otherwise collapse into one, unchecked)
+        def cells(region):
+            (i0, j0), (i1, j1) = region
+            return {(i, j) for i in range(min(i0, i1), max(i0, i1)) for j in range(min(j0, j1), max(j0, j1))}
+        for a in range(len(DRAWERS)):
+            for b in range(a + 1, len(DRAWERS)):
+                if cells(DRAWERS[a]) & cells(DRAWERS[b]):
+                    raise CheckFailed(f"drawers {DRAWERS[a]} and {DRAWERS[b]} share cells")
+        # drawers: inside the case, and really DRAWER_CLEARANCE free all round
+        # (nudged just under it, they still touch nothing); everything is a
+        # prism along Z, so they slide out toward the lid
+        walls_only = [p for k, p in pieces if not k.startswith("drawer")]
+        for name, d in self.drawers.items():
+            out = (d - case).volume
+            if out > 0.01:
+                raise CheckFailed(f"{name} sticks out of the case by {out:.2f} mm3")
+            nudge = DRAWER_CLEARANCE - 0.05
+            for move in ((nudge, 0, 0), (-nudge, 0, 0), (0, nudge, 0), (0, -nudge, 0)):
+                moved = d.moved(Location(move))
+                hit = sum((moved & w).volume for w in walls_only if near(w.bounding_box(), moved.bounding_box()))
+                if hit > 0.01:
+                    raise CheckFailed(f"{name} has less than {DRAWER_CLEARANCE} mm clearance ({move})")
         # a plate in a perimeter slot is held: only up
         node, toward = _edge_slots()[0]
         plate = Pos(*node, 0) * SLOTS.plate(1).moved(Location((0, 0, 0), (0, 0, toward)))

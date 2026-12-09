@@ -53,44 +53,54 @@ frame used 307 x 230 as the opening and came out too big for the case.
 
 ## Organiser
 
-<img src="render_organiser.svg" width="70%" alt="The organiser in the case: a slotted perimeter with ribs, plates and stubs inside">
+<img src="render_organiser.svg" width="70%" alt="The organiser in the case: a slotted perimeter with ribs, plates, stubs and drawers">
 
-The [slot plates](../slot_plates/) system fitted to this case: a 7 x 5 grid of
-40 mm cells (280 x 200 mm) centred on the floor, inside a **perimeter** that
-takes up the case's odd shape.
+The [slot plates](../slot_plates/) system fitted to this case, used with the
+case **standing on its side, handle up**, like a small cabinet: the cells
+are pigeonholes facing you, some left open (antennas on edge), some holding
+a **drawer** that slides out toward you. Everything goes **up to the lid
+seam** (98.5 mm): a flat plate in the lid (yours) then closes every cell and
+holds the drawers in.
 
-<img src="render_organiser_top.svg" width="60%" alt="Top view: T-slots along the perimeter's inner face, ribs out to the case wall">
+<img src="render_organiser_top.svg" width="55%" alt="Seen from the lid: pigeonholes, drawer fronts, the perimeter"> <img src="render_drawer.svg" width="25%" alt="A drawer: an open box, notched round the stubs">
 
-- **Slotted wall** on the grid's edge: a T-slot at every grid line, so a plate
-  from any stub can end in the perimeter, exactly as it would in a stub.
-- **Ribs** from behind every slot out to the case wall (following its taper
-  and floor curve), and on the diagonal at the corners. The pockets between
-  them are closed compartments for thin things (cables, probes).
-- **8 pieces**, split mid-cell, joined by dovetails in joint blocks (same
-  scheme as the floor ring: corners A and B are mirror images, put A at two
-  opposite corners). Printed upside down.
-- **Every wall stands on the flat floor**, from z = 0: the slotted wall and
-  everything inside it sits inside the flat floor (the curve up the case
-  walls starts outside it), so small parts can't slip under a wall.
-- Inside: plates and stubs from [slot_plates](../slot_plates/) (same
-  `cadlib/slots.py` dimensions). The layout is `LAYOUT` in `case_insert.py`:
-  a list of walls, `(start node, "x" or "y", length in pitches)`; every inner
-  end gets a stub, outer ends go into the perimeter's slots.
+- **Grid**: 7 x 5 cells of 40 mm (280 x 200 mm), centred on the flat floor.
+- **Perimeter**: a slotted wall on the grid's edge (a T-slot at every grid
+  line, so a plate ends in it exactly as in a stub), ribs out to the case
+  wall (following its taper and floor curve; the pockets between them are
+  closed compartments for thin things), 8 pieces joined by dovetails in
+  joint blocks, printed upside down. Corners A and B are mirror images: A at
+  two opposite corners.
+- **Walls inside**: `LAYOUT` in `case_insert.py`, a list of
+  `(start node, "x" or "y", length in pitches)`; every inner end gets a stub,
+  outer ends go into the perimeter's slots. A wall another wall meets must
+  be split there (plates join only at stubs).
+- **Drawers**: `DRAWERS`, a list of regions `(corner node, opposite corner
+  node)`. Each drawer is that region's free space (inside the perimeter,
+  minus plates and stubs, so it is notched round them) less 0.4 mm all
+  round, the full organiser depth, and **open toward +y = the handle side**
+  (up when the case stands handle up). Printed on its bottom, open side up.
+- **Every wall stands on the flat floor** from z = 0, so small parts can't
+  slip under one.
 
-The example layout needs plates 3 x 40, 4 x 80 and 3 x 120 mm and 4 stubs.
+The example needs:
 
 | File | Print | Size |
 |------|-------|------|
-| `case_insert_perimeter_corner_a.stl` | 2 — opposite corners (NE, SW) | 70 x 72 x 60 |
-| `case_insert_perimeter_corner_b.stl` | 2 — the other two (NW, SE) | 70 x 72 x 60 |
-| `case_insert_perimeter_edge_long.stl` | 2 | 168 x 19 x 60 |
-| `case_insert_perimeter_edge_short.stl` | 2 | 17 x 88 x 60 |
+| `case_insert_perimeter_corner_a.stl` | 2 — opposite corners (NE, SW) | 70 x 72 x 98.5 |
+| `case_insert_perimeter_corner_b.stl` | 2 — the other two (NW, SE) | 70 x 72 x 98.5 |
+| `case_insert_perimeter_edge_long.stl` | 2 | 168 x 19 x 98.5 |
+| `case_insert_perimeter_edge_short.stl` | 2 | 17 x 88 x 98.5 |
+| `case_insert_stub.stl` | 4 | 14.6 x 14.6 x 98.5 |
+| `case_insert_plate_1/2/3.stl` | 3 / 4 / 3 | 40 / 80 / 120 mm, 98.5 tall |
+| `case_insert_drawer_*.stl` | 1 each | per region |
 
-~334 cm³ solid for the whole perimeter. The build fails if a perimeter piece
-sticks out of the case, if anything in the layout overlaps (a wall that
-isn't split where another meets it, a stub where the perimeter has a slot),
-if a plate isn't held in a perimeter slot, or if any wall doesn't stand on
-the flat floor from z = 0.
+The build exports exactly what `LAYOUT` and `DRAWERS` need, with counts. It
+fails if a perimeter piece or drawer sticks out of the case, anything
+overlaps (an unsplit wall, a stub on a perimeter slot, two drawers sharing
+cells), a drawer region is split by a wall, a drawer has less than its
+clearance anywhere, a plate isn't held in a perimeter slot, or any wall
+doesn't stand on the flat floor from z = 0.
 
 ## Floor ring (thick, interlocking)
 
@@ -219,11 +229,15 @@ Organiser:
 
 | Name | Default | Notes |
 |------|---------|-------|
-| `SLOTS` | `SlotSystem()` | plate system: 40 mm pitch, 60 mm tall (`cadlib/slots.py`, shared with slot_plates) |
+| `SLOTS` | `SlotSystem(height=98.5)` | plate system (`cadlib/slots.py`): slot profile shared with slot_plates, up to the lid seam |
+| `ORGANISER_TOP_GAP` | 0.5 mm | organiser top, below the lid seam |
 | `GRID_NX`, `GRID_NY` | 7, 5 | cells: 280 x 200 mm, centred |
 | `PERIM_RIB` | 2.4 mm | ribs out to the case wall |
 | `PERIM_JOINT` | 10 mm | joint blocks between perimeter pieces |
 | `LAYOUT` | example | the walls inside |
+| `DRAWERS` | example | drawer regions |
+| `DRAWER_CLEARANCE` | 0.4 mm | per side, to plates, stubs, perimeter |
+| `DRAWER_WALL`, `DRAWER_END` | 1.2, 1.6 mm | sides and bottom; back and front |
 
 ## Printing
 
@@ -252,4 +266,7 @@ Organiser:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [x] Organiser: slotted perimeter + slot plates, checked against the case
 - [ ] Floor ring v2 confirms the case size, then print a perimeter
-- [ ] Your own `LAYOUT`
+- [x] Drawers per region (`DRAWERS`)
+- [ ] Your own `LAYOUT` and `DRAWERS`
+- [ ] Drawer pull (how to grip a front that's flush with the cells)
+- [ ] The flat plate in the lid (owner)

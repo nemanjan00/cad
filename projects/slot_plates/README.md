@@ -38,9 +38,10 @@ of them.
 
 ## Parameters
 
-The plate system is `cadlib/slots.py`'s `SlotSystem`; this project and
-[case_insert](../case_insert/)'s perimeter both use its defaults, so plates
-printed here fit the case's slots.
+The plate system is `cadlib/slots.py`'s `SlotSystem`; this project uses its
+defaults (60 mm tall, a demo and slot-fit test). [case_insert](../case_insert/)
+uses the same slot profile at the case's full depth (98.5 mm) and exports its
+own plates, stubs and drawers.
 
 | Field | Default | Notes |
 |-------|---------|-------|

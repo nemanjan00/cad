@@ -109,6 +109,7 @@ Context and rules for AI coding agents working in this repo.
 | Vendor drawing → model | `projects/case_insert/drawing_check.py`: vector sections ray-cast to the drawn inner surface, raster plan views by distance along edge normals; **one-sided** tolerances (model may sit inside the drawn cavity by a little, never outside); the PDF in gitignored `ref/`, pinned by sha256 | Reading dimensions by eye got the opening wrong twice (seal groove read as the opening; R21 guessed for R14). A fit target must never claim space the case doesn't have, so "inside" and "outside" errors are judged differently. Mutations (wrong radius, ±1 mm walls, plain chamfer) must fail it |
 | Case organiser system | `slot_plates`: one plate type (T-head both ends) + one 4-slot stub at the grid points, no screws; plates join only at stubs | Owner rejected Gridfinity (inefficient for many small parts) and wants slots and drawers from interlocking plates of n x 40 mm, small prints. Stubs beat male/female plates: one plate type, nothing goes in backwards, any joint (straight, L, T, cross) |
 | Organiser in the case | `case_insert`: a slotted perimeter wall on the grid's edge (T-slot per grid line) + ribs to the case wall, 8 dovetailed pieces; plate system in `cadlib/slots.py` (`SlotSystem`, defaults shared with slot_plates); walls as data (`LAYOUT`) | Owner's choice over solid fill, stubs on the ring, or odd-size edge cells: standard plates everywhere, light, pockets for thin things. Owner: walls must reach the case floor so small parts don't mix - checked (every wall stands on the flat floor from z = 0) |
+| Organiser use and drawers | Case stands on its side, handle up; everything up to the lid seam (98.5 mm), the owner's flat plate in the lid closes cells and holds drawers; drawers per region (`DRAWERS`) from outlines (perimeter face, plates as strips, stubs as squares) minus 0.4 mm, open toward +y (handle side) | Owner: drawers slide horizontally with the case on its side, as tall as the case. Outlines, not the exact solids: empty T-slots would otherwise leave recesses and the drawer grows nubs |
 
 ## Fastener stock
 
@@ -181,11 +182,10 @@ Context and rules for AI coding agents working in this repo.
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).
-- Organiser: `slot_plates` (plates, stubs) + `case_insert` perimeter, example
-  `LAYOUT`, all checked; nothing printed yet. Ring v2 printing 2026-12-09,
-  then the owner prints a stub + plates (slot fit). Ask about both, then a
-  perimeter. Open: pitch, height,
-  the owner's own LAYOUT, drawers.
+- Organiser: perimeter + plates + stubs + drawers in `case_insert`, all up
+  to the lid seam, example LAYOUT/DRAWERS, checked. Ring v2 printing
+  2026-12-09, then the owner prints a stub + plates (slot fit). Open: drawer
+  pull (fronts are flush), the owner's own LAYOUT/DRAWERS, the lid plate.
 - `case_insert`: floor ring v1 (drawing size) printed: ~2 mm loose, and
   the dovetails loose at 0.15 mm/side. Now the case model is +2 mm in L and W
   everywhere (`CASE_GROW_*`, on top of the drawing fit) and dovetails are
