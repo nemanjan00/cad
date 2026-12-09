@@ -107,6 +107,8 @@ DRAWERS = [((0, 0), (2, 2)), ((2, 0), (4, 2)), ((4, 2), (6, 5))]
 DRAWER_CLEARANCE = 0.4  # per side, to the plates, stubs and perimeter
 DRAWER_WALL = 1.2  # sides and bottom
 DRAWER_END = 1.6  # back (on the case floor) and front (under the lid's plate)
+PULL_W = 20.0  # finger notch in the front panel's open edge: width
+PULL_D = 12.0  # ... and depth: hook a finger behind the front and pull
 
 # The walls inside: (start node (i, j), "x" or "y", length in pitches). Nodes
 # run i = 0 .. GRID_NX, j = 0 .. GRID_NY; ends on the outer nodes go into the
@@ -393,7 +395,8 @@ class CaseInsert(Project):
 
     def drawer(self, region) -> Part:
         """A drawer for `region`, in place: the footprint the full organiser
-        height, hollow, open toward +y (the handle side)."""
+        height, hollow, open toward +y (the handle side), with a finger notch
+        in the front panel's open edge as the pull."""
         foot = self.drawer_footprint(region)
         length = SLOTS.height
         body = extrude(foot, amount=length)
@@ -403,6 +406,13 @@ class CaseInsert(Project):
         bb = foot.bounding_box()
         body -= Pos(bb.center().X, top + (bb.max.Y - top + 2) / 2, length / 2) * Box(
             bb.size.X + 2, bb.max.Y - top + 2, length - 2 * DRAWER_END)
+        # the pull: a U-notch down from the open edge of the front panel
+        ibb = inner.bounding_box()
+        w = min(PULL_W, ibb.size.X - 4)
+        bottom = bb.max.Y - PULL_D + w / 2  # centre of the U's round bottom
+        notch = (Pos(ibb.center().X, (bottom + bb.max.Y + 1) / 2, 0) * Rectangle(w, bb.max.Y + 1 - bottom)
+                 + Pos(ibb.center().X, bottom, 0) * Circle(w / 2))
+        body -= extrude(notch, amount=DRAWER_END + 2).moved(Location((0, 0, length - DRAWER_END - 1)))
         return body
 
     @cached_property

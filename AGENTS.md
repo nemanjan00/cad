@@ -185,7 +185,8 @@ Context and rules for AI coding agents working in this repo.
 - Organiser: perimeter + plates + stubs + drawers in `case_insert`, all up
   to the lid seam, example LAYOUT/DRAWERS, checked. Ring v2 printing
   2026-12-09, then the owner prints a stub + plates (slot fit). Open: drawer
-  pull (fronts are flush), the owner's own LAYOUT/DRAWERS, the lid plate.
+  the owner's own LAYOUT/DRAWERS, the lid plate. Drawer pull = U-notch in
+  the front's open edge (nothing protrudes past the lid plate).
 - `case_insert`: floor ring v1 (drawing size) printed: ~2 mm loose, and
   the dovetails loose at 0.15 mm/side. Now the case model is +2 mm in L and W
   everywhere (`CASE_GROW_*`, on top of the drawing fit) and dovetails are

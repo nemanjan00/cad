@@ -79,7 +79,10 @@ holds the drawers in.
   node)`. Each drawer is that region's free space (inside the perimeter,
   minus plates and stubs, so it is notched round them) less 0.4 mm all
   round, the full organiser depth, and **open toward +y = the handle side**
-  (up when the case stands handle up). Printed on its bottom, open side up.
+  (up when the case stands handle up). **The pull** is a U-notch in the
+  front panel's open edge (20 mm wide, 12 deep): hook a finger behind the
+  front and pull. Nothing sticks out, so the lid's plate sits flat on the
+  fronts. Printed on its bottom, open side up.
 - **Every wall stands on the flat floor** from z = 0, so small parts can't
   slip under one.
 
@@ -238,6 +241,7 @@ Organiser:
 | `DRAWERS` | example | drawer regions |
 | `DRAWER_CLEARANCE` | 0.4 mm | per side, to plates, stubs, perimeter |
 | `DRAWER_WALL`, `DRAWER_END` | 1.2, 1.6 mm | sides and bottom; back and front |
+| `PULL_W`, `PULL_D` | 20, 12 mm | the finger notch in the front's open edge (narrower on narrow drawers) |
 
 ## Printing
 
@@ -268,5 +272,5 @@ Organiser:
 - [ ] Floor ring v2 confirms the case size, then print a perimeter
 - [x] Drawers per region (`DRAWERS`)
 - [ ] Your own `LAYOUT` and `DRAWERS`
-- [ ] Drawer pull (how to grip a front that's flush with the cells)
+- [x] Drawer pull: a finger notch in the front's open edge
 - [ ] The flat plate in the lid (owner)
