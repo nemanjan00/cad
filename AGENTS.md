@@ -200,6 +200,17 @@ Context and rules for AI coding agents working in this repo.
 
 ## Not decided yet
 
+- `case_insert` system (owner: measure the case first, then discuss):
+  candidate is a hard-case layout like Unemployed Architect's "Better Than
+  Gridfinity?" (https://youtu.be/YSqm821ekR4): no baseplates; a perimeter
+  ring (in pieces, since the bed is too small) takes the case's taper,
+  floor fillet and corners, and grid-pitch bins sit inside it with the grid
+  in their own floors. Pieces go in one at a time, so only each piece has to
+  pass the 307 x 230 lip. Below the lip the insert can use the wider
+  interior. Open: grid pitch (20 / 40 / 42 mm), how bins interlock
+  (bottom ribs, perimeter only, or a floor plate), the gear list. Design
+  our own geometry: the video's Fusion files aren't CC0.
+
 - Insert brand in stock: `INSERT_BRAND` in `cadlib/fasteners.py` is a
   placeholder (CNCKitchen); ask the owner.
 - M2 countersunk head dimensions (no ISO data; owner to measure).
