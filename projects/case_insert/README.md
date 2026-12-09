@@ -61,8 +61,8 @@ floor:
 - **rocks or won't sit down** = the case is smaller somewhere: find where it
   binds
 - **loose, big gap** = the case is bigger near the floor than the drawing
-  (e.g. if the top frame went down as far as the transition): measure the
-  gap and the model's floor dimensions grow by it
+  (the flexing top frame hinted at ~1-2 mm): measure the gap and the
+  model's floor dimensions grow by it
 
 | File | Print | Size |
 |------|-------|------|
@@ -184,9 +184,10 @@ Floor ring:
       `CORNER_R` with radius gauges
 - [x] First frame printed (307 x 230): too big — the seal groove had been
       read as the opening
-- [x] Corrected frame (299.6 x 223.2, R13.7) printed: correct per owner;
-      it went down to the floor transition (by the drawing it should stop
-      ~80 mm up: confirm with the floor ring)
+- [x] Corrected frame (299.6 x 223.2, R13.7) printed: correct per owner.
+      It flexes, and got within ~1-2 mm of reaching the floor transition
+      (by the drawing a rigid one stops ~80 mm up): the case is probably a
+      little bigger near the floor; the floor ring measures it
 - [ ] Floor ring printed and sits on the floor, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [ ] Real insert designed: fits through the top opening, max height 99 mm in
