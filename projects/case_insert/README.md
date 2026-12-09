@@ -51,6 +51,47 @@ Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9, **307 x 230**,
 304 x 227, 92.8) dimensions the seal groove, not the opening. The first
 frame used 307 x 230 as the opening and came out too big for the case.
 
+## Organiser
+
+<img src="render_organiser.svg" width="70%" alt="The organiser in the case: a slotted perimeter with ribs, plates and stubs inside">
+
+The [slot plates](../slot_plates/) system fitted to this case: a 7 x 5 grid of
+40 mm cells (280 x 200 mm) centred on the floor, inside a **perimeter** that
+takes up the case's odd shape.
+
+<img src="render_organiser_top.svg" width="60%" alt="Top view: T-slots along the perimeter's inner face, ribs out to the case wall">
+
+- **Slotted wall** on the grid's edge: a T-slot at every grid line, so a plate
+  from any stub can end in the perimeter, exactly as it would in a stub.
+- **Ribs** from behind every slot out to the case wall (following its taper
+  and floor curve), and on the diagonal at the corners. The pockets between
+  them are closed compartments for thin things (cables, probes).
+- **8 pieces**, split mid-cell, joined by dovetails in joint blocks (same
+  scheme as the floor ring: corners A and B are mirror images, put A at two
+  opposite corners). Printed upside down.
+- **Every wall stands on the flat floor**, from z = 0: the slotted wall and
+  everything inside it sits inside the flat floor (the curve up the case
+  walls starts outside it), so small parts can't slip under a wall.
+- Inside: plates and stubs from [slot_plates](../slot_plates/) (same
+  `cadlib/slots.py` dimensions). The layout is `LAYOUT` in `case_insert.py`:
+  a list of walls, `(start node, "x" or "y", length in pitches)`; every inner
+  end gets a stub, outer ends go into the perimeter's slots.
+
+The example layout needs plates 3 x 40, 4 x 80 and 3 x 120 mm and 4 stubs.
+
+| File | Print | Size |
+|------|-------|------|
+| `case_insert_perimeter_corner_a.stl` | 2 — opposite corners (NE, SW) | 70 x 72 x 60 |
+| `case_insert_perimeter_corner_b.stl` | 2 — the other two (NW, SE) | 70 x 72 x 60 |
+| `case_insert_perimeter_edge_long.stl` | 2 | 168 x 19 x 60 |
+| `case_insert_perimeter_edge_short.stl` | 2 | 17 x 88 x 60 |
+
+~334 cm³ solid for the whole perimeter. The build fails if a perimeter piece
+sticks out of the case, if anything in the layout overlaps (a wall that
+isn't split where another meets it, a stub where the perimeter has a slot),
+if a plate isn't held in a perimeter slot, or if any wall doesn't stand on
+the flat floor from z = 0.
+
 ## Floor ring (thick, interlocking)
 
 <img src="render_ring.svg" width="60%" alt="Floor ring: 8 pieces joined by dovetails">
@@ -174,6 +215,16 @@ Floor ring:
 | `TAIL_NECK`, `TAIL_HEAD`, `TAIL_DEPTH` | 3, 5, 4 mm | dovetail |
 | `TAIL_CLEARANCE` | 0.05 mm | per side, dovetail to socket (0.15 printed loose) |
 
+Organiser:
+
+| Name | Default | Notes |
+|------|---------|-------|
+| `SLOTS` | `SlotSystem()` | plate system: 40 mm pitch, 60 mm tall (`cadlib/slots.py`, shared with slot_plates) |
+| `GRID_NX`, `GRID_NY` | 7, 5 | cells: 280 x 200 mm, centred |
+| `PERIM_RIB` | 2.4 mm | ribs out to the case wall |
+| `PERIM_JOINT` | 10 mm | joint blocks between perimeter pieces |
+| `LAYOUT` | example | the walls inside |
+
 ## Printing
 
 - Material: PETG HF
@@ -198,5 +249,6 @@ Floor ring:
       at 0.15 mm -> case +2 mm, dovetails 0.05 mm
 - [ ] Floor ring v2 (+2 mm, 0.05 mm dovetails) printed and sits on the floor, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
-- [ ] Real insert designed: fits through the top opening, max height 99 mm in
-      the base, footprint clears the floor transition; needs the gear list
+- [x] Organiser: slotted perimeter + slot plates, checked against the case
+- [ ] Floor ring v2 confirms the case size, then print a perimeter
+- [ ] Your own `LAYOUT`

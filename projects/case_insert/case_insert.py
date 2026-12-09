@@ -51,6 +51,7 @@ from build123d import *
 from build123d import Shape
 
 from cadlib.project import CheckFailed, Project, Render
+from cadlib.slots import SlotSystem
 
 # --- Case base interior (Panaro 2D drawing; drawing_check.py fits and checks) --
 # Walls: the straight lines that stay inside the drawn walls (they bow up to
@@ -88,6 +89,21 @@ TAIL_NECK = 3.0  # dovetail width at the joint
 TAIL_HEAD = 5.0  # dovetail width at its end
 TAIL_DEPTH = 4.0  # how far the dovetail reaches into the corner piece
 TAIL_CLEARANCE = 0.05  # per side, dovetail to socket: 0.15 printed loose (PETG HF, X2D)
+
+# --- Organiser: slot plates (cadlib/slots.py) in a case-shaped perimeter -----
+SLOTS = SlotSystem()  # the same defaults as projects/slot_plates: its plates fit here
+GRID_NX, GRID_NY = 7, 5  # cells: 280 x 200 mm at 40 mm, centred on the flat floor
+PERIM_RIB = 2.4  # ribs from the slotted wall out to the case wall
+PERIM_JOINT = 10.0  # joint blocks, where the perimeter is split into pieces
+# The walls inside: (start node (i, j), "x" or "y", length in pitches). Nodes
+# run i = 0 .. GRID_NX, j = 0 .. GRID_NY; ends on the outer nodes go into the
+# perimeter's slots, every inner end gets a stub. A wall another wall meets
+# must be split there (plates join only at stubs).
+LAYOUT = [
+    ((0, 2), "x", 1), ((1, 2), "x", 1), ((2, 2), "x", 2), ((4, 2), "x", 2), ((6, 2), "x", 1),
+    ((2, 0), "y", 2), ((4, 0), "y", 2),
+    ((1, 2), "y", 3), ((4, 2), "y", 3), ((6, 2), "y", 3),
+]
 
 THICKNESS = LAYER_H * LAYERS
 PLATE_L = OPEN_L - 2 * CLEARANCE
@@ -148,13 +164,39 @@ _TAIL_Y = (FLOOR_W + CASE_GROW_W) / 2 - (FLOOR_SETBACK_W + RING_CLEARANCE + _RIN
 _TAIL_X = (FLOOR_L + CASE_GROW_L) / 2 - (FLOOR_SETBACK_L + RING_CLEARANCE + _RING_IN) / 2  # on the short sides
 
 
-def _tail(grow: float = 0.0) -> Part:
+def _tail(grow: float = 0.0, height: float = RING_H) -> Part:
     """A dovetail pointing +X from the joint plane x = 0, centred on y = 0;
     `grow` widens it all round (the socket)."""
     neck, head = TAIL_NECK / 2 + grow, TAIL_HEAD / 2 + grow
     outline = Polygon((-1, -neck), (0, -neck), (TAIL_DEPTH + grow, -head),
                       (TAIL_DEPTH + grow, head), (0, neck), (-1, neck), align=None)
-    return extrude(outline, amount=RING_H + 2).moved(Location((0, 0, -1)))
+    return extrude(outline, amount=height + 2).moved(Location((0, 0, -1)))
+
+
+# The organiser grid: nodes every pitch; the outer ones are virtual - their
+# slots are in the perimeter's slotted wall, whose face is SLOTS.half in
+# from them, like a stub's.
+_GX, _GY = GRID_NX * SLOTS.pitch / 2, GRID_NY * SLOTS.pitch / 2
+_FX, _FY = _GX - SLOTS.half, _GY - SLOTS.half  # slotted wall: inner face
+_BX, _BY = _FX + SLOTS.slot_depth, _FY + SLOTS.slot_depth  # ... and back
+# Perimeter joints, mid-cell so they miss the slots and ribs
+_PJX = _GX - 1.5 * SLOTS.pitch
+_PJY = _GY - 1.5 * SLOTS.pitch
+
+
+def _node(i: int, j: int) -> tuple[float, float]:
+    """Grid node (i, j), i = 0 .. GRID_NX, j = 0 .. GRID_NY, in case coordinates."""
+    return (-_GX + i * SLOTS.pitch, -_GY + j * SLOTS.pitch)
+
+
+def _edge_slots() -> list[tuple[tuple[float, float], float]]:
+    """Every slot in the perimeter: (node, direction the plate comes from)."""
+    out = []
+    for i in range(1, GRID_NX):
+        out += [(_node(i, 0), 90), (_node(i, GRID_NY), -90)]
+    for j in range(1, GRID_NY):
+        out += [(_node(0, j), 0), (_node(GRID_NX, j), 180)]
+    return out
 
 
 class CaseInsert(Project):
@@ -240,8 +282,94 @@ class CaseInsert(Project):
             out.append((name, Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * p, 2))
         return out
 
+    @cached_property
+    def perimeter(self) -> dict[str, Part]:
+        """The organiser's perimeter in assembled position, by compass name:
+        a slotted wall on the grid's edge (a T-slot at every grid line),
+        ribs out to the case wall, split mid-cell into 8 pieces joined by
+        dovetails in joint blocks. Corners carry the sockets."""
+        h = SLOTS.height
+        outer = _cavity(RING_CLEARANCE, top=h)
+        wall = extrude(Rectangle(2 * _BX, 2 * _BY) - Rectangle(2 * _FX, 2 * _FY), amount=h)
+        far = FLOOR_L  # past the case wall
+        ribs = []
+        for (x, y), toward in _edge_slots():  # a rib behind every slot
+            if toward in (90, -90):
+                y0 = _BY - 0.5 if y > 0 else -far
+                ribs.append(Pos(x, (y0 + (far if y > 0 else -_BY + 0.5)) / 2, h / 2)
+                            * Box(PERIM_RIB, far - _BY + 0.5, h))
+            else:
+                x0 = _BX - 0.5 if x > 0 else -far
+                ribs.append(Pos((x0 + (far if x > 0 else -_BX + 0.5)) / 2, y, h / 2)
+                            * Box(far - _BX + 0.5, PERIM_RIB, h))
+        for sx in (1, -1):  # corner ribs, on the diagonal
+            for sy in (1, -1):
+                ribs.append(Pos(sx * (_BX + 20), sy * (_BY + 20), h / 2)
+                            * Rotation(0, 0, 45 * sx * sy) * Box(60, PERIM_RIB, h))
+        blocks = []  # joint blocks, across the wall and out to the case wall
+        for sx in (1, -1):
+            for sy in (1, -1):
+                blocks.append(Pos(sx * _PJX, sy * (_FY + far) / 2, h / 2) * Box(PERIM_JOINT, far - _FY, h))
+                blocks.append(Pos(sx * (_FX + far) / 2, sy * _PJY, h / 2) * Box(far - _FX, PERIM_JOINT, h))
+        whole = (wall + ribs + blocks) & outer
+        for node, toward in _edge_slots():
+            whole -= SLOTS.slot(node, toward)
+        big = FLOOR_L
+
+        def clip(x0, y0, x1, y1):
+            return whole & Pos((x0 + x1) / 2, (y0 + y1) / 2, h / 2) * Box(x1 - x0, y1 - y0, h + 2)
+
+        pieces = {
+            "N": clip(-_PJX, _PJY, _PJX, big), "S": clip(-_PJX, -big, _PJX, -_PJY),
+            "E": clip(_PJX, -_PJY, big, _PJY), "W": clip(-big, -_PJY, -_PJX, _PJY),
+            "NE": clip(_PJX, _PJY, big, big), "NW": clip(-big, _PJY, -_PJX, big),
+            "SE": clip(_PJX, -big, big, -_PJY), "SW": clip(-big, -big, -_PJX, -_PJY),
+        }
+        # dovetails mid-block, between the slotted wall's face and the case
+        # wall at the floor (the narrowest place, over the floor curve)
+        ty = (_FY + (FLOOR_W + CASE_GROW_W) / 2 - FLOOR_SETBACK_W - RING_CLEARANCE) / 2
+        tx = (_FX + (FLOOR_L + CASE_GROW_L) / 2 - FLOOR_SETBACK_L - RING_CLEARANCE) / 2
+        joints = [("N", "NE", (_PJX, ty), 0), ("N", "NW", (-_PJX, ty), 180),
+                  ("S", "SE", (_PJX, -ty), 0), ("S", "SW", (-_PJX, -ty), 180),
+                  ("E", "NE", (tx, _PJY), 90), ("E", "SE", (tx, -_PJY), -90),
+                  ("W", "NW", (-tx, _PJY), 90), ("W", "SW", (-tx, -_PJY), -90)]
+        for edge, corner, (x, y), angle in joints:
+            at = Location((x, y, 0), (0, 0, angle))
+            pieces[edge] = pieces[edge] + (outer & _tail(height=h).moved(at))
+            pieces[corner] = pieces[corner] - _tail(TAIL_CLEARANCE, height=h).moved(at)
+        return pieces
+
+    @cached_property
+    def layout(self) -> dict[str, Part]:
+        """The organiser's walls from LAYOUT: plates, and a stub at every
+        inner end (outer ends go into the perimeter's slots)."""
+        walls = LAYOUT
+        pieces: dict[str, Part] = {}
+        nodes = set()
+        for (i, j), d, n in walls:
+            p = SLOTS.plate(n) if d == "x" else SLOTS.plate(n).moved(Location((0, 0, 0), (0, 0, 90)))
+            pieces[f"plate {n} {d} @{i},{j}"] = Pos(*_node(i, j), 0) * p
+            nodes |= {(i, j), (i + n, j) if d == "x" else (i, j + n)}
+        for i, j in sorted(nodes):
+            if 0 < i < GRID_NX and 0 < j < GRID_NY:  # outer nodes are perimeter slots
+                pieces[f"stub @{i},{j}"] = Pos(*_node(i, j), 0) * SLOTS.stub()
+        return pieces
+
+    def perimeter_prints(self) -> list[tuple[str, Part, int]]:
+        """The distinct perimeter pieces, upside down (no overhangs):
+        NE = SW and NW = SE turned 180 deg; NE and NW are mirror images."""
+        flip = Rotation(180, 0, 0)
+        out = []
+        for name, key in (("perimeter_corner_a", "NE"), ("perimeter_corner_b", "NW"),
+                          ("perimeter_edge_long", "N"), ("perimeter_edge_short", "E")):
+            p = flip * self.perimeter[key]
+            bb = p.bounding_box()
+            out.append((name, Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * p, 2))
+        return out
+
     def extra_parts(self) -> list[tuple[str, Part, int]]:
-        return [("edge_long", self.edge_long, 2), ("edge_short", self.edge_short, 2)] + self.ring_prints()
+        return ([("edge_long", self.edge_long, 2), ("edge_short", self.edge_short, 2)]
+                + self.ring_prints() + self.perimeter_prints())
 
     def export(self) -> None:
         super().export()
@@ -251,11 +379,15 @@ class CaseInsert(Project):
     def preview(self) -> list[tuple[str, Shape, float]]:
         names = ["corner"] * 4 + ["edge_long"] * 2 + ["edge_short"] * 2
         at_top = [Pos(0, 0, DEPTH - THICKNESS) * s for s in self.assembly]
-        ring = [(f"ring_{k}", p, 1.0) for k, p in self.ring.items()]
-        return [(n, s, 1.0) for n, s in zip(names, at_top)] + ring + [("case", self.case, 0.25)]
+        organiser = [(f"perimeter_{k}", p, 1.0) for k, p in self.perimeter.items()]
+        organiser += [(k, p, 1.0) for k, p in self.layout.items()]
+        return organiser + [("case", self.case, 0.25)]
 
     def renders(self) -> list[Render]:
-        return [Render("render.svg", self.assembly), Render("render_ring.svg", list(self.ring.values()))]
+        organiser = list(self.perimeter.values()) + list(self.layout.values())
+        return [Render("render.svg", self.assembly), Render("render_ring.svg", list(self.ring.values())),
+                Render("render_organiser.svg", organiser, width_px=640),
+                Render("render_organiser_top.svg", organiser, direction=(0, 0, 1), up=(0, 1, 0), width_px=640)]
 
     def check(self) -> None:
         if CLEARANCE < 0:
@@ -269,6 +401,65 @@ class CaseInsert(Project):
         if JX <= 0 or JY <= 0:
             raise CheckFailed("joints overlap: TANGENT + corner radius exceeds half the frame")
         self.check_ring()
+        self.check_organiser()
+
+    def check_organiser(self) -> None:
+        """The perimeter fits the case, nothing in the example overlaps,
+        plates are held in the perimeter's slots, and every wall stands on
+        the flat floor from z = 0 - no gap for small parts to slip under."""
+        case, perimeter, layout = self.case, self.perimeter, self.layout
+        if _BX > (FLOOR_L + CASE_GROW_L) / 2 - FLOOR_SETBACK_L or _BY > (FLOOR_W + CASE_GROW_W) / 2 - FLOOR_SETBACK_W:
+            raise CheckFailed(f"the slotted wall ({2 * _BX:.1f} x {2 * _BY:.1f}) runs over the floor curve: "
+                              "walls wouldn't stand on the flat floor")
+        for name, p in perimeter.items():
+            if len(p.solids()) != 1:
+                raise CheckFailed(f"perimeter piece {name} is {len(p.solids())} solids")
+            out = (p - case).volume
+            if out > 0.01:
+                raise CheckFailed(f"perimeter piece {name} sticks out of the case by {out:.2f} mm3")
+        def near(a, b) -> bool:  # bounding boxes meet (a cheap pre-filter)
+            return (a.min.X <= b.max.X and b.min.X <= a.max.X and a.min.Y <= b.max.Y
+                    and b.min.Y <= a.max.Y and a.min.Z <= b.max.Z and b.min.Z <= a.max.Z)
+
+        pieces = [(f"perimeter {k}", p) for k, p in perimeter.items()] + list(layout.items())
+        boxes = [p.bounding_box() for _, p in pieces]
+        for i, (a, pa) in enumerate(pieces):
+            for j in range(i + 1, len(pieces)):
+                b, pb = pieces[j]
+                if not near(boxes[i], boxes[j]):
+                    continue
+                both = (pa & pb).volume
+                if both > 0.01:
+                    raise CheckFailed(f"{a} and {b} overlap by {both:.2f} mm3")
+        # standing on the floor: each wall's footprint at the bottom is its
+        # full cross-section (nothing cut away by the floor curve) and lies
+        # on the flat floor
+        flat = case & Pos(0, 0, 0.05) * Box(2 * FLOOR_L, 2 * FLOOR_L, 0.1)
+
+        def area(shape, z):
+            cut = shape & Pos(0, 0, z) * Box(2 * FLOOR_L, 2 * FLOOR_L, 0.1)
+            return cut.volume / 0.1 if cut else 0.0
+
+        band = Pos(0, 0, SLOTS.height / 2) * Box(2 * _BX, 2 * _BY, SLOTS.height + 2)
+        walls = [(f"perimeter {k} (slotted wall)", p & band) for k, p in perimeter.items()] + list(layout.items())
+        for name, p in walls:
+            if p.bounding_box().min.Z > 1e-6:
+                raise CheckFailed(f"{name} doesn't reach the floor (bottom at z = {p.bounding_box().min.Z:.2f})")
+            bottom, middle = area(p, 0.05), area(p, SLOTS.height / 2)
+            if abs(bottom - middle) > 0.5:
+                raise CheckFailed(f"{name}: {middle - bottom:.1f} mm2 of its footprint misses the floor")
+            off = ((p & Pos(0, 0, 0.05) * Box(2 * FLOOR_L, 2 * FLOOR_L, 0.1)) - flat).volume / 0.1
+            if off > 0.5:
+                raise CheckFailed(f"{name}: {off:.1f} mm2 of its footprint is off the flat floor")
+        # a plate in a perimeter slot is held: only up
+        node, toward = _edge_slots()[0]
+        plate = Pos(*node, 0) * SLOTS.plate(1).moved(Location((0, 0, 0), (0, 0, toward)))
+        held = Compound(children=[p for p in perimeter.values() if near(p.bounding_box(), plate.bounding_box())])
+        for what, move in (("pulled out", (0, 0.4, 0)), ("slid along", (0.4, 0, 0))):
+            if (plate.moved(Location(move)) & held).volume < 0.01:
+                raise CheckFailed(f"a plate in a perimeter slot can be {what}: the slot doesn't hold it")
+        if (plate.moved(Location((0, 0, 5))) & held).volume > 0.01:
+            raise CheckFailed("a plate can't slide up out of a perimeter slot")
 
     def check_ring(self) -> None:
         # narrowest band: at the floor, between the transition and the inner edge

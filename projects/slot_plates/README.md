@@ -38,16 +38,21 @@ of them.
 
 ## Parameters
 
-| Name | Default | Notes |
-|------|---------|-------|
-| `PITCH` | 40 mm | grid: stub centre to stub centre |
-| `HEIGHT` | 60 mm | plates and stubs |
-| `T` | 2.4 mm | plate thickness: 6 lines of a 0.4 mm nozzle |
-| `MAX_UNITS` | 5 | longest plate, in pitches |
-| `HEAD_W`, `HEAD_D` | 5.5, 2 mm | the T-head on each plate end |
-| `CLEARANCE` | 0.05 mm | per side, head and neck to slot (0.15 was loose on the case_insert ring's dovetails) |
-| `LIP` | 1.2 mm | the slot's lips, between the stub face and the head |
-| `WALL` | 1.2 mm | between neighbouring slots; sets the stub size (14.6 mm) |
+The plate system is `cadlib/slots.py`'s `SlotSystem`; this project and
+[case_insert](../case_insert/)'s perimeter both use its defaults, so plates
+printed here fit the case's slots.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `pitch` | 40 mm | grid: node to node |
+| `height` | 60 mm | plates and stubs |
+| `t` | 2.4 mm | plate thickness: 6 lines of a 0.4 mm nozzle |
+| `head_w`, `head_d` | 5.5, 2 mm | the T-head on each plate end |
+| `clearance` | 0.05 mm | per side, head and neck to slot (0.15 was loose on the case_insert ring's dovetails) |
+| `lip` | 1.2 mm | the slot's lips, between the face and the head |
+| `wall` | 1.2 mm | between a stub's chambers, behind a wall's; sets the stub size (14.6 mm) |
+
+`MAX_UNITS` (5) in `slot_plates.py`: the longest plate exported.
 
 ## Printing
 
@@ -59,5 +64,5 @@ of them.
 - [ ] Owner's first look at the concept
 - [ ] Pitch and height decided
 - [ ] A stub and a 1-unit plate printed: T-head slides in, holds sideways
-- [ ] Case edge: slots along the walls, or stubs on the floor ring
+- [x] Case edge: a slotted perimeter with ribs ([case_insert](../case_insert/))
 - [ ] Drawers
