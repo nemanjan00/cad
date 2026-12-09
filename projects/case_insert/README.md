@@ -103,8 +103,10 @@ Frame:
 
 - [ ] Case radii measured with radius gauges (`LIP_R`, `CORNER_R`,
       `FLOOR_FILLET` — currently placeholders)
-- [ ] Printed
-- [ ] Frame passes the rim lip (else: caliper the real opening, update
+- [x] Printed
+- [ ] Frame passes the rim lip — **no**: the assembled frame is a few cm
+      longer than the case. That's beyond the drawing's ±1.5%, so the drawing,
+      how it was read, or the case model is off; caliper the case (else: caliper the real opening, update
       `INNER_L`/`INNER_W`/`CORNER_R`, reprint)
 - [x] Case interior modelled and confirmed against the physical case
       (`case_insert_case.step`)
