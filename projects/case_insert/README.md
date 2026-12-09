@@ -4,7 +4,7 @@
 
 Insert for the Panaro MAX300 case (base 99 mm deep). Currently: a fit-test
 frame for the **top opening of the base**, the narrowest pass-through the
-insert must fit through. The full ring (299.4 x 224.4 mm) is bigger than the
+insert must fit through. The full ring (299.6 x 223.2 mm) is bigger than the
 printer's bed, so it is split into 8 loose pieces — 4 identical corners +
 2 long + 2 short edges — with no connectors: the case walls position them.
 Print, lay the pieces in, and confirm the dimensions before the real insert
@@ -14,19 +14,30 @@ is designed.
 
 From Panaro's official 2D drawing (`MAX300_2D_Draw.pdf` on the
 [product page](https://panarocases.com/en/products/max300), tol ±1.5%),
-page 1, sections A-A (length) and B-B (width):
+**fitted and checked automatically** by `drawing_check.py` (below):
 
-| Base interior | Length | Width |
-|---------------|--------|-------|
-| Top edge, where the lid closes (narrowest) | **300** | **225** |
-| At the floor, wall to wall | 296 | 219 |
-| Flat part of the floor | 286 | 209 |
-| Depth | 99 | |
+| Base interior | Length | Width | Drawing label |
+|---------------|--------|-------|---------------|
+| Wall top, 90 mm up (narrowest pass-through) | **300.2** | **223.8** | 300 x 225 |
+| Walls extrapolated to the floor | 295.8 | 217.4 | 296 x 219 |
+| Flat floor | 286.4 | 208.8 | 286 x 209 |
+| Depth to the lid seam | 99 | | 99 |
 
-- Walls taper ~2 mm per side on the length, ~3 mm on the width.
-- Wall-to-floor fillet ~5 mm: (296 − 286) / 2 and (219 − 209) / 2.
-- Corner radius: not labelled for the base (the lid's inner opening is
-  R24); `CORNER_R` 21 is an estimate.
+- **Walls** taper 1.4° (length) and 2° (width). The drawn walls bow up to
+  ~1 mm outward (most on the front wall); the model takes the straight line
+  that stays inside them, so it never claims space the case doesn't have.
+- **Vertical corners R14**, the same up the whole wall (the corner centres
+  move out with the taper). The check rejects R13 and R15.
+- **Floor-to-wall transition**: not a fillet. From the flat floor edge (set
+  back 4.7 mm from the long walls, 4.3 mm from the short ones) up to the
+  wall 5.6 mm above the floor: nearly a straight chamfer, bowed 0.5 mm toward
+  the corner, with a kink where it meets the floor and the wall. At each
+  corner it wraps round concentric with the R14 corner (flat floor corners
+  ~R9.5), and the drawing shows a **hard cutoff line** where each straight
+  run ends and the curved corner piece starts (134 mm and 95 mm from the
+  centre).
+- **Seal area** (90 to 99 mm): wider than the wall top; modelled as the
+  wall top carried straight up, which is conservative.
 - Lid: 33 mm deep, wider than the base (303 x 228 at the seam), so it
   doesn't limit the insert; an insert can stand up to 33 mm proud of the base.
 - Exterior 336 x 300 x 148 mm.
@@ -35,9 +46,30 @@ Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9, **307 x 230**,
 304 x 227, 92.8) dimensions the seal groove, not the opening. The first
 frame used 307 x 230 as the opening and came out too big for the case.
 
-Observed on the physical case (owner, A4-paper test): flat floor, all
-wall-to-floor edges filleted, all vertical corners rounded — consistent with
-the drawing.
+## Drawing check
+
+```sh
+python projects/case_insert/drawing_check.py [--pdf PATH]
+# -> build/case_insert/drawing_check/{section_AA,section_BB,plan,plan_corner_*}.png
+```
+
+Needs `MAX300_2D_Draw.pdf` in `ref/case_insert/` (gitignored; download it
+from the product page — the CDN refuses scripted downloads). Pinned by
+sha256: a new revision of the drawing fails until the calibration is
+redone. Exit 1 if the model doesn't match:
+
+- **Sections A-A and B-B** (vector): rays from inside the cavity find the
+  drawn inner surface. One-sided: the model may stick out of it by at
+  most 0.3 mm (a false fit), and stay inside it by at most 1.2 mm (wasted
+  space; the worst is the bowed front wall, 1.15).
+- **Base inner view** (page 2 raster, 0.63 mm/px): every outline edge of
+  the model, seen from above, must find a drawn line along its normal —
+  at most 0.7 mm outside it, 2 mm inside, 1.3 mm for 95% — and the corner
+  cutoff seams must lie on drawn lines within 0.7 mm.
+
+Current result: outside max 0.21 mm (sections), 0.13 mm (plan). The check
+fails each of: `CORNER_R` 21 or 12, `OPEN_L` +1 mm, `OPEN_W` −2 mm, a plain
+chamfer, a 3.5 mm floor setback.
 
 ## What the test shows
 
@@ -70,16 +102,18 @@ overlap (`TANGENT` + radius past half the frame).
 
 ## Parameters
 
-At the top of `case_insert.py`. Case dimensions (from the drawing; the
-corner radius is an estimate to verify on the case):
+At the top of `case_insert.py`, fitted to the drawing by `drawing_check.py`:
 
 | Name | Default | Notes |
 |------|---------|-------|
-| `OPEN_L`, `OPEN_W` | 300, 225 mm | top edge of the base: the narrowest point |
-| `FLOOR_L`, `FLOOR_W` | 296, 219 mm | at the floor, wall to wall |
-| `FLAT_L` | 286 mm | flat part of the floor; sets `FLOOR_FILLET` (~5 mm) |
-| `DEPTH` | 99 mm | floor to top edge (the lid adds 33) |
-| `CORNER_R` | 21 mm | vertical corner radius: ESTIMATE, measure with radius gauges |
+| `FLOOR_L`, `FLOOR_W` | 295.8, 217.4 mm | wall lines extrapolated to the floor plane |
+| `OPEN_L`, `OPEN_W` | 300.2, 223.8 mm | at the wall top: the narrowest pass-through |
+| `WALL_H` | 90 mm | wall top; the seal area above it is wider |
+| `DEPTH` | 99 mm | floor to the lid seam (the lid adds 33) |
+| `CORNER_R` | 14 mm | vertical corners |
+| `FLOOR_SETBACK_L`, `_W` | 4.7, 4.3 mm | flat floor edge, inward of the long / short walls |
+| `FLOOR_RISE` | 5.6 mm | where the floor-to-wall transition meets the wall |
+| `FLOOR_SAG` | 0.5 mm | the transition's bow toward the corner, off a straight chamfer |
 
 Frame:
 
@@ -100,12 +134,13 @@ Frame:
 
 ## Status
 
-- [ ] Case measured: top opening, floor, flat floor, depth; `CORNER_R` and
-      the floor fillet with radius gauges
+- [x] Case interior fitted to Panaro's drawing and checked automatically
+      (`drawing_check.py`)
+- [ ] Case measured against it: wall top opening, flat floor, depth;
+      `CORNER_R` with radius gauges
 - [x] First frame printed (307 x 230): too big — the seal groove had been
       read as the opening
-- [ ] Corrected frame (300 x 225) printed, passes the top edge (else:
+- [ ] Corrected frame (299.6 x 223.2, R13.7) printed, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
-- [x] Case interior modelled from the drawing (`case_insert_case.step`)
 - [ ] Real insert designed: fits through the top opening, max height 99 mm in
-      the base, footprint clears the floor fillet; needs the gear list
+      the base, footprint clears the floor transition; needs the gear list

@@ -1,23 +1,29 @@
 """Fit-test frame for a Plastica Panaro MAX300 case: the base opening, in pieces.
 
 Dimensions come from Panaro's official 2D drawing (panarocases.com ->
-products/max300 -> MAX300_2D_Draw.pdf, tol +/-1.5%), page 1, sections A-A
-and B-B. The base interior is a simple taper: 300 x 225 at the top edge
-(where the lid closes; the narrowest point, so the binding constraint for
-the insert), 296 x 219 at the floor, 99 mm deep. The flat part of the floor
-is 286 x 209, so the wall-to-floor fillet is ~5 mm. The lid is wider
-(303 x 228 at the seam) and 33 mm deep, so it doesn't limit the insert.
+products/max300 -> MAX300_2D_Draw.pdf, tol +/-1.5%), fitted to and checked
+against it by drawing_check.py: sections A-A and B-B (page 1, vector) and
+the base's inner view (page 2, raster). The base interior:
 
-Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9, 307 x 230,
-304 x 227, 92.8) dimensions the seal groove, not the opening; reading
-307 x 230 as the opening made the first frame too big.
+- walls tapering 1.4 deg (length) / 2 deg (width) from the floor to the
+  wall top 90 mm up: 300.2 x 223.8 there, the narrowest pass-through
+  (drawing labels 300 x 225; the drawn walls bow up to ~1 mm outward, and
+  the model takes the straight line that stays inside them)
+- above the wall top, up to the lid seam at 99 mm, the seal area is wider;
+  modelled as the wall top carried straight up (conservative)
+- R14 vertical corners
+- the floor-to-wall transition: from the flat floor edge (set back 4.7 /
+  4.3 mm from the walls) up to the wall 5.6 mm above the floor, nearly a
+  chamfer, bowed 0.5 mm toward the corner, with a kink at both ends. At the
+  corners it wraps round concentric with them (flat floor corners ~R9.5),
+  and the drawing shows a hard cutoff line where each straight run ends.
 
-The drawing labels no corner radius for the base (the lid's inner opening
-is R24), so CORNER_R is an estimate. Measure the real case with radius
-gauges; the corner pieces carry the radius and are separate prints, so a
-correction reprints only them.
+The lid is wider (303 x 228 at the seam) and 33 mm deep, so it doesn't
+limit the insert. Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9,
+307 x 230, 304 x 227, 92.8) dimensions the seal groove, not the opening;
+reading 307 x 230 as the opening made the first frame too big.
 
-The full ring (299.4 x 224.4 mm) is bigger than the printer's bed, so the
+The full ring (299.6 x 223.2 mm) is bigger than the printer's bed, so the
 frame is split into 8 pieces: 4 identical corners (arc + TANGENT of straight
 run) and 2+2 identical edges. There are no connectors: the case walls
 position the loose pieces. A radius correction moves the joints by the same
@@ -30,14 +36,15 @@ taper - that wedge is expected (the walls close in ~2-3 mm per side over the
 depth). If they stick at the top edge, the real case is off the drawing
 (tol +/-1.5% = +/-4.5 mm on 300), so caliper it and update the parameters.
 
-The case interior is modelled too (`CaseInsert.case`): a loft from the
-floor outline up to the top opening, with the wall-to-floor fillet. It is
-exported as `case_insert_case.step` (reference, not a print) and shown
-translucent in the preview with the frame at the top. When the real insert
-is designed, it becomes the boolean fit-check target: the insert must fit
-inside this cavity.
+The case interior is modelled too (`CaseInsert.case`): the transition
+lofted through 7 sections, the walls a ruled loft, the seal area a prism.
+It is exported as `case_insert_case.step` (reference, not a print) and
+shown translucent in the preview with the frame at the top. When the real
+insert is designed, it becomes the boolean fit-check target: the insert
+must fit inside this cavity.
 """
 
+import math
 from functools import cached_property
 
 from build123d import *
@@ -45,15 +52,20 @@ from build123d import Shape
 
 from cadlib.project import CheckFailed, Project, Render
 
-# --- Case base interior (Panaro 2D drawing p.1, tol +/-1.5%) -----------------
-OPEN_L = 300.0  # top edge (lid seam): the narrowest point
-OPEN_W = 225.0
-FLOOR_L = 296.0  # at the floor, wall to wall
-FLOOR_W = 219.0
-FLAT_L = 286.0  # flat part of the floor
-DEPTH = 99.0  # floor to top edge; the lid adds 33
-CORNER_R = 21.0  # vertical corner radius: ESTIMATE (lid opening is R24), measure
-FLOOR_FILLET = (FLOOR_L - FLAT_L) / 2  # wall-to-floor fillet, ~5 mm (209 on W agrees)
+# --- Case base interior (Panaro 2D drawing; drawing_check.py fits and checks) --
+# Walls: the straight lines that stay inside the drawn walls (they bow up to
+# ~1 mm outward), extrapolated to the floor plane and at the wall top.
+FLOOR_L = 295.8
+FLOOR_W = 217.4
+OPEN_L = 300.2  # wall top (WALL_H): the narrowest pass-through (drawing: 300 x 225)
+OPEN_W = 223.8
+WALL_H = 90.0  # wall top above the floor; the seal area above it is wider
+DEPTH = 99.0  # floor to the lid seam; the lid adds 33
+CORNER_R = 14.0  # vertical corners; the floor's corners are concentric with them
+FLOOR_SETBACK_L = 4.7  # flat floor edge, inward of the wall line, on the long walls
+FLOOR_SETBACK_W = 4.3  # ... on the short walls
+FLOOR_RISE = 5.6  # where the floor-to-wall transition meets the wall
+FLOOR_SAG = 0.5  # the transition bows this far toward the corner, off a straight chamfer
 
 # --- Frame -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the pieces drop in without force
@@ -116,17 +128,30 @@ class CaseInsert(Project):
 
     @cached_property
     def case(self) -> Part:
-        """The case interior (the empty space), confirmed against the
-        physical case. Reference/preview only for now; the fit-check target
-        for the real insert. Radii are estimates - see the parameters."""
-        with BuildPart() as c:
-            with BuildSketch(Plane.XY):
-                RectangleRounded(FLOOR_L, FLOOR_W, CORNER_R)
-            with BuildSketch(Plane.XY.offset(DEPTH)):
-                RectangleRounded(OPEN_L, OPEN_W, CORNER_R)
-            loft()
-            fillet(c.faces().sort_by(Axis.Z)[0].edges(), FLOOR_FILLET)
-        return c.part
+        """The base interior (the empty space), fitted to Panaro's drawing by
+        drawing_check.py. Reference/preview only for now; the fit-check
+        target for the real insert. Above WALL_H the seal area is wider; it
+        is modelled as the wall top carried up to DEPTH (conservative)."""
+
+        def section(z: float, inset_l: float = 0.0, inset_w: float = 0.0) -> Sketch:
+            t = z / WALL_H
+            length = FLOOR_L + (OPEN_L - FLOOR_L) * t - 2 * inset_l
+            width = FLOOR_W + (OPEN_W - FLOOR_W) * t - 2 * inset_w
+            radius = CORNER_R - (inset_l + inset_w) / 2
+            return Plane.XY.offset(z) * RectangleRounded(length, width, radius)
+
+        def setback(z: float, floor: float) -> float:
+            """Inset of the transition from the wall line: a straight chamfer
+            from (floor, 0) to (0, FLOOR_RISE), bowed by FLOOR_SAG."""
+            u = z / FLOOR_RISE
+            bow = FLOOR_SAG * math.hypot(floor, FLOOR_RISE) / FLOOR_RISE
+            return floor * (1 - u) - bow * math.sin(math.pi * u)
+
+        zs = [FLOOR_RISE * i / 6 for i in range(7)]
+        transition = loft([section(z, setback(z, FLOOR_SETBACK_L), setback(z, FLOOR_SETBACK_W)) for z in zs])
+        wall = loft([section(FLOOR_RISE), section(WALL_H)], ruled=True)
+        seal = extrude(section(WALL_H), amount=DEPTH - WALL_H)
+        return transition + wall + seal
 
     def extra_parts(self) -> list[tuple[str, Part, int]]:
         return [("edge_long", self.edge_long, 2), ("edge_short", self.edge_short, 2)]
