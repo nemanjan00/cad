@@ -107,6 +107,7 @@ Context and rules for AI coding agents working in this repo.
 | Coin tray print orientation | Standing on its front face, ribs underneath instead of a solid wedge | Trough floors become vertical walls (smooth for sliding) instead of a 25° staircase; no supports or bridges |
 | Coin sorter | Stacked sieve trays (holes halfway between neighbouring diameters, rings packed from the wall in), printed floor down; coin data in `cadlib/coins.py` | Sorting by diameter is exact (a coin can't pass a hole narrower than it at any angle); a rolling-ramp sorter would need tighter tolerances for 2 mm steps. Owner asked for "simple" and left the choice to the agent |
 | Vendor drawing → model | `projects/case_insert/drawing_check.py`: vector sections ray-cast to the drawn inner surface, raster plan views by distance along edge normals; **one-sided** tolerances (model may sit inside the drawn cavity by a little, never outside); the PDF in gitignored `ref/`, pinned by sha256 | Reading dimensions by eye got the opening wrong twice (seal groove read as the opening; R21 guessed for R14). A fit target must never claim space the case doesn't have, so "inside" and "outside" errors are judged differently. Mutations (wrong radius, ±1 mm walls, plain chamfer) must fail it |
+| Case organiser system | `slot_plates`: one plate type (T-head both ends) + one 4-slot stub at the grid points, no screws; plates join only at stubs | Owner rejected Gridfinity (inefficient for many small parts) and wants slots and drawers from interlocking plates of n x 40 mm, small prints. Stubs beat male/female plates: one plate type, nothing goes in backwards, any joint (straight, L, T, cross) |
 
 ## Fastener stock
 
@@ -179,6 +180,10 @@ Context and rules for AI coding agents working in this repo.
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).
+- `slot_plates`: first draft of the organiser concept (stubs + T-head plates,
+  40 mm pitch, 60 mm tall), rendered for the owner's first look. Open:
+  pitch, height, case edge (slots along walls vs stubs on the floor ring),
+  drawers.
 - `case_insert`: floor ring v1 (drawing size) printed: ~2 mm loose, and
   the dovetails loose at 0.15 mm/side. Now the case model is +2 mm in L and W
   everywhere (`CASE_GROW_*`, on top of the drawing fit) and dovetails are
