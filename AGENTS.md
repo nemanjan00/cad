@@ -177,11 +177,12 @@ Context and rules for AI coding agents working in this repo.
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).
-- `case_insert`: corrected fit frame (299.6 x 223.2, R13.7) sent to print
-  2026-12-09. Ask how it went: passes the top of the wall with light
-  friction, then wedges partway down; corners flush (else R14 is off:
-  gap mid-arc = too small, binding at arc ends = too big). Then tick the
-  README status, and continue with the insert system (see "Not decided yet").
+- `case_insert`: corrected top frame printed, "correct" per owner, but it
+  went down to the floor transition; by the drawing it should stop ~80 mm
+  up, so the case may be ~2 mm/side bigger near the floor. Next: the
+  interlocking floor ring (printing next). Ask: flat with an even small gap,
+  or loose (measure the gap -> grow FLOOR_L/W), or binding (where)? Then
+  continue with the insert system (see "Not decided yet").
 - `coin_tray`: printing 2026-12-07 in PLA on the X2D, no brim. Ask how it
   went: coins slide to the stop down to the last one (else raise `ANGLE`),
   thumb notch, roll of 50 fits, tray stays put on the desk. Then tick the README status

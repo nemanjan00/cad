@@ -46,6 +46,40 @@ Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9, **307 x 230**,
 304 x 227, 92.8) dimensions the seal groove, not the opening. The first
 frame used 307 x 230 as the opening and came out too big for the case.
 
+## Floor ring (thick, interlocking)
+
+<img src="render_ring.svg" width="60%" alt="Floor ring: 8 pieces joined by dovetails">
+
+The second fit test: a ring that **sits on the floor** with its outer edge
+against the floor-to-wall transition and the first 2.4 mm of wall, 0.3 mm
+clear all round. 8 mm tall, 12 mm wide, in 8 pieces joined by dovetails
+(0.15 mm clearance), so it assembles into one rigid ring. Lay it on the
+floor:
+
+- **sits flat, even small gap all round** = the model is right at the floor
+  (transition, R14 corners, floor size)
+- **rocks or won't sit down** = the case is smaller somewhere: find where it
+  binds
+- **loose, big gap** = the case is bigger near the floor than the drawing
+  (e.g. if the top frame went down as far as the transition): measure the
+  gap and the model's floor dimensions grow by it
+
+| File | Print | Size |
+|------|-------|------|
+| `case_insert_ring_corner_a.stl` | 2 — opposite corners (NE, SW) | 54 x 54 x 8 |
+| `case_insert_ring_corner_b.stl` | 2 — the other two (NW, SE) | 54 x 54 x 8 |
+| `case_insert_ring_edge_long.stl` | 2 | 196 x 12 x 8 |
+| `case_insert_ring_edge_short.stl` | 2 | 12 x 117 x 8 |
+
+Corners A and B are mirror images, not the same piece: the transition is
+4.7 mm on the long walls but 4.3 mm on the short ones, and the pieces can't
+be flipped (the transition is on one face). Put A at two opposite corners
+and B at the other two. Exported **upside down** (the floor face up), so
+nothing overhangs; ~83 cm³ solid, much less with sparse infill.
+
+The build fails if any piece sticks out of the case model, if two pieces
+overlap, or if the band is too narrow for a dovetail at the floor.
+
 ## Drawing check
 
 ```sh
@@ -124,6 +158,16 @@ Frame:
 | `FRAME_W` | 8 mm | ring width |
 | `TANGENT` | 40 mm | straight run on each corner piece past the arc |
 
+Floor ring:
+
+| Name | Default | Notes |
+|------|---------|-------|
+| `RING_H` | 8 mm | covers the floor transition (5.6) and the first mm of wall |
+| `RING_W` | 12 mm | band width, in from the walls |
+| `RING_CLEARANCE` | 0.3 mm | per side, to the walls and transition |
+| `TAIL_NECK`, `TAIL_HEAD`, `TAIL_DEPTH` | 3, 5, 4 mm | dovetail |
+| `TAIL_CLEARANCE` | 0.15 mm | per side, dovetail to socket |
+
 ## Printing
 
 - Material: PETG HF
@@ -140,7 +184,10 @@ Frame:
       `CORNER_R` with radius gauges
 - [x] First frame printed (307 x 230): too big — the seal groove had been
       read as the opening
-- [ ] Corrected frame (299.6 x 223.2, R13.7) printed (sent to print 2026-12-09), passes the top edge (else:
+- [x] Corrected frame (299.6 x 223.2, R13.7) printed: correct per owner;
+      it went down to the floor transition (by the drawing it should stop
+      ~80 mm up: confirm with the floor ring)
+- [ ] Floor ring printed and sits on the floor, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [ ] Real insert designed: fits through the top opening, max height 99 mm in
       the base, footprint clears the floor transition; needs the gear list
