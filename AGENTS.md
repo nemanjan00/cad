@@ -182,8 +182,9 @@ Context and rules for AI coding agents working in this repo.
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).
 - Organiser: `slot_plates` (plates, stubs) + `case_insert` perimeter, example
-  `LAYOUT`, all checked; nothing printed yet. Next after ring v2: print a
-  stub + a 1-unit plate (slot fit), then a perimeter. Open: pitch, height,
+  `LAYOUT`, all checked; nothing printed yet. Ring v2 printing 2026-12-09,
+  then the owner prints a stub + plates (slot fit). Ask about both, then a
+  perimeter. Open: pitch, height,
   the owner's own LAYOUT, drawers.
 - `case_insert`: floor ring v1 (drawing size) printed: ~2 mm loose, and
   the dovetails loose at 0.15 mm/side. Now the case model is +2 mm in L and W
