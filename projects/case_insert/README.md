@@ -23,6 +23,11 @@ From Panaro's official 2D drawing (`MAX300_2D_Draw.pdf` on the
 | Flat floor | 286.4 | 208.8 | 286 x 209 |
 | Depth to the lid seam | 99 | | 99 |
 
+**Your case is 2 mm bigger** in length and width, floor to top
+(`CASE_GROW_L`, `CASE_GROW_W`; within the drawing's ±1.5%): the first floor
+ring sat loose. The model adds it on top of the drawing fit; the table above
+and `drawing_check.py` are the drawing alone.
+
 - **Walls** taper 1.4° (length) and 2° (width). The drawn walls bow up to
   ~1 mm outward (most on the front wall); the model takes the straight line
   that stays inside them, so it never claims space the case doesn't have.
@@ -53,7 +58,7 @@ frame used 307 x 230 as the opening and came out too big for the case.
 The second fit test: a ring that **sits on the floor** with its outer edge
 against the floor-to-wall transition and the first 2.4 mm of wall, 0.3 mm
 clear all round. 8 mm tall, 12 mm wide, in 8 pieces joined by dovetails
-(0.15 mm clearance), so it assembles into one rigid ring. Lay it on the
+(0.05 mm clearance; 0.15 printed loose), so it assembles into one rigid ring. Lay it on the
 floor:
 
 - **sits flat, even small gap all round** = the model is right at the floor
@@ -68,8 +73,8 @@ floor:
 |------|-------|------|
 | `case_insert_ring_corner_a.stl` | 2 — opposite corners (NE, SW) | 54 x 54 x 8 |
 | `case_insert_ring_corner_b.stl` | 2 — the other two (NW, SE) | 54 x 54 x 8 |
-| `case_insert_ring_edge_long.stl` | 2 | 196 x 12 x 8 |
-| `case_insert_ring_edge_short.stl` | 2 | 12 x 117 x 8 |
+| `case_insert_ring_edge_long.stl` | 2 | 198 x 12 x 8 |
+| `case_insert_ring_edge_short.stl` | 2 | 12 x 119 x 8 |
 
 Corners A and B are mirror images, not the same piece: the transition is
 4.7 mm on the long walls but 4.3 mm on the short ones, and the pieces can't
@@ -148,6 +153,7 @@ At the top of `case_insert.py`, fitted to the drawing by `drawing_check.py`:
 | `FLOOR_SETBACK_L`, `_W` | 4.7, 4.3 mm | flat floor edge, inward of the long / short walls |
 | `FLOOR_RISE` | 5.6 mm | where the floor-to-wall transition meets the wall |
 | `FLOOR_SAG` | 0.5 mm | the transition's bow toward the corner, off a straight chamfer |
+| `CASE_GROW_L`, `_W` | 2, 2 mm | your case vs the drawing, added floor to top (total, not per side) |
 
 Frame:
 
@@ -166,7 +172,7 @@ Floor ring:
 | `RING_W` | 12 mm | band width, in from the walls |
 | `RING_CLEARANCE` | 0.3 mm | per side, to the walls and transition |
 | `TAIL_NECK`, `TAIL_HEAD`, `TAIL_DEPTH` | 3, 5, 4 mm | dovetail |
-| `TAIL_CLEARANCE` | 0.15 mm | per side, dovetail to socket |
+| `TAIL_CLEARANCE` | 0.05 mm | per side, dovetail to socket (0.15 printed loose) |
 
 ## Printing
 
@@ -188,7 +194,9 @@ Floor ring:
       It flexes, and got within ~1-2 mm of reaching the floor transition
       (by the drawing a rigid one stops ~80 mm up): the case is probably a
       little bigger near the floor; the floor ring measures it
-- [ ] Floor ring printed and sits on the floor, passes the top edge (else:
+- [x] Floor ring printed (drawing size): loose by ~2 mm, dovetails loose
+      at 0.15 mm -> case +2 mm, dovetails 0.05 mm
+- [ ] Floor ring v2 (+2 mm, 0.05 mm dovetails) printed and sits on the floor, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [ ] Real insert designed: fits through the top opening, max height 99 mm in
       the base, footprint clears the floor transition; needs the gear list

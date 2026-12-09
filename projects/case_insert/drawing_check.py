@@ -388,6 +388,7 @@ def main() -> None:
     pdf = fetch(parser.parse_args().pdf)
     OUT.mkdir(parents=True, exist_ok=True)
     segs = page1_segments(pdf)
+    ci.CASE_GROW_L = ci.CASE_GROW_W = 0.0  # the drawing, without the owner's case correction
     case = ci.CaseInsert().case
 
     ok, report = True, []

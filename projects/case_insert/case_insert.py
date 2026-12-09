@@ -66,6 +66,12 @@ FLOOR_SETBACK_L = 4.7  # flat floor edge, inward of the wall line, on the long w
 FLOOR_SETBACK_W = 4.3  # ... on the short walls
 FLOOR_RISE = 5.6  # where the floor-to-wall transition meets the wall
 FLOOR_SAG = 0.5  # the transition bows this far toward the corner, off a straight chamfer
+# The owner's case vs the drawing (within its +/-1.5%): the floor ring sat
+# loose, and the flexing top frame got within ~1-2 mm of the floor
+# transition. Added to the whole cavity's length and width, floor to top
+# (total, not per side). drawing_check.py checks the model with these at 0.
+CASE_GROW_L = 2.0
+CASE_GROW_W = 2.0
 
 # --- Frame -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the pieces drop in without force
@@ -81,7 +87,7 @@ RING_CLEARANCE = 0.3  # per side, to the case walls and transition
 TAIL_NECK = 3.0  # dovetail width at the joint
 TAIL_HEAD = 5.0  # dovetail width at its end
 TAIL_DEPTH = 4.0  # how far the dovetail reaches into the corner piece
-TAIL_CLEARANCE = 0.15  # per side, between dovetail and socket
+TAIL_CLEARANCE = 0.05  # per side, dovetail to socket: 0.15 printed loose (PETG HF, X2D)
 
 THICKNESS = LAYER_H * LAYERS
 PLATE_L = OPEN_L - 2 * CLEARANCE
@@ -107,8 +113,8 @@ def _cut(x0: float, y0: float, x1: float, y1: float) -> Part:
 def _section(z: float, inset_l: float = 0.0, inset_w: float = 0.0) -> Sketch:
     """The case's wall-line outline at height z, inset per axis."""
     t = z / WALL_H
-    length = FLOOR_L + (OPEN_L - FLOOR_L) * t - 2 * inset_l
-    width = FLOOR_W + (OPEN_W - FLOOR_W) * t - 2 * inset_w
+    length = FLOOR_L + (OPEN_L - FLOOR_L) * t + CASE_GROW_L - 2 * inset_l
+    width = FLOOR_W + (OPEN_W - FLOOR_W) * t + CASE_GROW_W - 2 * inset_w
     radius = CORNER_R - (inset_l + inset_w) / 2
     return Plane.XY.offset(z) * RectangleRounded(length, width, radius)
 
@@ -134,12 +140,12 @@ def _cavity(inset: float = 0.0, top: float = DEPTH) -> Part:
 
 
 # Floor ring joints, like the frame's: x = +/-RJX on the long sides, y = +/-RJY
-RJX = FLOOR_L / 2 - CORNER_R - TANGENT
-RJY = FLOOR_W / 2 - CORNER_R - TANGENT
+RJX = (FLOOR_L + CASE_GROW_L) / 2 - CORNER_R - TANGENT
+RJY = (FLOOR_W + CASE_GROW_W) / 2 - CORNER_R - TANGENT
 _RING_IN = RING_CLEARANCE + RING_W  # inner edge, in from the wall line at the floor
 # dovetails sit mid-band at the floor, where the band is narrowest (the transition)
-_TAIL_Y = FLOOR_W / 2 - (FLOOR_SETBACK_W + RING_CLEARANCE + _RING_IN) / 2  # on the long sides
-_TAIL_X = FLOOR_L / 2 - (FLOOR_SETBACK_L + RING_CLEARANCE + _RING_IN) / 2  # on the short sides
+_TAIL_Y = (FLOOR_W + CASE_GROW_W) / 2 - (FLOOR_SETBACK_W + RING_CLEARANCE + _RING_IN) / 2  # on the long sides
+_TAIL_X = (FLOOR_L + CASE_GROW_L) / 2 - (FLOOR_SETBACK_L + RING_CLEARANCE + _RING_IN) / 2  # on the short sides
 
 
 def _tail(grow: float = 0.0) -> Part:
@@ -197,7 +203,8 @@ class CaseInsert(Project):
         outer = _cavity(RING_CLEARANCE, top=RING_H)
         inner = extrude(_section(0, _RING_IN, _RING_IN), amount=RING_H)
         if CORNER_R - _RING_IN < 1:  # the inset outline's corners would vanish
-            inner = extrude(RectangleRounded(FLOOR_L - 2 * _RING_IN, FLOOR_W - 2 * _RING_IN, 1), amount=RING_H)
+            inner = extrude(RectangleRounded(FLOOR_L + CASE_GROW_L - 2 * _RING_IN,
+                                             FLOOR_W + CASE_GROW_W - 2 * _RING_IN, 1), amount=RING_H)
         band = outer - inner
         big = FLOOR_L
 
