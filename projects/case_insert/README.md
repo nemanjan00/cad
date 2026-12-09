@@ -140,7 +140,7 @@ Frame:
       `CORNER_R` with radius gauges
 - [x] First frame printed (307 x 230): too big — the seal groove had been
       read as the opening
-- [ ] Corrected frame (299.6 x 223.2, R13.7) printed, passes the top edge (else:
+- [ ] Corrected frame (299.6 x 223.2, R13.7) printed (sent to print 2026-12-09), passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [ ] Real insert designed: fits through the top opening, max height 99 mm in
       the base, footprint clears the floor transition; needs the gear list
