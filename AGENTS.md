@@ -206,8 +206,8 @@ Context and rules for AI coding agents working in this repo.
   ring (in pieces, since the bed is too small) takes the case's taper,
   floor fillet and corners, and grid-pitch bins sit inside it with the grid
   in their own floors. Pieces go in one at a time, so only each piece has to
-  pass the 307 x 230 lip. Below the lip the insert can use the wider
-  interior. Open: grid pitch (20 / 40 / 42 mm), how bins interlock
+  pass the 300 x 225 top opening of the base (the walls taper
+  inward below it). Open: grid pitch (20 / 40 / 42 mm), how bins interlock
   (bottom ribs, perimeter only, or a floor plate), the gear list. Design
   our own geometry: the video's Fusion files aren't CC0.
 

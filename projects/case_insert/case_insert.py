@@ -1,41 +1,41 @@
-"""Fit-test frame for a Plastica Panaro MAX 300 case: the rim opening, in pieces.
+"""Fit-test frame for a Plastica Panaro MAX300 case: the base opening, in pieces.
 
 Dimensions come from Panaro's official 2D drawing (panarocases.com ->
-products/max300 -> MAX300_2D_Draw.pdf, tol +/-1.5%). The binding constraint
-for the insert is the rim opening (seal lip): 307 x 230 mm. The interior
-widens just below it (312.9 x 235.9 at the rim) and tapers back to
-304 x 227 at the floor, 92.8 mm down. The lid is 26.5 mm deep.
+products/max300 -> MAX300_2D_Draw.pdf, tol +/-1.5%), page 1, sections A-A
+and B-B. The base interior is a simple taper: 300 x 225 at the top edge
+(where the lid closes; the narrowest point, so the binding constraint for
+the insert), 296 x 219 at the floor, 99 mm deep. The flat part of the floor
+is 286 x 209, so the wall-to-floor fillet is ~5 mm. The lid is wider
+(303 x 228 at the seam) and 33 mm deep, so it doesn't limit the insert.
 
-The drawing labels no radius for the lip itself: R23 is the rim's outer
-edge (319.1 x 242.1), R24 the lid opening (312.5 x 235.5). They are not
-concentric offsets of each other (R24 sits ~3.3 mm inside R23 and is
-LARGER, so corner centres differ), so the lip radius can't be derived -
-CORNER_R below is a placeholder in that family. Measure the real case with
-radius gauges and set CORNER_R before printing; the corner pieces carry
-the radius and are separate prints, so a correction reprints only them.
+Page 2's closure detail (319.1 x 242.1, 312.9 x 235.9, 307 x 230,
+304 x 227, 92.8) dimensions the seal groove, not the opening; reading
+307 x 230 as the opening made the first frame too big.
 
-The full ring (306.4 x 229.4 mm) is bigger than the printer's bed, so the
+The drawing labels no corner radius for the base (the lid's inner opening
+is R24), so CORNER_R is an estimate. Measure the real case with radius
+gauges; the corner pieces carry the radius and are separate prints, so a
+correction reprints only them.
+
+The full ring (299.4 x 224.4 mm) is bigger than the printer's bed, so the
 frame is split into 8 pieces: 4 identical corners (arc + TANGENT of straight
-run) and 2+2 identical edges. There are no connectors: the case lip itself
-positions the loose pieces - for a fit test the rim is the fixture. A radius
-correction moves the joints by the same amount, so old edge pieces then gap
-(or overlap) at the joints by that much; the lip still positions everything,
-but reprint the edges too if the change is large.
+run) and 2+2 identical edges. There are no connectors: the case walls
+position the loose pieces. A radius correction moves the joints by the same
+amount, so old edge pieces then gap (or overlap) at the joints by that much;
+reprint the edges too if the change is large.
 
-The frame is cut to the rim opening minus CLEARANCE. Lay the pieces in: they
-should pass the lip with light friction and then wedge partway down the
-taper - that wedge is expected (the walls close in ~4.5 mm/axis over the
-depth). What they must NOT do is stick at the lip itself; if they do, the
-real case is off the drawing (tol +/-1.5% = +/-4.6 mm on 307), so caliper it
-and update the parameters.
+The frame is cut to the top opening minus CLEARANCE. Lay the pieces in: they
+should pass the top edge with light friction and then wedge partway down the
+taper - that wedge is expected (the walls close in ~2-3 mm per side over the
+depth). If they stick at the top edge, the real case is off the drawing
+(tol +/-1.5% = +/-4.5 mm on 300), so caliper it and update the parameters.
 
 The case interior is modelled too (`CaseInsert.case`): a loft from the
-floor outline up to just below the lip, the lip ring on top, and the
-wall-to-floor fillet - the shape the owner confirmed against the physical
-case. It is exported as `case_insert_case.step` (reference, not a print)
-and shown translucent in the preview with the frame at the rim. When the
-real insert is designed, it becomes the boolean fit-check target: the
-insert must fit inside this cavity.
+floor outline up to the top opening, with the wall-to-floor fillet. It is
+exported as `case_insert_case.step` (reference, not a print) and shown
+translucent in the preview with the frame at the top. When the real insert
+is designed, it becomes the boolean fit-check target: the insert must fit
+inside this cavity.
 """
 
 from functools import cached_property
@@ -45,18 +45,15 @@ from build123d import Shape
 
 from cadlib.project import CheckFailed, Project, Render
 
-# --- Case interior (Panaro 2D drawing, tol +/-1.5%) ---------------------------
-LIP_L = 307.0  # seal-lip pass-through length: the narrowest point
-LIP_W = 230.0  # seal-lip pass-through width
-LIP_R = 21.0  # lip corner radius: ESTIMATE (see docstring), measure with gauges
-RIM_L = 312.9  # interior just below the lip (widest)
-RIM_W = 235.9
-FLOOR_L = 304.0  # interior at the flat floor
-FLOOR_W = 227.0
-DEPTH = 92.8  # floor to rim top; the lid adds 26.5
-LIP_H = 6.0  # lip height: ESTIMATE from the drawing detail
-CORNER_R = 24.0  # vertical corner radius (lid detail R24): verify on the case
-FLOOR_FILLET = 10.0  # wall-to-floor fillet: ESTIMATE, measure with radius gauges
+# --- Case base interior (Panaro 2D drawing p.1, tol +/-1.5%) -----------------
+OPEN_L = 300.0  # top edge (lid seam): the narrowest point
+OPEN_W = 225.0
+FLOOR_L = 296.0  # at the floor, wall to wall
+FLOOR_W = 219.0
+FLAT_L = 286.0  # flat part of the floor
+DEPTH = 99.0  # floor to top edge; the lid adds 33
+CORNER_R = 21.0  # vertical corner radius: ESTIMATE (lid opening is R24), measure
+FLOOR_FILLET = (FLOOR_L - FLAT_L) / 2  # wall-to-floor fillet, ~5 mm (209 on W agrees)
 
 # --- Frame -------------------------------------------------------------------
 CLEARANCE = 0.3  # per side, so the pieces drop in without force
@@ -66,16 +63,16 @@ LAYERS = 3  # thickness = LAYER_H * LAYERS; 3 so the strips lie flat
 TANGENT = 40.0  # straight run on each corner piece past the arc
 
 THICKNESS = LAYER_H * LAYERS
-PLATE_L = LIP_L - 2 * CLEARANCE
-PLATE_W = LIP_W - 2 * CLEARANCE
-R = LIP_R - CLEARANCE
+PLATE_L = OPEN_L - 2 * CLEARANCE
+PLATE_W = OPEN_W - 2 * CLEARANCE
+R = CORNER_R - CLEARANCE
 JX = PLATE_L / 2 - R - TANGENT  # joint planes on the long edges: x = +/-JX
 JY = PLATE_W / 2 - R - TANGENT  # joint planes on the short edges: y = +/-JY
 BIG = PLATE_L  # safely larger than the ring, for the cutting boxes
 
 
 def _ring() -> Part:
-    """The full rim-opening frame, centred at the origin."""
+    """The full top-opening frame, centred at the origin."""
     outline = RectangleRounded(PLATE_L, PLATE_W, R)
     return extrude(outline - offset(outline, -FRAME_W), amount=THICKNESS)
 
@@ -125,13 +122,8 @@ class CaseInsert(Project):
         with BuildPart() as c:
             with BuildSketch(Plane.XY):
                 RectangleRounded(FLOOR_L, FLOOR_W, CORNER_R)
-            with BuildSketch(Plane.XY.offset(DEPTH - LIP_H)):
-                RectangleRounded(RIM_L, RIM_W, CORNER_R)
-            loft()
-            with BuildSketch(Plane.XY.offset(DEPTH - LIP_H)):
-                RectangleRounded(RIM_L, RIM_W, CORNER_R)
             with BuildSketch(Plane.XY.offset(DEPTH)):
-                RectangleRounded(LIP_L, LIP_W, LIP_R)
+                RectangleRounded(OPEN_L, OPEN_W, CORNER_R)
             loft()
             fillet(c.faces().sort_by(Axis.Z)[0].edges(), FLOOR_FILLET)
         return c.part
@@ -146,8 +138,8 @@ class CaseInsert(Project):
 
     def preview(self) -> list[tuple[str, Shape, float]]:
         names = ["corner"] * 4 + ["edge_long"] * 2 + ["edge_short"] * 2
-        at_rim = [Pos(0, 0, DEPTH - THICKNESS) * s for s in self.assembly]
-        return [(n, s, 1.0) for n, s in zip(names, at_rim)] + [("case", self.case, 0.25)]
+        at_top = [Pos(0, 0, DEPTH - THICKNESS) * s for s in self.assembly]
+        return [(n, s, 1.0) for n, s in zip(names, at_top)] + [("case", self.case, 0.25)]
 
     def renders(self) -> list[Render]:
         return [Render("render.svg", self.assembly)]
@@ -160,7 +152,7 @@ class CaseInsert(Project):
         if FRAME_W < 3.0:
             raise CheckFailed(f"frame {FRAME_W} mm is too narrow to test the lip")
         if TANGENT < 2 * FRAME_W:
-            raise CheckFailed(f"tangent {TANGENT} mm is too short: the corner piece barely registers on the lip")
+            raise CheckFailed(f"tangent {TANGENT} mm is too short: the corner piece barely registers on the wall")
         if JX <= 0 or JY <= 0:
             raise CheckFailed("joints overlap: TANGENT + corner radius exceeds half the frame")
 
