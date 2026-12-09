@@ -79,10 +79,16 @@ holds the drawers in.
   node)`. Each drawer is that region's free space (inside the perimeter,
   minus plates and stubs, so it is notched round them) less 0.4 mm all
   round, the full organiser depth, and **open toward +y = the handle side**
-  (up when the case stands handle up). **The pull** is a U-notch in the
-  front panel's open edge (20 mm wide, 12 deep): hook a finger behind the
-  front and pull. Nothing sticks out, so the lid's plate sits flat on the
-  fronts. Printed on its bottom, open side up.
+  (up when the case stands handle up), **closed by a lid like a safe
+  deposit box**: hinged at the back (the case floor end) on 5 printed
+  knuckles with a **piece of 1.75 mm filament as the pin** (a 2 mm hole;
+  cut the filament to the drawer's width). **The pull** is a U-notch in the
+  front panel (20 mm wide, 12 deep): a finger in it pulls the drawer out and
+  pushes the lid up from below. Nothing sticks out, so the lid's plate sits
+  flat on the fronts. Where a stub notches a drawer's top edge, the drawer
+  and its lid stop below the notch (a lid can't span a stub). Drawers print
+  on their bottom, open side up (knuckles on 45° gussets); lids flat,
+  outside face down.
 - **Every wall stands on the flat floor** from z = 0, so small parts can't
   slip under one.
 
@@ -96,13 +102,13 @@ The example needs:
 | `case_insert_perimeter_edge_short.stl` | 2 | 17 x 88 x 98.5 |
 | `case_insert_stub.stl` | 4 | 14.6 x 14.6 x 98.5 |
 | `case_insert_plate_1/2/3.stl` | 3 / 4 / 3 | 40 / 80 / 120 mm, 98.5 tall |
-| `case_insert_drawer_*.stl` | 1 each | per region |
+| `case_insert_drawer_*.stl`, `..._lid.stl` | 1 each | per region; pins: 1.75 mm filament, 71 / 77 / 77 mm |
 
 The build exports exactly what `LAYOUT` and `DRAWERS` need, with counts. It
 fails if a perimeter piece or drawer sticks out of the case, anything
 overlaps (an unsplit wall, a stub on a perimeter slot, two drawers sharing
 cells), a drawer region is split by a wall, a drawer has less than its
-clearance anywhere, a plate isn't held in a perimeter slot, or any wall
+clearance anywhere, a lid hits its drawer while swinging open, a plate isn't held in a perimeter slot, or any wall
 doesn't stand on the flat floor from z = 0.
 
 ## Floor ring (thick, interlocking)
@@ -242,6 +248,9 @@ Organiser:
 | `DRAWER_CLEARANCE` | 0.4 mm | per side, to plates, stubs, perimeter |
 | `DRAWER_WALL`, `DRAWER_END` | 1.2, 1.6 mm | sides and bottom; back and front |
 | `PULL_W`, `PULL_D` | 20, 12 mm | the finger notch in the front's open edge (narrower on narrow drawers) |
+| `LID_T`, `LID_GAP` | 1.6, 0.3 mm | lid thickness; gap to the walls and between knuckles |
+| `HINGE_R`, `HINGE_PIN_HOLE`, `HINGE_KNUCKLES` | 3, 2, 5 | knuckle radius, pin hole (1.75 filament), knuckle count |
+| `LID_OPEN` | 100° | the check swings every lid this far without touching its drawer (it clears to ~130°) |
 
 ## Printing
 
@@ -273,4 +282,5 @@ Organiser:
 - [x] Drawers per region (`DRAWERS`)
 - [ ] Your own `LAYOUT` and `DRAWERS`
 - [x] Drawer pull: a finger notch in the front's open edge
+- [x] Drawer lids: hinged at the back on a filament pin
 - [ ] The flat plate in the lid (owner)

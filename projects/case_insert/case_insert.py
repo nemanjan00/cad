@@ -109,6 +109,14 @@ DRAWER_WALL = 1.2  # sides and bottom
 DRAWER_END = 1.6  # back (on the case floor) and front (under the lid's plate)
 PULL_W = 20.0  # finger notch in the front panel's open edge: width
 PULL_D = 12.0  # ... and depth: hook a finger behind the front and pull
+# The lid: closes the open side, hinged at the back (the case floor end) on
+# a piece of filament through printed knuckles, like a safe deposit box.
+LID_T = 1.6  # lid thickness; the drawer's walls stop LID_T + LID_GAP short
+LID_GAP = 0.3  # lid to walls, and between knuckles
+HINGE_R = 3.0  # knuckle radius
+HINGE_PIN_HOLE = 2.0  # for 1.75 mm filament as the pin
+HINGE_KNUCKLES = 5  # odd: the drawer gets the outer ones
+LID_OPEN = 100  # the check swings the lid this far (degrees)
 
 # The walls inside: (start node (i, j), "x" or "y", length in pitches). Nodes
 # run i = 0 .. GRID_NX, j = 0 .. GRID_NY; ends on the outer nodes go into the
@@ -374,7 +382,7 @@ class CaseInsert(Project):
         """A region's free space at the floor, from outlines: inside the
         perimeter's face, minus every plate (a strip T wide) and stub (a
         full square) - so empty T-slots leave no recesses - minus
-        DRAWER_CLEARANCE. The piece holding the region's centre."""
+        DRAWER_CLEARANCE, cut below any stub notching its top edge."""
         (i0, j0), (i1, j1) = region
         (x0, y0), (x1, y1) = _node(min(i0, i1), min(j0, j1)), _node(max(i0, i1), max(j0, j1))
         free = Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
@@ -391,41 +399,87 @@ class CaseInsert(Project):
         faces = free.faces()
         if len(faces) != 1:
             raise CheckFailed(f"drawer region {region} is split by a wall into {len(faces)} parts")
-        return offset(faces[0], -DRAWER_CLEARANCE)
+        foot = offset(faces[0], -DRAWER_CLEARANCE)
+        # The lid spans the full width at the top, so the drawer stops below
+        # any stub notching its top (+y) edge: a stub runs the full depth.
+        bb = foot.bounding_box()
+        missing = (Pos(bb.center().X, bb.center().Y) * Rectangle(bb.size.X, bb.size.Y)) - foot
+        top_notches = [f for f in missing.faces() if f.bounding_box().max.Y > bb.max.Y - 1e-3]
+        if top_notches:
+            y = min(f.bounding_box().min.Y for f in top_notches)
+            foot &= Pos(bb.center().X, (bb.min.Y + y) / 2) * Rectangle(bb.size.X + 2, y - bb.min.Y)
+        return foot
 
-    def drawer(self, region) -> Part:
-        """A drawer for `region`, in place: the footprint the full organiser
-        height, hollow, open toward +y (the handle side), with a finger notch
-        in the front panel's open edge as the pull."""
+    def drawer(self, region) -> tuple[Part, Part]:
+        """A drawer for `region`, in place, and its lid: the drawer is the
+        footprint the full organiser height, hollow, open toward +y (the
+        handle side) with its walls stopping short of the top; the lid fills
+        the top, hinged at the back (z = 0, the case floor end) on knuckles
+        with a filament pin. A finger notch in the front panel pulls the
+        drawer and pushes the lid up."""
         foot = self.drawer_footprint(region)
         length = SLOTS.height
+        bb = foot.bounding_box()
+        top = bb.max.Y
+        walls_top = top - LID_T - LID_GAP
         body = extrude(foot, amount=length)
         inner = offset(foot, -DRAWER_WALL)
         body -= extrude(inner, amount=length - 2 * DRAWER_END).moved(Location((0, 0, DRAWER_END)))
-        top = inner.bounding_box().max.Y  # the open side: everything past the inner face
-        bb = foot.bounding_box()
-        body -= Pos(bb.center().X, top + (bb.max.Y - top + 2) / 2, length / 2) * Box(
-            bb.size.X + 2, bb.max.Y - top + 2, length - 2 * DRAWER_END)
-        # the pull: a U-notch down from the open edge of the front panel
+        body -= Pos(bb.center().X, (walls_top + top + 2) / 2, length / 2) * Box(bb.size.X + 2, top + 2 - walls_top,
+                                                                              length + 2)
+        # the pull: a U-notch down from the front panel's top
         ibb = inner.bounding_box()
         w = min(PULL_W, ibb.size.X - 4)
-        bottom = bb.max.Y - PULL_D + w / 2  # centre of the U's round bottom
-        notch = (Pos(ibb.center().X, (bottom + bb.max.Y + 1) / 2, 0) * Rectangle(w, bb.max.Y + 1 - bottom)
+        bottom = walls_top - PULL_D + w / 2  # centre of the U's round bottom
+        notch = (Pos(ibb.center().X, (bottom + walls_top + 1) / 2, 0) * Rectangle(w, walls_top + 1 - bottom)
                  + Pos(ibb.center().X, bottom, 0) * Circle(w / 2))
         body -= extrude(notch, amount=DRAWER_END + 2).moved(Location((0, 0, length - DRAWER_END - 1)))
-        return body
+
+        # the lid: the footprint's top strip (narrower if stubs notch the top
+        # corners), from the hinge axis to the front
+        strip = foot & Pos(bb.center().X, top - LID_T / 2) * Rectangle(bb.size.X + 2, LID_T)
+        sx = strip.bounding_box()
+        ya, za = top - HINGE_R, HINGE_R  # hinge axis, along X
+        lid = Pos(sx.center().X, top - LID_T / 2, (za + length) / 2) * Box(sx.size.X, LID_T, length - za)
+
+        # knuckles across the lid's width; drawer: even (outer), lid: odd
+        n = HINGE_KNUCKLES
+        seg = (sx.size.X - (n - 1) * LID_GAP) / n
+        for k in range(n):
+            x0 = sx.min.X + k * (seg + LID_GAP)
+            mine = Plane.YZ.offset(x0)
+            knuckle = mine * Pos(ya, za) * Circle(HINGE_R)
+            clear = Plane.YZ.offset(x0 - LID_GAP) * Pos(ya, za) * Circle(HINGE_R + LID_GAP)
+            if k % 2 == 0:  # drawer: knuckle + a 45 deg gusset down to the back wall, so it prints
+                gusset = mine * Polygon((ya, 0), (ya, za + 0.7 * HINGE_R),
+                                        (ya - za - 0.7 * HINGE_R, 0), align=None)
+                body += extrude(knuckle + gusset, amount=seg)
+                lid -= extrude(clear, amount=seg + 2 * LID_GAP)
+            else:
+                lid += extrude(knuckle, amount=seg)
+                body -= extrude(clear, amount=seg + 2 * LID_GAP)
+        pin = extrude(Plane.YZ.offset(sx.min.X - 1) * Pos(ya, za) * Circle(HINGE_PIN_HOLE / 2), amount=sx.size.X + 2)
+        return body - pin, lid - pin
 
     @cached_property
     def drawers(self) -> dict[str, Part]:
-        return {f"drawer {r[0][0]},{r[0][1]}-{r[1][0]},{r[1][1]}": self.drawer(r) for r in DRAWERS}
+        """Every drawer and its lid, in place, closed."""
+        out = {}
+        for r in DRAWERS:
+            name = f"drawer {r[0][0]},{r[0][1]}-{r[1][0]},{r[1][1]}"
+            out[name], out[f"{name} lid"] = self.drawer(r)
+        return out
 
     def drawer_prints(self) -> list[tuple[str, Part, int]]:
-        """Each drawer on its bottom, open side up (no overhangs)."""
+        """Each drawer on its bottom, open side up; each lid flat, outside
+        face down. Knuckles: the drawer's sit on gussets, the lid's on the bed."""
         out = []
         for (a, b) in DRAWERS:
-            p = Rotation(90, 0, 0) * self.drawer((a, b))  # +y (open) -> +z
-            bb = p.bounding_box()
-            out.append((f"drawer_{a[0]}{a[1]}_{b[0]}{b[1]}", Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * p, 1))
+            body, lid = self.drawer((a, b))
+            for name, p in ((f"drawer_{a[0]}{a[1]}_{b[0]}{b[1]}", Rotation(90, 0, 0) * body),  # +y -> +z
+                            (f"drawer_{a[0]}{a[1]}_{b[0]}{b[1]}_lid", Rotation(-90, 0, 0) * lid)):  # +y -> -z
+                bb = p.bounding_box()
+                out.append((name, Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * p, 1))
         return out
 
     def perimeter_prints(self) -> list[tuple[str, Part, int]]:
@@ -469,7 +523,15 @@ class CaseInsert(Project):
         return [Render("render.svg", self.assembly), Render("render_ring.svg", list(self.ring.values())),
                 Render("render_organiser.svg", organiser, width_px=640),
                 Render("render_organiser_top.svg", organiser, direction=(0, 0, 1), up=(0, 1, 0), width_px=640),
-                Render("render_drawer.svg", self.drawer_prints()[-1][1], direction=(-1.0, -1.4, 1.1))]
+                Render("render_drawer.svg", self.drawer_open(DRAWERS[-1], 70), direction=(1.0, -1.6, 1.1))]
+
+    def drawer_open(self, region, angle: float) -> list[Part]:
+        """A drawer and its lid swung `angle` degrees open, open side up
+        (as it sits with the case standing, and as it prints)."""
+        body, lid = self.drawer(region)
+        top = self.drawer_footprint(region).bounding_box().max.Y
+        lid = lid.rotate(Axis((0, top - HINGE_R, HINGE_R), (1, 0, 0)), -angle)
+        return [Rotation(90, 0, 0) * p for p in (body, lid)]
 
     def check(self) -> None:
         if CLEARANCE < 0:
@@ -557,6 +619,15 @@ class CaseInsert(Project):
                 hit = sum((moved & w).volume for w in walls_only if near(w.bounding_box(), moved.bounding_box()))
                 if hit > 0.01:
                     raise CheckFailed(f"{name} has less than {DRAWER_CLEARANCE} mm clearance ({move})")
+        # every lid swings open on its hinge without touching its drawer
+        for (a, b) in DRAWERS:
+            body, lid = self.drawer((a, b))
+            top = self.drawer_footprint((a, b)).bounding_box().max.Y
+            axis = Axis((0, top - HINGE_R, HINGE_R), (1, 0, 0))
+            for angle in range(10, LID_OPEN + 1, 10):
+                hit = (lid.rotate(axis, -angle) & body).volume
+                if hit > 0.01:
+                    raise CheckFailed(f"lid of drawer {a}-{b} hits the drawer at {angle} deg ({hit:.2f} mm3)")
         # a plate in a perimeter slot is held: only up
         node, toward = _edge_slots()[0]
         plate = Pos(*node, 0) * SLOTS.plate(1).moved(Location((0, 0, 0), (0, 0, toward)))
