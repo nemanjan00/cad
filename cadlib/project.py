@@ -83,6 +83,15 @@ class Project:
         ``<project>_<name>.step/stl``."""
         return []
 
+    @classmethod
+    def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
+        """Project-specific command-line options (e.g. a name to engrave)."""
+
+    @classmethod
+    def from_args(cls, args: argparse.Namespace) -> "Project":
+        """Make the project from the parsed options; see add_arguments()."""
+        return cls()
+
     # --- pipeline ---------------------------------------------------------
 
     @cached_property
@@ -136,9 +145,10 @@ class Project:
         parser = argparse.ArgumentParser(description=cls.__doc__)
         parser.add_argument("--render", action="store_true", help="write README renders")
         parser.add_argument("--no-show", action="store_true", help="don't send to the viewer")
+        cls.add_arguments(parser)
         args = parser.parse_args(argv)
 
-        project = cls()
+        project = cls.from_args(args)
         try:
             project.check_solids()
             project.check()

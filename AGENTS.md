@@ -96,6 +96,7 @@ Context and rules for AI coding agents working in this repo.
 | Reverse-engineering STLs | `docs/stl-reversing.md` + `cadlib/mesh.py` + `tools/stl_reverse.py` | Repeatable method from the T-clip: slice, measure, hypothesise constructions, model, compare by slices (not just volumes) |
 | Pen holder mount | `TClips()`, one centred column of two | Handle sweeps (~30 mm) don't fit two columns in a 60 mm cup; no supports anywhere |
 | Separate prints | `Project.extra_parts()` -> `build/<name>/<name>_<piece>.*` with counts | Glue-in hooks and clips are printed apart from the part |
+| Per-print options | `Project.add_arguments()` + `from_args()` (e.g. coin_tray `--name`); the constant at the top stays the default | One tray per person without editing the script; builds stay reproducible from the defaults |
 | Rest height | Found by the check, not assumed | On a board other than the one designed for, the part rests slightly higher or lower; overlap at the modelled position would be a false failure |
 | Gridfinity library | Not gfthings | Pins build123d 0.10 (repo uses 0.13) and is CC-BY-NC-SA (conflicts with CC0) |
 | Fonts | Noto Sans, resolved to a file by `cadlib.fonts` (hard error if missing), installed from the distro, not committed | Silent font fallback changed geometry on a reviewer's machine; OFL fonts can't go in a CC0 repo |
@@ -191,10 +192,12 @@ Context and rules for AI coding agents working in this repo.
   everywhere (`CASE_GROW_*`, on top of the drawing fit) and dovetails are
   0.05 mm/side. Next: ring v2. Ask: flat with a small even gap? dovetails
   snug? Then the insert system (see "Not decided yet").
-- `coin_tray`: printing 2026-12-07 in PLA on the X2D, no brim. Ask how it
-  went: coins slide to the stop down to the last one (else raise `ANGLE`),
-  thumb notch, roll of 50 fits, tray stays put on the desk. Then tick the README status
-  and note PLA there (README says PETG HF).
+- `coin_tray`: printed 2026-12-07 in PLA: a roll of 50 did not fit the
+  115 mm troughs, so `EXTRA_L` adds 30 mm (now 145 mm), and `--name`
+  engraves a name on both sides (several trays). Ask after the reprint:
+  roll fits, coins slide to the stop down to the last one (else raise
+  `ANGLE`), thumb notch, tray stays put on the desk; measure coin
+  thicknesses (numista's look too thin). Note PLA in the README (says PETG HF).
 - Owner to do: measure the RFID cards (`CARD` thickness range in
   `rfid-dispenser`); print `fastener_test` (set `INSERT_BRAND` first) and copy the
   results into `cadlib/tolerances.py`; measure the SOCKERBIT box bottom

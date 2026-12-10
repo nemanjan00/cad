@@ -33,6 +33,9 @@ SLIDE_MARGIN = 3.0  # ANGLE must exceed atan(MU) by this (deg)
 COUNT = 50  # coins per trough: they come in rolls of 50
 STACK_MARGIN = 1.10  # extra length over COUNT x thickness: thickness not
 #                      measured (numista), worn/dirty coins, gaps in the stack
+EXTRA_L = 30.0  # added to every trough: a real roll of 50 didn't fit the
+#                 115 mm troughs of the first print, so the thickness numbers
+#                 can't be trusted; this is spare length, just in case
 
 # --- Trough ------------------------------------------------------------------
 CLEARANCE = 0.5  # per side around the coin
@@ -53,8 +56,14 @@ LABEL_BAND = 12.0  # top surface behind the troughs, carries the labels
 LABEL_H = 7.0
 LABEL_DEPTH = 0.6
 
+# --- Name on the sides -------------------------------------------------------
+NAME = ""  # engraved on both sides so trays don't get mixed up; "" = none. --name
+NAME_H = 10.0  # font size; shrunk to fit a long name, down to NAME_H_MIN
+NAME_H_MIN = 5.0
+NAME_MARGIN = 4.0  # from the desk, the back and the top edge of the side face
+
 # --- Derived -----------------------------------------------------------------
-TROUGH_L = math.ceil(COUNT * max(c.thick for c in COINS) * STACK_MARGIN)  # stack length
+TROUGH_L = math.ceil(COUNT * max(c.thick for c in COINS) * STACK_MARGIN + EXTRA_L)  # stack length
 SIN, COS = math.sin(math.radians(ANGLE)), math.cos(math.radians(ANGLE))
 
 
@@ -135,8 +144,28 @@ def coin(c: Coin, x: float, y: float) -> Part:
     return Pos(x, y, zc) * Rot(-90, 0, 0) * Cylinder(c.dia / 2, c.thick, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
 
+def side_left(z: float) -> float:
+    """Desk-frame y of the side face's front/top outline at height z: the
+    front of the stop up to the top surface, then the top surface going back."""
+    (y0, z0), (y1, z1) = to_desk(-FRONT_T, -H), to_desk(-FRONT_T, 0)
+    if z > z1:
+        (y0, z0), (y1, z1) = (y1, z1), to_desk(LENGTH, 0)
+    return y0 + (y1 - y0) * (z - z0) / (z1 - z0)
+
+
 class CoinTray(Project):
     """Sloped coin tray for RSD dinars: one trough per denomination."""
+
+    def __init__(self, name: str = NAME):
+        self.owner = name.strip()
+
+    @classmethod
+    def add_arguments(cls, parser):
+        parser.add_argument("--name", default=NAME, help="engrave this name on both sides")
+
+    @classmethod
+    def from_args(cls, args):
+        return cls(args.name)
 
     @cached_property
     def slab(self) -> Part:
@@ -176,7 +205,39 @@ class CoinTray(Project):
                     Polygon((a[0], 0), (b[0], b[1]), (b[0], 0), align=None)
                 extrude(amount=WALL)
             tray += r.part
+        if self.owner:
+            tray -= self.name_cutter
         return tray
+
+    @cached_property
+    def name_fit(self) -> tuple[float, float, float, float]:
+        """(font size, centre y, centre z, room along y) for the name on the
+        side face (desk frame), low down where the face is longest."""
+        back = to_desk(LENGTH, -H)[0] - NAME_MARGIN
+        size = NAME_H
+        while True:
+            z0 = NAME_MARGIN
+            front = side_left(z0 + size) + NAME_MARGIN
+            room = back - front
+            width = self._name_text(size).bounding_box().size.X
+            if width <= room or size <= NAME_H_MIN:
+                return size, (front + back) / 2, z0 + size / 2, room
+            size = max(NAME_H_MIN, size * room / width)
+
+    def _name_text(self, size: float) -> Sketch:
+        return Text(self.owner, size, font_path=fonts.path("Noto Sans"))
+
+    @cached_property
+    def name_cutter(self) -> Part:
+        """The name, engraved LABEL_DEPTH into both side faces, read from outside."""
+        size, y, z, _ = self.name_fit
+        text = self._name_text(size)
+        out = []
+        for sx in (1, -1):
+            # x_dir: reading direction seen from outside; z_dir: outward.
+            plane = Plane(origin=(sx * WIDTH / 2, y, z), x_dir=(0, sx, 0), z_dir=(sx, 0, 0))
+            out.append(extrude(plane * text, amount=-LABEL_DEPTH))
+        return out[0] + out[1]
 
     def build(self) -> Part:
         # Stand it on its front face: undo the tilt, then trough axis (+Y) up.
@@ -217,6 +278,17 @@ class CoinTray(Project):
                 problems.append(f"{name}: sticks out only {expose:.1f} mm (need {EXPOSE_MIN})")
             print(f"{name:9s} trough {2 * radius(c):.1f} mm, holds ~{capacity(c)}, "
                   f"sticks out {expose:.1f} mm, notch {notch_w(c):.1f} mm")
+        if self.owner:
+            # The whole name lies on the side faces: a letter past an edge
+            # would stick out of the tray without the name.
+            size, _, _, room = self.name_fit
+            cutter = self.name_cutter
+            if (cutter & CoinTray().body).volume < cutter.volume * (1 - 1e-6):
+                problems.append(f"name {self.owner!r} runs off the side face: shorten it")
+            width = self._name_text(size).bounding_box().size.X
+            if width > room + 1e-6:
+                problems.append(f"name {self.owner!r} too long: {width:.0f} mm at {size:.1f} mm, room {room:.0f} mm")
+            print(f"name {self.owner!r} on both sides, {size:.1f} mm font")
         bb = self.body.bounding_box()
         print(f"tray {bb.size.X:.0f} x {bb.size.Y:.0f} x {bb.size.Z:.0f} mm (W x D x H), "
               f"slope {ANGLE}° (slides above ~{math.degrees(math.atan(MU)):.0f}° at MU {MU})")
