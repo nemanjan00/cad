@@ -49,8 +49,8 @@ Context and rules for AI coding agents working in this repo.
 - Filament: AMS 2 Pro, plus AMS HT on the secondary nozzle.
 - Planned: Y-splitter feeding the AMS HT bypass port, so TPU can run
   through the main nozzle.
-- Measured: dovetail (vertical prism, printed flat) at 0.15 mm/side clearance
-  is loose in PETG HF; trying 0.05 (case_insert floor ring).
+- Measured (PETG HF): vertical dovetails at 0.15 mm/side are loose, 0.05
+  works (case_insert floor ring v2); slot_plates T-slots at 0.05 mm work.
 - TODO (owner): build volume, nozzle sizes, and calibrated tolerances
   (press-fit, sliding fit, hole shrinkage) for PETG HF and TPU. Don't guess
   these; ask, or leave them as named parameters.
@@ -182,13 +182,10 @@ Context and rules for AI coding agents working in this repo.
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).
-- Organiser: perimeter + plates + stubs + drawers in `case_insert`, all up
-  to the lid seam, example LAYOUT/DRAWERS, checked. Ring v2 printing
-  2026-12-09, then the owner prints a stub + plates (slot fit). Open: drawer
-  the owner's own LAYOUT/DRAWERS, the lid plate. Drawer pull = U-notch in
-  the front panel; drawers have safe-deposit lids hinged at the back on a
-  1.75 mm filament pin (owner's choice); a stub on a drawer's top edge
-  drops the drawer below it.
+- Organiser: perimeter + plates + stubs + drawers with lids in `case_insert`,
+  example LAYOUT/DRAWERS, checked. Ring v2 and the stub/plate slot test
+  printed and work (2026-12-10). Next: the owner's own LAYOUT/DRAWERS, then
+  print the full set (~970 cm3 solid); the lid plate is the owner's.
 - `case_insert`: floor ring v1 (drawing size) printed: ~2 mm loose, and
   the dovetails loose at 0.15 mm/side. Now the case model is +2 mm in L and W
   everywhere (`CASE_GROW_*`, on top of the drawing fit) and dovetails are

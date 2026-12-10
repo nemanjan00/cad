@@ -274,11 +274,12 @@ Organiser:
       little bigger near the floor; the floor ring measures it
 - [x] Floor ring printed (drawing size): loose by ~2 mm, dovetails loose
       at 0.15 mm -> case +2 mm, dovetails 0.05 mm
-- [ ] Floor ring v2 (+2 mm, 0.05 mm dovetails) printing (2026-12-09): sits
-      on the floor? dovetails snug?, passes the top edge (else:
+- [x] Floor ring v2 (+2 mm, 0.05 mm dovetails) printed: works (owner,
+      2026-12-10) -> case size and 0.05 mm dovetails confirmed, passes the top edge (else:
       caliper the real opening, update `OPEN_L`/`OPEN_W`/`CORNER_R`, reprint)
 - [x] Organiser: slotted perimeter + slot plates, checked against the case
-- [ ] Floor ring v2 confirms the case size, then print a perimeter
+- [x] Floor ring v2 confirms the case size
+- [x] Slot fit: stub + plates printed, work (owner, 2026-12-10)
 - [x] Drawers per region (`DRAWERS`)
 - [ ] Your own `LAYOUT` and `DRAWERS`
 - [x] Drawer pull: a finger notch in the front's open edge

@@ -62,8 +62,8 @@ own plates, stubs and drawers.
 
 ## Status
 
-- [ ] Owner's first look at the concept
+- [x] Owner's first look at the concept
 - [ ] Pitch and height decided
-- [ ] A stub and a 1-unit plate printed: T-head slides in, holds sideways
+- [x] A stub and plates printed: work (owner, 2026-12-10; PETG HF, 0.05 mm)
 - [x] Case edge: a slotted perimeter with ribs ([case_insert](../case_insert/))
 - [ ] Drawers
