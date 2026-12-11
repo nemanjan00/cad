@@ -139,6 +139,11 @@ Context and rules for AI coding agents working in this repo.
   fail silently (empty result = "no difference") or return a null shape.
   Use `cadlib.mesh.cut/diff` (fuzzy retry) and verify with slices or
   `mesh.sampled_overlap()`; see docs/stl-reversing.md.
+- `build123d.export_stl` meshes each face on its own: shared edges don't
+  line up and slicers report open edges (2330 on a named coin tray).
+  `Project.export()` writes STLs through `Mesher` (watertight) and falls
+  back with a warning when Mesher refuses a non-manifold shape (currently
+  `skadis_pen_holder`: 166 edges shared by more than two faces, not fixed).
 - `watchfiles` runs its command through `PATH`: activate the venv first or
   `python` is the system one (no build123d).
 

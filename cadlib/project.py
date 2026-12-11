@@ -25,13 +25,29 @@ from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
-from build123d import Part, Shape, export_step, export_stl
+from build123d import Mesher, Part, Shape, export_step
+from build123d import export_stl as export_stl_faces
 
 from cadlib import CadlibError
 from cadlib.preview import show
 from cadlib.render import ISO, render_svg
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+def export_stl(part: Shape, path: Path) -> None:
+    """STL via Mesher: build123d's export_stl meshes faces separately and
+    leaves cracks along shared edges (slicers report open edges); Mesher
+    gives a watertight mesh. Mesher refuses a non-manifold shape (e.g.
+    solids touching along an edge): then the old way, with a warning."""
+    mesher = Mesher()
+    try:
+        mesher.add_shape(part)
+    except RuntimeError as e:
+        print(f"  warning: {path.name}: Mesher failed ({e}), exported with open edges")
+        export_stl_faces(part, path)
+        return
+    mesher.write(str(path))
 
 
 class CheckFailed(CadlibError):
