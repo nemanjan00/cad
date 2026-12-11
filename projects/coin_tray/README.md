@@ -54,9 +54,9 @@ out, and the notch width.
 | 20 | 28 mm | 2.09 | 9.0 g | ~69 |
 
 Diameters and weights: owner. Thicknesses: [numista](https://en.numista.com/)
-(not measured); they only change the capacity and the sample coins. They
-are too thin or the stack has gaps: on the first print (115 mm troughs,
-"holds ~55") a real roll of 50 **did not fit**, hence `EXTRA_L`.
+(not measured); they only change the capacity and the sample coins. A
+real roll of 50 did not fit the first print (80 mm troughs, made for ~40),
+so on top of the 115 mm for a roll, `EXTRA_L` adds spare length.
 
 ## Parameters
 
@@ -69,7 +69,7 @@ At the top of `coin_tray.py`:
 | `MU` | 0.35 | coin-on-PETG static friction: **estimate** (needs ~19°) |
 | `COUNT` | 50 | coins per trough (a roll); the build fails if any trough holds fewer |
 | `STACK_MARGIN` | 1.10 | `TROUGH_L` = `COUNT` x thickest coin x this + `EXTRA_L` = 145 mm: thicknesses aren't measured, and worn coins or gaps take room |
-| `EXTRA_L` | 30 mm | spare length in every trough: a real roll of 50 didn't fit the first print's 115 mm |
+| `EXTRA_L` | 30 mm | spare length in every trough, just in case (a roll of 50 didn't fit the first print's 80 mm) |
 | `NAME` | `""` | engraved on both sides (0.6 mm, low down, read from outside) so trays don't get mixed up; `--name` sets it, empty = none |
 | `NAME_H`, `NAME_H_MIN` | 10, 5 mm | font size; a long name shrinks to fit, down to the minimum (else the build fails) |
 | `CLEARANCE` | 0.5 mm | per side around the coin |
@@ -92,14 +92,17 @@ At the top of `coin_tray.py`:
 - Labels are engraved 0.6 mm on the band behind the troughs (a vertical
   wall in print).
 - The name (if any) is engraved 0.6 mm on both side faces.
-- 120 g, 2 h 58 min on the X2D (slicer, PLA, 15 % grid infill) for the
-  first version (115 mm troughs, 292 cm³ solid); now 362 cm³ solid, tray
-  143 x 170 x 93 mm (W x D x H) on the desk.
+- Slicer (X2D, 0.20 mm Standard: 2 walls, 15 % grid infill), weight
+  scales with the solid volume:
+  - first version (80 mm troughs, 218 cm³): 120 g, 2 h 58 min in PLA Basic
+  - 115 mm troughs (292 cm³): 174 g in PLA Silk (slower: 7 h 43 min)
+  - now (145 mm, 362 cm³): 224 g, ~5 h in PLA Silk; tray
+    143 x 170 x 93 mm (W x D x H) on the desk
 
 ## Status
 
-- [x] Printed (first version, PLA): a roll of 50 did **not** fit the 115 mm
-      troughs; troughs now 145 mm (`EXTRA_L`), not printed yet
+- [x] Printed (first version, PLA, 80 mm troughs for ~40): a roll of 50
+      did **not** fit; troughs now 145 mm, not printed yet
 - [ ] A roll of 50 fits in every trough, coins measured (`thick` in `cadlib/coins.py`)
 - [ ] Coins slide down to the stop on their own, down to the last one
       (else: raise `ANGLE`, or measure `MU`)

@@ -33,9 +33,8 @@ SLIDE_MARGIN = 3.0  # ANGLE must exceed atan(MU) by this (deg)
 COUNT = 50  # coins per trough: they come in rolls of 50
 STACK_MARGIN = 1.10  # extra length over COUNT x thickness: thickness not
 #                      measured (numista), worn/dirty coins, gaps in the stack
-EXTRA_L = 30.0  # added to every trough: a real roll of 50 didn't fit the
-#                 115 mm troughs of the first print, so the thickness numbers
-#                 can't be trusted; this is spare length, just in case
+EXTRA_L = 30.0  # spare length in every trough, just in case: a real roll of
+#                 50 didn't fit the first print (80 mm troughs, made for ~40)
 
 # --- Trough ------------------------------------------------------------------
 CLEARANCE = 0.5  # per side around the coin
