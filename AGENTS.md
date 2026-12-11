@@ -194,7 +194,7 @@ Context and rules for AI coding agents working in this repo.
   snug? Then the insert system (see "Not decided yet").
 - `coin_tray`: printed 2026-12-07 in PLA, the first version (80 mm troughs,
   ~40 coins; the 120 g in the README was that one): a roll of 50 did not
-  fit. Troughs now 115 mm + `EXTRA_L` 30 mm spare = 145 mm, and `--name`
+  fit. Troughs now 115 mm (`EXTRA_L` 0, owner: enough), and `--name`
   engraves a name on both sides (several trays). Ask after the reprint:
   roll fits, coins slide to the stop down to the last one (else raise
   `ANGLE`), thumb notch, tray stays put on the desk; measure coin
