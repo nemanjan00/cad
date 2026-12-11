@@ -16,12 +16,11 @@ class Coin:
 
 
 # Serbian dinar, current series, smallest first. Diameters and weights:
-# owner. Thickness: numista, not measured, and too high: a real roll of 50
-# fits in 90 mm (owner), these give up to 104.5.
+# owner. Thickness: owner's table (approximate; the upper end of a range).
 RSD = (
-    Coin("1", 20.0, 2.00, 4.3),
-    Coin("2", 22.0, 1.96, 5.05),
-    Coin("5", 24.0, 1.85, 5.78),
-    Coin("10", 26.0, 2.06, 7.77),
-    Coin("20", 28.0, 2.09, 9.0),
+    Coin("1", 20.0, 1.90, 4.20),
+    Coin("2", 22.0, 2.00, 5.05),
+    Coin("5", 24.0, 2.00, 5.78),
+    Coin("10", 26.0, 2.10, 7.77),
+    Coin("20", 28.0, 2.10, 9.0),
 )

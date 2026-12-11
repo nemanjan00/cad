@@ -30,10 +30,8 @@ COINS = RSD  # left to right, seen from the front
 ANGLE = 25.0  # trough slope (deg). Must beat coin-on-PETG friction, see MU
 MU = 0.35  # static friction coin on printed PETG: ESTIMATE, not measured
 SLIDE_MARGIN = 3.0  # ANGLE must exceed atan(MU) by this (deg)
-COUNT = 50  # coins per trough: they come in rolls of 50
-TROUGH_L = 90.0  # stack length. Owner: a real roll of 50 fits in 90 mm (it
-#                  didn't in the first print's 80). Set by that measurement,
-#                  not from the thicknesses in cadlib.coins (50 x 2.09 = 104.5)
+COUNT = 50  # coins per trough: they come in rolls of 50; TROUGH_L =
+#            COUNT x the thickest coin (10 and 20 dinar, ~2.1), no margin
 
 # --- Trough ------------------------------------------------------------------
 CLEARANCE = 0.5  # per side around the coin
@@ -61,6 +59,7 @@ NAME_H_MIN = 5.0
 NAME_MARGIN = 4.0  # from the desk, the back and the top edge of the side face
 
 # --- Derived -----------------------------------------------------------------
+TROUGH_L = COUNT * max(c.thick for c in COINS)  # stack length
 SIN, COS = math.sin(math.radians(ANGLE)), math.cos(math.radians(ANGLE))
 
 
@@ -74,6 +73,10 @@ def depth(c: Coin) -> float:
 
 def notch_w(c: Coin) -> float:
     return min(NOTCH_W, c.dia - 2 * BEAR_MIN)
+
+
+def capacity(c: Coin) -> int:
+    return int(TROUGH_L / c.thick + 1e-9)
 
 
 H = max(depth(c) for c in COINS) + FLOOR  # slab thickness
@@ -258,6 +261,8 @@ class CoinTray(Project):
             if (stack & self.slab).volume > tol:
                 problems.append(f"{name}: a full stack doesn't fit the trough with {GAP_MIN} mm per side")
             # The front coin leans on the stop beside the notch and above the lip.
+            if capacity(c) < COUNT:
+                problems.append(f"{name}: holds {capacity(c)}, need {COUNT}")
             if notch_w(c) > c.dia - 2 * BEAR_MIN + 1e-6:
                 problems.append(f"{name}: notch leaves less than {BEAR_MIN} mm of stop per side")
             if LIP * c.dia < 3:
@@ -267,7 +272,7 @@ class CoinTray(Project):
             expose = c.dia - depth(c)
             if expose < EXPOSE_MIN:
                 problems.append(f"{name}: sticks out only {expose:.1f} mm (need {EXPOSE_MIN})")
-            print(f"{name:9s} trough {2 * radius(c):.1f} mm, "
+            print(f"{name:9s} trough {2 * radius(c):.1f} mm, holds ~{capacity(c)}, "
                   f"sticks out {expose:.1f} mm, notch {notch_w(c):.1f} mm")
         if self.owner:
             # The whole name lies on the side faces: a letter past an edge
@@ -290,13 +295,13 @@ class CoinTray(Project):
 
     @cached_property
     def coins(self) -> list[Part]:
-        """Sample coins (desk frame), leaning on the stop: the 20s filled to
-        TROUGH_L (at the cadlib.coins thicknesses, which are too thick to
-        show all COUNT), the others partly used."""
+        """Sample coins (desk frame), leaning on the stop: a full roll of
+        COUNT in the 20s (the thickest, the one that sets TROUGH_L), the
+        others partly used."""
         fill = (0.8, 0.6, 0.5, 0.35, None)
         out = []
         for c, x, f in zip(COINS, centres(), fill):
-            n = int(TROUGH_L / c.thick) if f is None else max(2, int(COUNT * f))
+            n = COUNT if f is None else max(2, int(COUNT * f))
             out += [tilt(coin(c, x, i * c.thick)) for i in range(n)]
         return out
 
