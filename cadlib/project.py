@@ -20,12 +20,13 @@ The project name and directory come from the script's location
 """
 
 import argparse
+import copy
 import sys
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
-from build123d import Mesher, Part, Shape, export_step
+from build123d import Color, Mesher, Part, Shape, export_step
 from build123d import export_stl as export_stl_faces
 
 from cadlib import CadlibError
@@ -99,6 +100,13 @@ class Project:
         ``<project>_<name>.step/stl``."""
         return []
 
+    def colours(self) -> list[tuple[str, Part, tuple[float, float, float]]]:
+        """Multi-colour print: the part split by filament, as (name, piece,
+        RGB 0-1). The pieces together make up ``part``. Exported as one
+        ``<project>.3mf`` with a named, coloured object per piece; the slicer
+        loads them as parts of one object and assigns a filament to each."""
+        return []
+
     @classmethod
     def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Project-specific command-line options (e.g. a name to engrave)."""
@@ -142,6 +150,14 @@ class Project:
             export_step(part, self.build_dir / f"{self.name}_{piece}.step")
             export_stl(part, self.build_dir / f"{self.name}_{piece}.stl")
             print(f"  + {count}x {self.name}_{piece}")
+        if colours := self.colours():
+            mesher = Mesher()
+            for piece, part, rgb in colours:
+                part = copy.copy(part)
+                part.label, part.color = piece, Color(*rgb)
+                mesher.add_shape(part)
+            mesher.write(str(self.build_dir / f"{self.name}.3mf"))
+            print(f"  + {self.name}.3mf: {', '.join(p for p, _, _ in colours)}")
         print(f"exported to {self.build_dir}")
 
     def render(self) -> None:

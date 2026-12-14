@@ -195,6 +195,7 @@ if __name__ == "__main__":
 ```
 
 Running the script checks, exports STEP/STL to `build/<name>/` and previews;
+a project with `colours()` (pieces per filament) also gets a `<name>.3mf`;
 `--render` also writes the README images next to the project's README
 (only on request: writing into a watched directory would make watchfiles
 loop); `--no-show` skips the viewer.
@@ -212,6 +213,7 @@ loop); `--no-show` skips the viewer.
 | [coin_sorter](projects/coin_sorter/) | stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins) |
 | [case_insert](projects/case_insert/) | Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser |
 | [slot_plates](projects/slot_plates/) | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
+| [door_plate](projects/door_plate/) | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
 
 ## Docker / CI
 
