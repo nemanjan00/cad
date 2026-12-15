@@ -366,17 +366,8 @@ class CaseInsert(Project):
     def layout(self) -> dict[str, Part]:
         """The organiser's walls from LAYOUT: plates, and a stub at every
         inner end (outer ends go into the perimeter's slots)."""
-        walls = LAYOUT
-        pieces: dict[str, Part] = {}
-        nodes = set()
-        for (i, j), d, n in walls:
-            p = SLOTS.plate(n) if d == "x" else SLOTS.plate(n).moved(Location((0, 0, 0), (0, 0, 90)))
-            pieces[f"plate {n} {d} @{i},{j}"] = Pos(*_node(i, j), 0) * p
-            nodes |= {(i, j), (i + n, j) if d == "x" else (i, j + n)}
-        for i, j in sorted(nodes):
-            if 0 < i < GRID_NX and 0 < j < GRID_NY:  # outer nodes are perimeter slots
-                pieces[f"stub @{i},{j}"] = Pos(*_node(i, j), 0) * SLOTS.stub()
-        return pieces
+        # outer nodes are perimeter slots, no stub there
+        return SLOTS.assemble(LAYOUT, _node, lambda i, j: 0 < i < GRID_NX and 0 < j < GRID_NY)
 
     def drawer_footprint(self, region) -> Sketch:
         """A region's free space at the floor, from outlines: inside the

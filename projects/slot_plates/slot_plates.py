@@ -67,15 +67,7 @@ class SlotPlates(Project):
             ((2, 0), "y", 2), ((4, 0), "y", 2),  # short cross walls at the front
             ((1, 2), "y", 3), ((4, 2), "y", 3), ((6, 2), "y", 3),  # long ones at the back
         ]
-        pieces: dict[str, Part] = {}
-        nodes = set()
-        for (i, j), d, n in walls:
-            p = plate(n) if d == "x" else plate(n).moved(Location((0, 0, 0), (0, 0, 90)))
-            pieces[f"plate {n} {d} @{i},{j}"] = Pos(i * PITCH, j * PITCH, 0) * p
-            nodes |= {(i, j), (i + n, j) if d == "x" else (i, j + n)}
-        for i, j in sorted(nodes):
-            pieces[f"stub @{i},{j}"] = Pos(i * PITCH, j * PITCH, 0) * stub()
-        return pieces
+        return SLOTS.assemble(walls)
 
     @cached_property
     def joint(self) -> list[Part]:

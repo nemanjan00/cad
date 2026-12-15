@@ -112,7 +112,8 @@ from cadlib.tins import MINTS
 block = Pos(0, 0, -3) * extrude(RectangleRounded(106, 71, 18), amount=18)
 holder = block - MINTS.pocket(depth=15)                # closed tin drops in from above
 insert = extrude(MINTS.insert_outline(), amount=1.6)   # a PCB or tray for the inside
-MINTS.closed()                                         # the tin itself, for fit checks
+MINTS.closed()                                         # the tin itself, solid, for fit checks
+MINTS.base(), MINTS.lid(angle=110)                     # hollow, to show it open
 ```
 
 `pocket()` follows the base and widens where the hinges and rim start
@@ -235,6 +236,7 @@ loop); `--no-show` skips the viewer.
 | [coin_sorter](projects/coin_sorter/) | stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins) |
 | [case_insert](projects/case_insert/) | Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser |
 | [slot_plates](projects/slot_plates/) | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
+| [mint_tin](projects/mint_tin/) | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
 | [door_plate](projects/door_plate/) | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
 
 ## Docker / CI

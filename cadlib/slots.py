@@ -21,9 +21,15 @@ prisms, so nothing overhangs.
     wall - s.slot((40, 100), -90)  # a slot for a plate coming from -Y
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from build123d import Box, Location, Part, Pos, Rectangle, RectangleRounded, extrude
+
+
+# A wall of a layout: (i, j) of its start node, "x" or "y", length in units.
+# Split a wall wherever another one meets it: plates join only at stubs.
+Wall = tuple[tuple[int, int], str, int]
 
 
 @dataclass(frozen=True)
@@ -87,3 +93,25 @@ class SlotSystem:
         for x in (x0 + self.head_d / 2, x1 - self.head_d / 2):
             part += Pos(x, 0, self.height / 2) * Box(self.head_d, self.head_w, self.height)
         return part
+
+    def assemble(
+        self,
+        walls: Iterable[Wall],
+        node: Callable[[int, int], tuple[float, float]] | None = None,
+        stub_at: Callable[[int, int], bool] = lambda i, j: True,
+    ) -> dict[str, Part]:
+        """The pieces of a layout in place, by name: a plate per wall, and a
+        stub at every wall end where ``stub_at(i, j)`` (not where a slotted
+        perimeter takes the plate instead). ``node`` maps grid indices to
+        x, y; default: node (0, 0) at the origin."""
+        node = node or (lambda i, j: (i * self.pitch, j * self.pitch))
+        pieces: dict[str, Part] = {}
+        nodes = set()
+        for (i, j), d, n in walls:
+            p = self.plate(n) if d == "x" else self.plate(n).moved(Location((0, 0, 0), (0, 0, 90)))
+            pieces[f"plate {n} {d} @{i},{j}"] = Pos(*node(i, j), 0) * p
+            nodes |= {(i, j), (i + n, j) if d == "x" else (i, j + n)}
+        for i, j in sorted(nodes):
+            if stub_at(i, j):
+                pieces[f"stub @{i},{j}"] = Pos(*node(i, j), 0) * self.stub()
+        return pieces

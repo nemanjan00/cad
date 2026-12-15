@@ -95,6 +95,7 @@ Context and rules for AI coding agents working in this repo.
 | PCB size standard | Sick of Beige (`cadlib/sob.py`) | Bus Pirate uses it; M3 corner holes match the owner's stock; one case fits every board of a size. Numbers from the CC0 suf_sob.pretty KiCad footprints (spec site blocks automated fetches) |
 | DP9056 | 90 x 56 | The suf_sob.pretty footprint draws 90 x 58 (asymmetric, looks like a drawing error); name, retail listings and the golden-ratio series say 56 |
 | Mint tin | `cadlib/tins.py`, Altoids size, outside from the owner's scan (kept in `scans/`), flat-sided rim instead of the rolled profile | De facto size, many uses. Simplified where a holder doesn't care; checked that every scan vertex fits inside the default pocket (tightest gap 0.13 mm of the 0.5 mm clearance) |
+| Mint tin showcase | `projects/mint_tin`: tin closed and open (`base()`, `lid(angle)`), with a mini `SlotSystem` organiser as a demo | Owner wanted the tin model shown, not a fitted insert; segment sizes left to the agent (5 x 3 grid fills the tin best). Wall-layout code shared as `SlotSystem.assemble()` |
 | SKÅDIS | Own module (`cadlib/skadis.py`) | No maintained build123d library exists |
 | SKÅDIS hooks | Stadium-shaped front profile, round-bottomed neck | Slots have rounded ends: a flat-bottomed neck digs into them (caught by `check_mount`) and a rectangular hook won't pass straight through |
 | Mount verification | `check_mount()` against `panel()` in every SKÅDIS project; script exits non-zero on failure | Fit is checked in CI, not discovered after printing |
