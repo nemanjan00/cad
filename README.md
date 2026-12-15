@@ -117,8 +117,7 @@ MINTS.closed()                                         # the tin itself, for fit
 
 `pocket()` follows the base and widens where the hinges and rim start
 (z = 11 mm). Default clearance is 0.5 mm per side. The outside comes from a
-3D scan whose scale isn't confirmed with calipers yet. The inside wasn't
-scanned: it is derived from a product listing, so measure your tin before
+3D scan (calibrated scanner). The inside wasn't scanned: it is derived from a product listing, so measure your tin before
 making an insert. There is no inside height for the same reason.
 
 ## SKÅDIS

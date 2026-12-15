@@ -71,8 +71,12 @@ Context and rules for AI coding agents working in this repo.
 - Scans are meshes, so the `docs/stl-reversing.md` tooling applies, but they
   are measurements with noise: "identical" matching is for clean reference
   STLs only. Confirm fit-critical dimensions with calipers.
-- TODO (owner): real-world accuracy, export format and units. Don't guess
-  these; check a scan against a known dimension first.
+- Calibrated (owner, 2026-12), so trust the scale. Exports binary STL in mm.
+  First scan (mint tin, 546k triangles): walls vary 0.1-0.4 mm along their
+  length (noise plus real bowing); undercuts such as a rolled rim are the
+  least reliable.
+- `tools/stl_reverse.py info` didn't finish in 2 minutes on that mesh:
+  simplify on export (50-100k triangles) or measure with numpy.
 
 ## Tooling decisions log
 
@@ -237,11 +241,9 @@ Context and rules for AI coding agents working in this repo.
 
 ## Not decided yet
 
-- Mint tin (`cadlib/tins.py`): owner to measure with calipers the base length
-  halfway up the wall (scan: 93.4), base width (58.7), and the inside length,
-  width and height (`inner_l`/`inner_w` are derived from a listing; height is
-  missing). The first two also settle the scanner's scale.
-
+- Mint tin (`cadlib/tins.py`): owner to measure (or scan open) the inside
+  length, width and height (`inner_l`/`inner_w` are derived from a listing;
+  height is missing).
 - `case_insert` system (owner: measure the case first, then discuss):
   candidate is a hard-case layout like Unemployed Architect's "Better Than
   Gridfinity?" (https://youtu.be/YSqm821ekR4): no baseplates; a perimeter

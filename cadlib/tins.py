@@ -131,7 +131,7 @@ MINTS = Tin(
 )
 
 SOURCES = {
-    # Creality Pika, scale not yet confirmed with calipers
+    # Creality Pika, calibrated
     "outside": "scan",
     # Adafruit's blank tin (product 97) lists 93.9 x 58.75 outside and
     # 91.5 x 56.9 inside; the same difference taken off the scanned base
