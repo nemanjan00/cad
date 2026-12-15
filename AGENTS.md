@@ -200,8 +200,21 @@ Context and rules for AI coding agents working in this repo.
   exports separate prints (`extra_parts`), shows part and pieces as separate
   objects (`parts`), and provides `self.board`.
 
-## Where we left off (2026-11-28)
+## Where we left off (2026-12-15)
 
+- `mint_tin`: the organiser (ring, 2 stubs, plates, some spares) was sent to
+  print on 2026-12-15, before the tin's inside was measured. Ask the owner:
+  1. does the ring drop into the tin (too long, too wide, catching on the
+     rolled edge, or loose by how much)? -> `inner_l`, `inner_w` in
+     `cadlib/tins.py`
+  2. does the lid close fully, or how far does it stay open? -> `HEIGHT` in
+     `mint_tin.py`
+  3. plates in the ring and stubs: tight, good or loose (0.05 mm)?
+  `mint_tin_base`/`mint_tin_lid` aren't printable (0.3 mm walls, no hinge
+  pin). Offered: a printable tin, ~1.2 mm walls and a filament-pin hinge.
+- The scan `scans/mint.stl` is gitignored, so it exists only on the PC it was
+  put on; the measurements are in `cadlib/tins.py`. Offered: a scan-measuring
+  tool in `tools/` (numpy; the first one was a throwaway script).
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).

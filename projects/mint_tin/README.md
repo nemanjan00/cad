@@ -41,4 +41,5 @@ any organiser pieces overlap, or if a plate isn't held by its slots.
 
 - [x] Outside matches the scan (base within 0.22 mm)
 - [ ] Inside measured
-- [ ] Organiser printed (1.2 mm plates and 3 mm T-heads are untested)
+- [ ] Organiser printed: sent to print 2026-12-15, fit not known yet (1.2 mm
+      plates and 3 mm T-heads are untested)
