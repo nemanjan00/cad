@@ -10,7 +10,7 @@ out of git.
 
 ## 0. Setup and licensing
 
-- Put reference files in `ref/<name>/` (gitignored). The repo is CC0; other
+- Put reference files in `ref/<name>/`, own 3D scans in `scans/` (both gitignored). The repo is CC0; other
   people's models usually aren't, so they never get committed. Only
   dimensions you measured and geometry you modelled go in.
 - Binary STL only (`Mesh` refuses ASCII; convert first).

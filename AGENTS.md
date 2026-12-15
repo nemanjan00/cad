@@ -64,6 +64,16 @@ Context and rules for AI coding agents working in this repo.
 
 - Front panels. Deliver as 2D DXF/SVG on the XY plane.
 
+## 3D scanner: Creality Pika
+
+- The owner puts raw scans in `scans/` (gitignored). Never commit them: a
+  scan of someone else's product isn't ours to release as CC0.
+- Scans are meshes, so the `docs/stl-reversing.md` tooling applies, but they
+  are measurements with noise: "identical" matching is for clean reference
+  STLs only. Confirm fit-critical dimensions with calipers.
+- TODO (owner): real-world accuracy, export format and units. Don't guess
+  these; check a scan against a known dimension first.
+
 ## Tooling decisions log
 
 | Decision | Choice | Why |

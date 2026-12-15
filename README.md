@@ -43,6 +43,7 @@ docs/            stl-reversing.md: how to rebuild an STL as a parametric model;
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
 build/           generated STEP/STL output (gitignored)
+scans/           raw 3D scans from a Creality Pika (gitignored, create it yourself)
 ```
 
 ## Fasteners
