@@ -35,6 +35,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   fonts.py       font name -> file, error if missing (no silent fallback)
   mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
   coins.py       coin dimensions (RSD), shared by the coin projects
+  tins.py        Altoids-size mint tin: outside shape, holder pockets, insert outlines
 tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py,
                  skadis_drawing.py (writes docs/skadis.svg)
 docs/            stl-reversing.md: how to rebuild an STL as a parametric model;
@@ -98,6 +99,27 @@ board.export_dxf("plate.dxf", margin=2)       # acrylic plate for the laser shop
 
 Sizes: DP3030, DP4040, DP5050, DP6060, DP7070, DP8080, DP5031, DP6037,
 DP7043, DP8049, DP9056, DP10062, DP10080.
+
+## Mint tins
+
+The Altoids-size hinged tin (about 95 x 60 x 21 mm), for holders and inserts.
+It's a de facto size and makers differ by about a millimetre.
+
+```python
+from build123d import *
+from cadlib.tins import MINTS
+
+block = Pos(0, 0, -3) * extrude(RectangleRounded(106, 71, 18), amount=18)
+holder = block - MINTS.pocket(depth=15)                # closed tin drops in from above
+insert = extrude(MINTS.insert_outline(), amount=1.6)   # a PCB or tray for the inside
+MINTS.closed()                                         # the tin itself, for fit checks
+```
+
+`pocket()` follows the base and widens where the hinges and rim start
+(z = 11 mm). Default clearance is 0.5 mm per side. The outside comes from a
+3D scan whose scale isn't confirmed with calipers yet. The inside wasn't
+scanned: it is derived from a product listing, so measure your tin before
+making an insert. There is no inside height for the same reason.
 
 ## SKÅDIS
 

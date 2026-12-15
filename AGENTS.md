@@ -90,6 +90,7 @@ Context and rules for AI coding agents working in this repo.
 | Insert hole size | Vendor's `dc` (hole for printed parts), not `drill` | `drill` is an imperial drill bit for drilled holes and is inconsistent across vendors |
 | PCB size standard | Sick of Beige (`cadlib/sob.py`) | Bus Pirate uses it; M3 corner holes match the owner's stock; one case fits every board of a size. Numbers from the CC0 suf_sob.pretty KiCad footprints (spec site blocks automated fetches) |
 | DP9056 | 90 x 56 | The suf_sob.pretty footprint draws 90 x 58 (asymmetric, looks like a drawing error); name, retail listings and the golden-ratio series say 56 |
+| Mint tin | `cadlib/tins.py`, Altoids size, outside from the owner's scan (kept in `scans/`), flat-sided rim instead of the rolled profile | De facto size, many uses. Simplified where a holder doesn't care; checked that every scan vertex fits inside the default pocket (tightest gap 0.13 mm of the 0.5 mm clearance) |
 | SKÅDIS | Own module (`cadlib/skadis.py`) | No maintained build123d library exists |
 | SKÅDIS hooks | Stadium-shaped front profile, round-bottomed neck | Slots have rounded ends: a flat-bottomed neck digs into them (caught by `check_mount`) and a rectangular hook won't pass straight through |
 | Mount verification | `check_mount()` against `panel()` in every SKÅDIS project; script exits non-zero on failure | Fit is checked in CI, not discovered after printing |
@@ -235,6 +236,11 @@ Context and rules for AI coding agents working in this repo.
   - optional 0.3-0.5 mm lead-in chamfer on `InsertHole`
 
 ## Not decided yet
+
+- Mint tin (`cadlib/tins.py`): owner to measure with calipers the base length
+  halfway up the wall (scan: 93.4), base width (58.7), and the inside length,
+  width and height (`inner_l`/`inner_w` are derived from a listing; height is
+  missing). The first two also settle the scanner's scale.
 
 - `case_insert` system (owner: measure the case first, then discuss):
   candidate is a hard-case layout like Unemployed Architect's "Better Than
