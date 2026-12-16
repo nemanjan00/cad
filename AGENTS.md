@@ -50,7 +50,8 @@ Context and rules for AI coding agents working in this repo.
 - Planned: Y-splitter feeding the AMS HT bypass port, so TPU can run
   through the main nozzle.
 - Measured (PETG HF): vertical dovetails at 0.15 mm/side are loose, 0.05
-  works (case_insert floor ring v2); slot_plates T-slots at 0.05 mm work.
+  works (case_insert floor ring v2); slot_plates T-slots at 0.05 mm work; the mini version in `mint_tin`
+  (1.2 mm plates, 3 mm heads) at 0.05 needed a mallet -> 0.15.
 - TODO (owner): build volume, nozzle sizes, and calibrated tolerances
   (press-fit, sliding fit, hole shrinkage) for PETG HF and TPU. Don't guess
   these; ask, or leave them as named parameters.
@@ -202,14 +203,11 @@ Context and rules for AI coding agents working in this repo.
 
 ## Where we left off (2026-12-15)
 
-- `mint_tin`: the organiser (ring, 2 stubs, plates, some spares) was sent to
-  print on 2026-12-15, before the tin's inside was measured. Ask the owner:
-  1. does the ring drop into the tin (too long, too wide, catching on the
-     rolled edge, or loose by how much)? -> `inner_l`, `inner_w` in
-     `cadlib/tins.py`
-  2. does the lid close fully, or how far does it stay open? -> `HEIGHT` in
-     `mint_tin.py`
-  3. plates in the ring and stubs: tight, good or loose (0.05 mm)?
+- `mint_tin`: organiser printed 2026-12-15. Ring fits the tin's lip just
+  right, lid closes. Plates were mallet-tight in ring and stubs at 0.05 mm,
+  so the mini system is now 0.15 mm (owner's pick, no test coupon). Ask
+  after the reprint (ring, stubs, plates): do plates slide in and lift out
+  by hand? Owner said no pull notch/hole is needed if they're free.
   `mint_tin_base`/`mint_tin_lid` aren't printable (0.3 mm walls, no hinge
   pin). Offered: a printable tin, ~1.2 mm walls and a filament-pin hinge.
 - The scan `scans/mint.stl` is gitignored, so it exists only on the PC it was

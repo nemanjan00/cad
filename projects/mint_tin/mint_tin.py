@@ -31,7 +31,8 @@ LAYOUT = [
     ((2, 0), "y", 2), ((2, 2), "y", 1), ((4, 0), "y", 2),
 ]
 
-_MINI = SlotSystem(height=HEIGHT, t=1.2, head_w=3.0, head_d=1.2, lip=0.8, wall=0.8)
+_MINI = SlotSystem(height=HEIGHT, t=1.2, head_w=3.0, head_d=1.2, lip=0.8, wall=0.8,
+                   clearance=0.15)  # 0.05 (full-size slot_plates) needed a mallet here
 RING_L = TIN.inner_l - 2 * CLEARANCE
 RING_W = TIN.inner_w - 2 * CLEARANCE
 
