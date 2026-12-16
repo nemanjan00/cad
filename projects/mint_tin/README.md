@@ -43,7 +43,7 @@ any organiser pieces overlap, or if a plate isn't held by its slots.
 - [x] Outside matches the scan (base within 0.22 mm)
 - [ ] Inside measured
 - [x] Organiser printed (2026-12-15): ring slides into the tin's lip just
-      right (0.5 mm larger wouldn't go in); lid closes. Plates in the ring
+      right (0.5 mm larger wouldn't go in). Plates in the ring
       and stubs were mallet-tight and wouldn't come out at 0.05 mm per side
 - [ ] Reprint ring, stubs and plates at 0.15 mm per side (old plates don't
       fit the new slots: their heads are 0.1 mm too far apart)
