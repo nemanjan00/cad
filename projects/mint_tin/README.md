@@ -34,7 +34,7 @@ any organiser pieces overlap, or if a plate isn't held by its slots.
 | `OPEN` | 110° | how far the lid is open in the pictures |
 | `NX`, `NY` | 5, 3 | cells; the pitch (18.6 mm) follows from the tin's inside size |
 | `LAYOUT` | | walls: start node, direction, length in cells |
-| `HEIGHT` | 18 mm | organiser height, an estimate |
+| `HEIGHT` | 18 mm | organiser height; printed, the lid closes over it |
 | `CLEARANCE` | 0.5 mm | per side, ring to the tin's inside; printed, fits |
 | `_MINI.clearance` | 0.15 mm | per side, plate heads to slots; 0.05 was mallet-tight |
 
@@ -43,7 +43,7 @@ any organiser pieces overlap, or if a plate isn't held by its slots.
 - [x] Outside matches the scan (base within 0.22 mm)
 - [ ] Inside measured
 - [x] Organiser printed (2026-12-15): ring slides into the tin's lip just
-      right (0.5 mm larger wouldn't go in). Plates in the ring
+      right (0.5 mm larger wouldn't go in); the lid closes. Plates in the ring
       and stubs were mallet-tight and wouldn't come out at 0.05 mm per side
 - [ ] Reprint ring, stubs and plates at 0.15 mm per side (old plates don't
       fit the new slots: their heads are 0.1 mm too far apart)
