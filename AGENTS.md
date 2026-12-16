@@ -204,7 +204,7 @@ Context and rules for AI coding agents working in this repo.
 ## Where we left off (2026-12-15)
 
 - `mint_tin`: organiser printed 2026-12-15. Ring fits the tin's lip just
-  right. Lid closes over it (`HEIGHT` 18 works; whether it could be taller is unknown). Plates were mallet-tight in ring and stubs at 0.05 mm,
+  right. Lid closes over it; its top ends just below the base's rim (`HEIGHT` 18). Taller would need to reach into the lid. Plates were mallet-tight in ring and stubs at 0.05 mm,
   so the mini system is now 0.15 mm (owner's pick, no test coupon). Ask
   after the reprint (ring, stubs, plates): do plates slide in and lift out
   by hand? Owner said no pull notch/hole is needed if they're free.

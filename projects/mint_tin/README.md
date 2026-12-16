@@ -34,7 +34,7 @@ any organiser pieces overlap, or if a plate isn't held by its slots.
 | `OPEN` | 110° | how far the lid is open in the pictures |
 | `NX`, `NY` | 5, 3 | cells; the pitch (18.6 mm) follows from the tin's inside size |
 | `LAYOUT` | | walls: start node, direction, length in cells |
-| `HEIGHT` | 18 mm | organiser height; printed, the lid closes over it |
+| `HEIGHT` | 18 mm | organiser height; printed: top just below the base's rim, the lid closes |
 | `CLEARANCE` | 0.5 mm | per side, ring to the tin's inside; printed, fits |
 | `_MINI.clearance` | 0.15 mm | per side, plate heads to slots; 0.05 was mallet-tight |
 

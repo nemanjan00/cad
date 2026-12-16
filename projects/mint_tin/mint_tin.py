@@ -20,7 +20,7 @@ from cadlib.tins import MINTS
 
 TIN = MINTS
 CLEARANCE = 0.5  # per side, ring to the tin's inside
-HEIGHT = 18.0  # printed: the lid closes over it (closed tin is 20.7 outside)
+HEIGHT = 18.0  # printed: top just below the base's rim; the lid closes
 NX, NY = 5, 3  # cells
 OPEN = 110  # degrees the lid is opened in the pictures
 CHAMFER = 0.4  # ring's outer bottom edge: the tin's floor is rounded into its walls
