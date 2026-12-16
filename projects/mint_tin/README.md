@@ -8,6 +8,12 @@ A showcase of the Altoids-size tin in [`cadlib/tins.py`](../../cadlib/tins.py),
 closed and open, with a small [slot plates](../slot_plates/) organiser inside:
 a slotted ring, 5 x 3 grid, plates and stubs.
 
+<img src="photo_open.jpg" width="45%" alt="Printed black organiser in an open pink mint tin"> <img src="photo_closed.jpg" width="45%" alt="The pink mint tin, closed">
+
+The first print (2026-12-15): the ring fits the tin, its top ends
+just below the base's rim and the lid closes. Plates at 0.05 mm were
+mallet-tight; now 0.15 mm (see Status).
+
 **A demo, not a fitted insert.** The tin's outside comes from a 3D scan of the
 closed tin. Its inside size is derived from a product listing, and the metal
 thickness, the height of the base's wall and the organiser's height are
