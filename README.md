@@ -32,6 +32,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   preview.py     show() that's a no-op when the viewer isn't running
   project.py     Project base class: build/check/export/render/preview pipeline
   render.py      SVG line-drawing renders for READMEs
+  drawing.py     dimensioned plan/side drawings as SVG (dimensions, angles, notes)
   fonts.py       font name -> file, error if missing (no silent fallback)
   mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
   coins.py       coin dimensions (RSD), shared by the coin projects
@@ -238,6 +239,7 @@ loop); `--no-show` skips the viewer.
 | [slot_plates](projects/slot_plates/) | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
 | [mint_tin](projects/mint_tin/) | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
 | [door_plate](projects/door_plate/) | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
+| [diffuser_clip](projects/diffuser_clip/) | U-shaped spring clip holding a light diffuser in its channel, from photo estimates; dimensioned drawing, spring-strain check, band-width variant plate |
 
 ## Docker / CI
 
