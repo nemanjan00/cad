@@ -107,8 +107,8 @@ the force.
 | 2.1 | **2.41 %** | apex | 9.9 N | 2.22 |
 
 The elongated ring curves tightly at the apex (curved-beam factor
-1.3-1.4), and the apex is also where the clip is lowest (2.61), so that's
-where it strains most (5.22 of 7). Strain depends on how the height
+1.3-1.4), and the apex is also where the clip is lowest (5.22 of 7), so that's
+where it strains most. Strain depends on how the height
 varies, not on the overall height: doubling every height doubled the
 force and left the strain as it was. A lower back means more strain. 2.1 is over the 2 % target. It's on the plate as the
 stiff end of the test, and the build only flags it; if it whitens or takes
