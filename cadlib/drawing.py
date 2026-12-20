@@ -23,6 +23,7 @@ from pathlib import Path
 from build123d import Shape, Vector
 
 INK = "#282828"
+CONSTRUCTION = "#c2410c"
 DIM = "#1f5fbf"
 HIDDEN = "#aaaaaa"
 
@@ -82,7 +83,21 @@ class Sheet:
 
     # --- annotations (sheet coordinates, mm, y up) --------------------------
 
-    def _line(self, a, b, colour=DIM, w=None, dash=False):
+    def polyline(self, pts, colour=DIM, w=None, dash=False):
+        """Open polyline through sheet points; ``dash`` for construction lines."""
+        self._pts += list(pts)
+        style = ' stroke-dasharray="0.4 0.15 0.1 0.15"' if dash else ""
+        d = " ".join(f"{x:.3f},{-y:.3f}" for x, y in pts)
+        self.marks.append(f'<polyline points="{d}" fill="none" stroke="{colour}" '
+                          f'stroke-width="{w or self.line_w:.3f}"{style}/>')
+
+    def cross(self, p, size=None, colour=DIM):
+        """Centre mark."""
+        s = size or self.text_h * 0.6
+        self.line((p[0] - s, p[1]), (p[0] + s, p[1]), colour)
+        self.line((p[0], p[1] - s), (p[0], p[1] + s), colour)
+
+    def line(self, a, b, colour=DIM, w=None, dash=False):
         self._pts += [a, b]
         style = ' stroke-dasharray="0.3 0.2"' if dash else ""
         self.marks.append(f'<line x1="{a[0]:.3f}" y1="{-a[1]:.3f}" x2="{b[0]:.3f}" y2="{-b[1]:.3f}" '
@@ -114,7 +129,7 @@ class Sheet:
             y = a[1] + offset
             sgn = 1 if offset >= 0 else -1
             for p in (a, b):
-                self._line((p[0], p[1] + sgn * g), (p[0], y + sgn * g))
+                self.line((p[0], p[1] + sgn * g), (p[0], y + sgn * g))
             p1, p2 = (a[0], y), (b[0], y)
             mid = ((a[0] + b[0]) / 2, y + self.text_h * 0.3 if text_side > 0 else y - self.text_h * 1.1)
             rot = 0.0
@@ -122,29 +137,29 @@ class Sheet:
             x = a[0] + offset
             sgn = 1 if offset >= 0 else -1
             for p in (a, b):
-                self._line((p[0] + sgn * g, p[1]), (x + sgn * g, p[1]))
+                self.line((p[0] + sgn * g, p[1]), (x + sgn * g, p[1]))
             p1, p2 = (x, a[1]), (x, b[1])
             mid = (x - self.text_h * 0.3 if text_side > 0 else x + self.text_h * 1.1, (a[1] + b[1]) / 2)
             rot = 90.0
         length = math.dist(p1, p2)
         if length > len(text) * self.text_h * 0.6 + 2 * self.text_h:
-            self._line(p1, p2)
+            self.line(p1, p2)
             self._arrow(p1, p2)
             self._arrow(p2, p1)
         else:  # short: arrows from outside, pointing in
             ux, uy = ((p2[0] - p1[0]) / length, (p2[1] - p1[1]) / length) if length else (1, 0)
             s = self.text_h * 1.5
             o1, o2 = (p1[0] - ux * s, p1[1] - uy * s), (p2[0] + ux * s, p2[1] + uy * s)
-            self._line(o1, p1)
-            self._line(o2, p2)
-            self._line(p1, p2)
+            self.line(o1, p1)
+            self.line(o2, p2)
+            self.line(p1, p2)
             self._arrow(p1, o1)
             self._arrow(p2, o2)
         self.text(mid, text, rotate=rot)
 
     def note(self, at, label_at, text: str, anchor="start"):
         """Leader from ``label_at`` to an arrow at ``at``."""
-        self._line(label_at, at)
+        self.line(label_at, at)
         self._arrow(at, label_at)
         dy = -self.text_h * 0.35
         dx = self.text_h * 0.3 * (1 if anchor == "start" else -1 if anchor == "end" else 0)
@@ -155,7 +170,7 @@ class Sheet:
         pts = [(vertex[0] + r * math.cos(math.radians(a1 + (a2 - a1) * i / 16)),
                 vertex[1] + r * math.sin(math.radians(a1 + (a2 - a1) * i / 16))) for i in range(17)]
         for p, q in zip(pts, pts[1:]):
-            self._line(p, q)
+            self.line(p, q)
         m = math.radians((a1 + a2) / 2)
         self.text((vertex[0] + (r + self.text_h) * math.cos(m),
                    vertex[1] + (r + self.text_h) * math.sin(m) - self.text_h * 0.35), text)

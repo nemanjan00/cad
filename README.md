@@ -239,7 +239,7 @@ loop); `--no-show` skips the viewer.
 | [slot_plates](projects/slot_plates/) | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
 | [mint_tin](projects/mint_tin/) | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
 | [door_plate](projects/door_plate/) | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
-| [diffuser_clip](projects/diffuser_clip/) | U-shaped spring clip holding a light diffuser in its channel, from photo estimates; dimensioned drawing, spring-strain check, band-width variant plate |
+| [diffuser_clip](projects/diffuser_clip/) | U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate |
 
 ## Docker / CI
 

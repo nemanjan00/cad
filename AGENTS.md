@@ -130,7 +130,8 @@ Context and rules for AI coding agents working in this repo.
 | Organiser use and drawers | Case stands on its side, handle up; everything up to the lid seam (98.5 mm), the owner's flat plate in the lid closes cells and holds drawers; drawers per region (`DRAWERS`) from outlines (perimeter face, plates as strips, stubs as squares) minus 0.4 mm, open toward +y (handle side) | Owner: drawers slide horizontally with the case on its side, as tall as the case. Outlines, not the exact solids: empty T-slots would otherwise leave recesses and the drawer grows nubs |
 | Multi-colour prints | `Project.colours()` -> one `<name>.3mf`, a named, coloured object per filament (build123d `Mesher`); STEP/STL stay the fused single-colour part | Bambu Studio loads the objects as parts of one object and a filament is assigned per part; separate STLs would have to be aligned by hand. First user: `door_plate` |
 | Dimensioned drawings | `cadlib/drawing.py` (`Sheet`: orthographic views from `project_to_viewport` + hand-drawn dimension/angle/leader marks, plain SVG); first user `diffuser_clip` (`drawing.svg`, written with `--render`) | `render.py` gives pictures without numbers; a reverse-engineered part needs a drawing the owner can check against calipers |
-| Over-constrained specs | `diffuser_clip`: of each inconsistent set (length/base/tip, width/band/radius, gap/angle) one value is `None` = derived; setting it makes it drive. The build prints derived vs estimate | Photo estimates disagree (6.25 + 12 + 6 > 20; 8° vs 5 mm gap); silently picking one hides it |
+| Measurements -> construction | `diffuser_clip`: raw construction values (ellipse axes, cut, side ellipse) at the top, plus `MEAS_*` caliper readings that each free one raw value; Newton fit, `None` = the raw value drives. The build prints fitted values and what calipers would read | Owner models the way the original was likely made (ellipse ring, cut, side ellipse) but measures with calipers; neither alone is convenient |
+| diffuser_clip construction | Outer minus inner ellipse, cut past the centre (the arms' own curve makes the tips converge), side ellipse intersected for the top, box cut for the flat tips; replaced arc + straight arms + separate tips (in git history) | Owner's call: matches how the original was most likely modelled |
 
 ## Fastener stock
 
@@ -205,7 +206,7 @@ Context and rules for AI coding agents working in this repo.
 
 ## Where we left off (2026-12-20)
 
-- `diffuser_clip` (2026-12-20): new, from a pasted description of a clear moulded clip (no scan). Defaults derive base 7.75 (spec 12); after the owner's review the tip angle drives (8°, gap 7.30 derived) and the taper is 4.0, so the hole moved to 1.4 from the shoulder (2.0 left a 0.28 mm wall). Ask: measure the original, print the band variant plate (1.5/1.8/2.1, 1-3 dots), which band feels right, does the shoulder catch.
+- `diffuser_clip` (2026-12-20): from a pasted description of a clear moulded clip (no scan), rebuilt as ellipse ring + cut + side ellipse (owner's spec), fitted to starting estimates (length 20, width 12.5, gap 6, bands 1.8, heights 3.5/2.5). SIDE_CZ -5, not 0: on the bed the tip end drops to 1.26 < 1.5 tip height. Hole narrowed to keep 0.4 walls (0.93 on 1.8, 0.63 on 1.5). Band 2.1 strains 2.13% (flagged, kept on the plate). Ask: the owner's measurements (`MEAS_*`, `TIP_CUT_SIDES`), then print the variant plate and pick a band.
 - `mint_tin`: organiser printed 2026-12-15. Ring fits the tin's lip just
   right. Print photos published with the owner's OK (`photo_*.jpg`, resized,
   metadata stripped). Lid closes over it; its top ends just below the base's rim (`HEIGHT` 18). Taller would need to reach into the lid. Plates were mallet-tight in ring and stubs at 0.05 mm,
