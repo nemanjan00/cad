@@ -205,7 +205,7 @@ Context and rules for AI coding agents working in this repo.
 
 ## Where we left off (2026-12-20)
 
-- `diffuser_clip` (2026-12-20): new, from a pasted description of a clear moulded clip (no scan). Defaults derive base 7.75 (spec 12) and tip angle 19° (spec 8°). Ask: measure the original, print the band variant plate (1.5/1.8/2.1, 1-3 dots), which band feels right, does the shoulder catch.
+- `diffuser_clip` (2026-12-20): new, from a pasted description of a clear moulded clip (no scan). Defaults derive base 7.75 (spec 12); after the owner's review the tip angle drives (8°, gap 7.30 derived) and the taper is 4.0, so the hole moved to 1.4 from the shoulder (2.0 left a 0.28 mm wall). Ask: measure the original, print the band variant plate (1.5/1.8/2.1, 1-3 dots), which band feels right, does the shoulder catch.
 - `mint_tin`: organiser printed 2026-12-15. Ring fits the tin's lip just
   right. Print photos published with the owner's OK (`photo_*.jpg`, resized,
   metadata stripped). Lid closes over it; its top ends just below the base's rim (`HEIGHT` 18). Taller would need to reach into the lid. Plates were mallet-tight in ring and stubs at 0.05 mm,

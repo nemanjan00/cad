@@ -30,13 +30,15 @@ from cadlib.project import CheckFailed, Project, Render, export_stl
 # --- Plan (relaxed, mm) ------------------------------------------------------
 OVERALL_LENGTH = 20.0  # back of the curve to the tip points [VERIFY]
 OVERALL_WIDTH = 12.5  # across the base sections' outer edges [VERIFY]
-TIP_GAP = 5.0  # between the two tip points [VERIFY]
 BAND_WIDTH = 1.8  # in-plane width of the band, back curve and base sections [VERIFY]
 TIP_SECTION_LENGTH = 6.0  # notch (start) to tip point [VERIFY]
 # Over-constrained trio: None = derived (see docstring). Spec estimates noted.
 BASE_SECTION_LENGTH = None  # curve end to notch; spec 12.0 [VERIFY]; set -> drives OVERALL_LENGTH
 BACK_INNER_RADIUS = None  # inner radius of the U; spec 4.5 [VERIFY]; set -> drives OVERALL_WIDTH
-TIP_INWARD_ANGLE = None  # tip inner edge vs the arm, degrees; spec 8 [VERIFY]; set -> drives TIP_GAP
+# Tips: set exactly one of these two; the other is derived. The photos show
+# tips running almost straight on from the arms, so the angle drives.
+TIP_INWARD_ANGLE = 8.0  # tip inner edge vs the arm, degrees [VERIFY]
+TIP_GAP = None  # between the two tip points; spec 5.0 (gives ~19 deg) [VERIFY]
 
 # --- Heights -----------------------------------------------------------------
 HEIGHT_BACK = 3.5  # curved back and base sections [VERIFY]
@@ -53,7 +55,7 @@ NOTCH_WIDTH = 0.4  # along the arm; starts where the base section ends
 
 # --- Tip sections ------------------------------------------------------------
 TIP_WIDTH = 2.2  # across the tip (in y), from the continuous inner edge outward
-TIP_TAPER_LENGTH = 2.5  # outer edge tapers to the point over this length (x)
+TIP_TAPER_LENGTH = 4.0  # outer edge tapers to the point over this length (x); blade-like
 TIP_POINT_RADIUS = 0.3  # blunt point
 TIP_RAMP_ANGLE = 30.0  # degrees; top face slopes down to the point (prints as a top surface)
 TIP_RAMP_END_H = 0.6  # height left at the point
@@ -63,7 +65,7 @@ HOLE = "through"  # "through", "blind" (dimple from the top) or "none"
 HOLE_LENGTH = 1.6  # along the tip
 HOLE_WIDTH = 1.0  # across the tip
 HOLE_DEPTH = 0.8  # blind only
-HOLE_OFFSET = 2.0  # notch (shoulder) to the hole's centre, along x
+HOLE_OFFSET = 1.4  # shoulder to the hole's centre, along x; spec ~2, but a 4 mm taper leaves 0.28 mm wall there
 
 # --- Spring check ------------------------------------------------------------
 SPRING_TRAVEL = 1.5  # inward deflection per side at the shoulder, must not yield
@@ -130,6 +132,8 @@ def resolve(band: float = BAND_WIDTH) -> Dims:
     cx = length - rp
     # The inner edge runs from (x_notch, r_in) tangent to the point's circle:
     # A sin(a) + B cos(a) = rp, with the circle centre (cx, cy).
+    if (TIP_INWARD_ANGLE is None) == (TIP_GAP is None):
+        raise ValueError("set exactly one of TIP_INWARD_ANGLE and TIP_GAP")
     if TIP_INWARD_ANGLE is None:
         cy = TIP_GAP / 2 + rp
         A, B = cx - x_notch, cy - r_in
@@ -179,9 +183,7 @@ class Clip:
         n = (math.sin(a), math.cos(a))  # inner edge normal, into the material
         p0 = (d.x_notch, d.r_in)
         t1 = (cc[0] - rp * n[0], cc[1] - rp * n[1])
-        x_t = d.length - TIP_TAPER_LENGTH
-        q = (x_t, d.inner_y(x_t) + TIP_WIDTH)
-        t2 = _tangent_from(q, cc, rp)
+        q, t2 = self.taper
         r = (d.x_notch, d.r_in + TIP_WIDTH)
         th1 = math.atan2(t1[1] - cc[1], t1[0] - cc[0])
         th2 = math.atan2(t2[1] - cc[1], t2[0] - cc[0])
@@ -265,10 +267,32 @@ class Clip:
         return part
 
     @property
-    def hole_centre(self) -> tuple[float, float]:
+    def taper(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        """Upper outer edge's taper: from where it starts to its tangent
+        point on the tip's point."""
         d = self.d
-        x = d.x_shoulder + HOLE_OFFSET
-        return (x, d.inner_y(x) + TIP_WIDTH / 2)
+        x_t = d.length - TIP_TAPER_LENGTH
+        q = (x_t, d.inner_y(x_t) + TIP_WIDTH)
+        return q, _tangent_from(q, d.point_centre, TIP_POINT_RADIUS)
+
+    def outer_y(self, x: float) -> float:
+        """Tip outer edge, upper arm (straight, then the taper)."""
+        (qx, qy), (tx, ty) = self.taper
+        if x <= qx:
+            return self.d.inner_y(x) + TIP_WIDTH
+        return qy + (x - qx) * (ty - qy) / (tx - qx)
+
+    @property
+    def hole_centre(self) -> tuple[float, float]:
+        """Centred between the tip's edges where it is, taper included."""
+        x = self.d.x_shoulder + HOLE_OFFSET
+        return (x, (self.d.inner_y(x) + self.outer_y(x)) / 2)
+
+    def hole_wall(self) -> float:
+        """Thinnest material between the hole and the outline, in plan."""
+        x, y = self.hole_centre
+        slot = Pos(x, y) * Rot(0, 0, -self.d.angle) * SlotOverall(HOLE_LENGTH, HOLE_WIDTH)
+        return slot.face().outer_wire().distance_to(self.plan.outer_wire())
 
     @property
     def ramp_start(self) -> float:
@@ -363,15 +387,12 @@ class DiffuserClip(Project):
             problems.append(f"{label}: tips ({d.gap:.2f} apart) collide before {SPRING_TRAVEL} mm travel")
         x, y = c.hole_centre
         if HOLE != "none":
-            across = TIP_WIDTH * math.cos(math.radians(d.angle))  # perpendicular tip width
-            wall = (across - HOLE_WIDTH) / 2
-            if wall < MIN_FEATURE:
-                problems.append(f"{label}: {wall:.2f} mm wall beside the hole")
-            end = x + HOLE_LENGTH / 2
-            if end > min(c.ramp_start, d.length - TIP_TAPER_LENGTH):
-                problems.append(f"{label}: hole runs into the taper or ramp")
-            if x - HOLE_LENGTH / 2 < d.x_shoulder + MIN_FEATURE:
-                problems.append(f"{label}: hole too close to the shoulder")
+            wall = c.hole_wall()
+            if wall < MIN_FEATURE - 1e-6:
+                problems.append(f"{label}: {wall:.2f} mm wall beside the hole (HOLE_OFFSET, "
+                                f"TIP_TAPER_LENGTH or the hole size)")
+            if x + HOLE_LENGTH / 2 > c.ramp_start:
+                problems.append(f"{label}: hole runs into the ramp")
         if c.ramp_start < d.x_shoulder:
             problems.append(f"{label}: ramp starts before the tip section")
         if HEIGHT_TIP > HEIGHT_BACK:
@@ -382,7 +403,8 @@ class DiffuserClip(Project):
         d = self.clip.d
         spec = [("BASE_SECTION_LENGTH", BASE_SECTION_LENGTH, d.base_length, 12.0),
                 ("BACK_INNER_RADIUS", BACK_INNER_RADIUS, d.r_in, 4.5),
-                ("TIP_INWARD_ANGLE", TIP_INWARD_ANGLE, d.angle, 8.0)]
+                ("TIP_INWARD_ANGLE", TIP_INWARD_ANGLE, d.angle, 8.0),
+                ("TIP_GAP", TIP_GAP, d.gap, 5.0)]
         print(f"clip {d.length:.2f} x {2 * d.r_out:.2f} mm (tips {2 * (d.r_in + TIP_WIDTH):.2f} wide), "
               f"height {HEIGHT_BACK}/{HEIGHT_TIP}, tip gap {d.gap:.2f}")
         for name, value, got, estimate in spec:

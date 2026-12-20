@@ -39,11 +39,15 @@ other value follows):
 |-----|-------------------|-------------------|---------------|
 | length | `OVERALL_LENGTH` 20 | base section 7.75 | `BASE_SECTION_LENGTH` 12 (6.25 + 12 + 6 = 24.25 > 20) |
 | width | `OVERALL_WIDTH` 12.5 | inner radius 4.45 | `BACK_INNER_RADIUS` 4.5 |
-| tips | `TIP_GAP` 5 | inward angle 19.0° | `TIP_INWARD_ANGLE` 8° (would give a 7.2 mm gap) |
+| tips | `TIP_INWARD_ANGLE` 8° | tip gap 7.30 | `TIP_GAP` 5 (would need 19°) |
 
-Overall length, width and tip gap drive because they're the easiest to
-measure with calipers. The 19° vs 8° is the biggest disagreement: check it
-on the original first.
+Overall length and width drive because they're the easiest to measure
+with calipers. For the tips the angle drives: in the photos they run almost
+straight on from the arms (a 5 mm gap would need 19°, which looked wrong
+next to them). Set exactly one of `TIP_INWARD_ANGLE` and `TIP_GAP`.
+
+Measure the original in this order: tip gap, tip angle, band width, the
+two heights. Those decide whether it fits and holds.
 
 ## Parameters
 
@@ -51,18 +55,19 @@ All at the top of `diffuser_clip.py`, in mm:
 
 | Name | Default | Notes |
 |------|---------|-------|
-| `OVERALL_LENGTH`, `OVERALL_WIDTH`, `TIP_GAP` | 20, 12.5, 5 | relaxed; width across the base sections (the tips stick out 0.4 more per side) |
+| `OVERALL_LENGTH`, `OVERALL_WIDTH` | 20, 12.5 | relaxed; width across the base sections (the tips stick out up to 0.4 more per side) |
+| `TIP_INWARD_ANGLE`, `TIP_GAP` | 8°, None | set one, the other is derived |
 | `BAND_WIDTH` | 1.8 | band at the back and base sections |
 | `TIP_SECTION_LENGTH` | 6 | notch start to tip point |
-| `BASE_SECTION_LENGTH`, `BACK_INNER_RADIUS`, `TIP_INWARD_ANGLE` | None | see above |
+| `BASE_SECTION_LENGTH`, `BACK_INNER_RADIUS` | None | see above |
 | `HEIGHT_BACK`, `HEIGHT_TIP` | 3.5, 2 | step on the top side |
 | `APEX_THICKENING` | 0 | extra band at the apex, fading to 0 at the arms |
 | `FILLET_R` | 0.3 | sharp vertical plan corners |
 | `NOTCH_SHAPE`, `NOTCH_DEPTH`, `NOTCH_WIDTH` | rect, 0.5, 0.4 | `"v"` also works, but 0.4 mm wide won't print as a V |
-| `TIP_WIDTH`, `TIP_TAPER_LENGTH`, `TIP_POINT_RADIUS` | 2.2, 2.5, 0.3 | |
+| `TIP_WIDTH`, `TIP_TAPER_LENGTH`, `TIP_POINT_RADIUS` | 2.2, 4.0, 0.3 | the outer edge narrows like a blade over most of the tip |
 | `TIP_RAMP_ANGLE`, `TIP_RAMP_END_H` | 30°, 0.6 | ramp on the top face |
 | `HOLE` | `"through"` | `"blind"` (dimple from the top, `HOLE_DEPTH` 0.8) or `"none"` |
-| `HOLE_LENGTH`, `HOLE_WIDTH`, `HOLE_OFFSET` | 1.6, 1.0, 2.0 | offset: shoulder to hole centre |
+| `HOLE_LENGTH`, `HOLE_WIDTH`, `HOLE_OFFSET` | 1.6, 1.0, 1.4 | offset: shoulder to hole centre; see below |
 | `SPRING_TRAVEL`, `MAX_STRAIN`, `E_MODULUS` | 1.5, 2 %, 2000 MPa | spring check |
 | `VARIANT_BANDS` | 1.5, 1.8, 2.1 | variant plate |
 
@@ -105,11 +110,18 @@ cube of the arm length). The force scales with height and E.
 - The tip's inner edge runs straight from the arm's inner edge to the
   point; the outer edge keeps `TIP_WIDTH` (in y) and tapers to the point
   over the last `TIP_TAPER_LENGTH`. Taper length isn't in the spec.
-- The hole is centred between the tip's edges, along the tip's direction,
-  `HOLE_OFFSET` from the shoulder (not the notch's start). A blind dimple
+- The hole is centred between the tip's edges at its position (taper
+  included), along the tip's direction, `HOLE_OFFSET` from the shoulder
+  (not the notch's start). The spec's ~2 mm and a 4-4.5 mm taper don't fit
+  together: the wall beside the hole would be 0.23-0.28 mm, under the
+  nozzle width. The hole moved 0.6 mm toward the notch (1.4, wall 0.42)
+  and the taper is 4.0, the short end of the suggested range. The build
+  measures this wall and fails under `MIN_FEATURE`. If the original's hole
+  really is at 2 mm, its tip is wider or tapers later than these values. A blind dimple
   opens on top (from the bottom it would need a bridge).
 - The ramp runs along the clip's long axis and leaves 0.6 mm at the point.
-- The curve is a semicircle, tangent to the arms, so it has no sharp
+- The curve is a semicircle, tangent to the arms (the original's looks a
+  little longer and more oval; not modelled for the test print), so it has no sharp
   vertical edges to fillet: `FILLET_R` goes on the tip's two sharp corners.
   The notch and the shoulder corners stay sharp (too small, and the
   shoulder has to catch).
