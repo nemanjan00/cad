@@ -39,8 +39,8 @@ MEAS_MAX_WIDTH = 12.5  # outer width at the widest point -> OUTER_B [VERIFY]
 MEAS_TIP_GAP = 6.0  # inner gap between the tips at the cut -> OUTER_A [VERIFY]
 MEAS_BAND_BACK = 1.8  # band width at the apex -> INNER_A [VERIFY]
 MEAS_BAND_SIDE = 1.8  # band width at the widest point (in y) -> INNER_B [VERIFY]
-MEAS_HEIGHT_BACK = 3.5  # height at the apex -> SIDE_B [VERIFY]
-MEAS_HEIGHT_AT_STEP = 2.5  # height just before the tip step -> SIDE_A [VERIFY]
+MEAS_HEIGHT_MAX = 3.5  # height in the middle of the length (the tallest point) -> SIDE_B [VERIFY]
+MEAS_HEIGHT_AT_STEP = 3.3  # height just before the tip step -> SIDE_A [VERIFY]
 
 # --- Raw construction (used where the MEAS_ value is None; fitted otherwise) -
 # Plan ring: ellipses with their long axis along X, the outer one's back at x = 0.
@@ -51,10 +51,10 @@ INNER_B = 4.45  # inner ellipse, half-width [VERIFY]
 INNER_OFFSET_X = 0.0  # inner centre minus outer centre, along X (raw only) [VERIFY]
 CUT_X = 20.0  # everything past this is cut away; must be past the centre [VERIFY]
 # Side profile: ellipse in XZ, its top arc is the clip's top edge.
-SIDE_A = 31.87  # half-length along X [VERIFY]
-SIDE_B = 8.5  # half-height along Z [VERIFY]
-SIDE_CX = 0.0  # centre x; 0 = at the back, so the back is the tallest point (raw only) [VERIFY]
-SIDE_CZ = -5.0  # centre z, below the bed; at 0 the tips' ends drop under TIP_HEIGHT (raw only) [VERIFY]
+SIDE_A = 15.01  # half-length along X [VERIFY]
+SIDE_B = 3.5  # half-height along Z [VERIFY]
+SIDE_CX = None  # centre x; None = middle of the length (CUT_X / 2), tallest there (raw only) [VERIFY]
+SIDE_CZ = 0.0  # centre z; 0 = on the bed (raw only) [VERIFY]
 HEIGHT_MAX = 6.0  # stock extruded before the side profile; above the tallest point
 
 # --- Tips --------------------------------------------------------------------
@@ -99,12 +99,17 @@ class Raw:
     cut_x: float = CUT_X
     side_a: float = SIDE_A
     side_b: float = SIDE_B
-    side_cx: float = SIDE_CX
+    side_cx: float | None = SIDE_CX
     side_cz: float = SIDE_CZ
 
     @property
     def inner_cx(self) -> float:
         return self.outer_a + self.inner_off
+
+    @property
+    def cx(self) -> float:
+        """Side ellipse centre x."""
+        return self.cut_x / 2 if self.side_cx is None else self.side_cx
 
     @property
     def tip_cut_x(self) -> float:
@@ -118,7 +123,7 @@ class Raw:
 
     def top_z(self, x: float) -> float:
         """Top edge from the side ellipse (before the tip step)."""
-        return self.side_cz + self.side_b * math.sqrt(max(0.0, 1 - ((x - self.side_cx) / self.side_a) ** 2))
+        return self.side_cz + self.side_b * math.sqrt(max(0.0, 1 - ((x - self.cx) / self.side_a) ** 2))
 
     def measured(self) -> dict[str, float]:
         """What calipers would read on this construction."""
@@ -128,17 +133,17 @@ class Raw:
             tip_gap=2 * self.inner_y(self.cut_x),
             band_back=self.inner_cx - self.inner_a,
             band_side=self.outer_b - self.inner_y(self.outer_a),
-            height_back=self.top_z(0.0),
+            height_max=self.top_z(min(max(self.cx, 0.0), self.cut_x)),
             height_at_step=self.top_z(self.tip_cut_x),
         )
 
 
 # Measurement -> the raw value it frees in the fit.
 FIT = {"length": "cut_x", "max_width": "outer_b", "tip_gap": "outer_a", "band_back": "inner_a",
-       "band_side": "inner_b", "height_back": "side_b", "height_at_step": "side_a"}
+       "band_side": "inner_b", "height_max": "side_b", "height_at_step": "side_a"}
 MEASURED = {"length": MEAS_LENGTH, "max_width": MEAS_MAX_WIDTH, "tip_gap": MEAS_TIP_GAP,
             "band_back": MEAS_BAND_BACK, "band_side": MEAS_BAND_SIDE,
-            "height_back": MEAS_HEIGHT_BACK, "height_at_step": MEAS_HEIGHT_AT_STEP}
+            "height_max": MEAS_HEIGHT_MAX, "height_at_step": MEAS_HEIGHT_AT_STEP}
 
 
 def fit(measured: dict[str, float | None]) -> Raw:
@@ -218,7 +223,7 @@ class Clip:
         r = self.r
         big = 4 * r.outer_b
         part = extrude(self.plan, HEIGHT_MAX)  # step 3
-        side = Plane.XZ * Pos(r.side_cx, r.side_cz) * Ellipse(r.side_a, r.side_b)
+        side = Plane.XZ * Pos(r.cx, r.side_cz) * Ellipse(r.side_a, r.side_b)
         part &= extrude(side, big, both=True)  # step 4
         for sy in self.tip_sides:  # step 5
             box = Box(r.cut_x - r.tip_cut_x + 1, big, HEIGHT_MAX, align=(Align.MIN, Align.MIN, Align.MIN))
@@ -392,17 +397,18 @@ class DiffuserClip(Project):
             out.append(f"{label}: notch {NOTCH_WIDTH} mm wide")
         if TIP_HEIGHT < MIN_FEATURE:
             out.append(f"{label}: tip height {TIP_HEIGHT}")
-        if r.top_z(r.tip_cut_x) < TIP_HEIGHT:
-            out.append(f"{label}: the side ellipse is {r.top_z(r.tip_cut_x):.2f} high before the step, "
-                       f"under TIP_HEIGHT {TIP_HEIGHT}")
+        low = min(r.top_z(0.0), r.top_z(r.tip_cut_x))  # the arc is lowest at an end of the span
+        if low < TIP_HEIGHT:
+            out.append(f"{label}: the side ellipse is {low:.2f} high before the step (back "
+                       f"{r.top_z(0.0):.2f}, step {r.top_z(r.tip_cut_x):.2f}), under TIP_HEIGHT {TIP_HEIGHT}")
         end = r.top_z(r.cut_x)
         if c.tip_sides and end < TIP_HEIGHT:
             out.append(f"{label}: the side ellipse drops to {end:.2f} at the tip end, under TIP_HEIGHT "
-                       f"{TIP_HEIGHT}: the tip isn't flat (lower SIDE_CZ, or a lower TIP_HEIGHT)")
+                       f"{TIP_HEIGHT}: the tip isn't flat (a longer SIDE_A, or a lower TIP_HEIGHT)")
         if len(c.tip_sides) < 2 and end < MIN_FEATURE:
             out.append(f"{label}: the uncut tip ends {end:.2f} high")
-        if HEIGHT_MAX < r.top_z(0.0):
-            out.append(f"{label}: HEIGHT_MAX {HEIGHT_MAX} flattens the top (back {r.top_z(0.0):.2f})")
+        if HEIGHT_MAX < r.side_cz + r.side_b:
+            out.append(f"{label}: HEIGHT_MAX {HEIGHT_MAX} flattens the top ({r.side_cz + r.side_b:.2f})")
         if HOLE != "none":
             wall = c.hole_wall()
             if wall < MIN_FEATURE - 1e-3 or c.hole_width < MIN_FEATURE:
@@ -421,11 +427,11 @@ class DiffuserClip(Project):
         f = lambda v: f"{v:.2f}"
         print(f"outer ellipse A {f(r.outer_a)} B {f(r.outer_b)}; inner A {f(r.inner_a)} B {f(r.inner_b)} "
               f"offset {f(r.inner_off)}; cut {f(r.cut_x)}, step {f(r.tip_cut_x)}")
-        print(f"side ellipse A {f(r.side_a)} B {f(r.side_b)} centre ({f(r.side_cx)}, {f(r.side_cz)})")
+        print(f"side ellipse A {f(r.side_a)} B {f(r.side_b)} centre ({f(r.cx)}, {f(r.side_cz)})")
         xw = r.outer_a
         print(f"  tip gap {f(2 * r.inner_y(r.cut_x))}; band apex {f(r.measured()['band_back'])}, "
               f"widest {f(r.outer_b - r.inner_y(xw))}, cut {f(r.outer_y(r.cut_x) - r.inner_y(r.cut_x))} (in y)")
-        print(f"  height apex {f(r.top_z(0))}, widest {f(r.top_z(xw))}, step {f(r.top_z(r.tip_cut_x))}, "
+        print(f"  height apex {f(r.top_z(0))}, middle {f(r.top_z(r.cx))}, widest {f(r.top_z(xw))}, step {f(r.top_z(r.tip_cut_x))}, "
               f"tip {TIP_HEIGHT} ({TIP_CUT_SIDES}), ellipse at the cut {f(r.top_z(r.cut_x))}")
         for k, v in MEASURED.items():
             if v is None:
@@ -526,18 +532,22 @@ class DiffuserClip(Project):
 
         # Side: construction
         x0, x1 = -1.0, r.cut_x + 3
-        t0 = math.acos(max(-1, min(1, (x1 - r.side_cx) / r.side_a)))
-        t1 = math.acos(max(-1, min(1, (x0 - r.side_cx) / r.side_a)))
-        sh.polyline(ellipse(S, r.side_cx, r.side_cz, r.side_a, r.side_b, t0, t1), CONSTRUCTION, dash=True)
-        sh.cross(S(r.side_cx, r.side_cz), colour=CONSTRUCTION)
-        sh.line(S(r.side_cx, r.side_cz), S(r.side_cx, 0), CONSTRUCTION, dash=True)
-        sh.text(S(r.side_cx + 0.6, r.side_cz - 0.25),
-                f"side ellipse centre ({f(r.side_cx)}, {f(r.side_cz)}), A {f(r.side_a)} B {f(r.side_b)}",
-                anchor="start", colour=CONSTRUCTION)
+        x0, x1 = max(x0, r.cx - r.side_a), min(x1, r.cx + r.side_a)
+        t0 = math.acos(max(-1, min(1, (x1 - r.cx) / r.side_a)))
+        t1 = math.acos(max(-1, min(1, (x0 - r.cx) / r.side_a)))
+        sh.polyline(ellipse(S, r.cx, r.side_cz, r.side_a, r.side_b, t0, t1), CONSTRUCTION, dash=True)
+        sh.cross(S(r.cx, r.side_cz), colour=CONSTRUCTION)
+        sh.line(S(r.cx, r.side_cz), S(r.cx, r.side_cz + r.side_b), CONSTRUCTION, dash=True)
+        sh.text(S(r.cx, min(r.side_cz, 0) - 1.6),
+                f"side ellipse centre ({f(r.cx)}, {f(r.side_cz)}), A {f(r.side_a)} B {f(r.side_b)}",
+                colour=CONSTRUCTION)
 
         # Side: dimensions
-        sh.title(S(0, r.top_z(0) + 2.4), "side (from -Y)")
+        top = r.top_z(r.cx)
+        sh.title(S(0, top + 2.4), "side (from -Y)")
         sh.dim(S(0, 0), S(0, r.top_z(0)), -1.8, f(r.top_z(0)), vertical=True)
+        sh.dim(S(r.cx, 0), S(r.cx, top), 0, "", vertical=True)
+        sh.text(S(r.cx + 0.4, top * 0.45), f"max {f(top)}", anchor="start")
         hs = r.top_z(r.tip_cut_x)
         sh.dim(S(r.tip_cut_x, 0), S(r.tip_cut_x, hs), -1.2, f(hs), vertical=True)
         tip_h = TIP_HEIGHT if c.tip_sides else r.top_z(r.cut_x)

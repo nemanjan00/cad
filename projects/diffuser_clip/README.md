@@ -1,6 +1,6 @@
 # Diffuser clip
 
-<img src="render.svg" width="60%" alt="Isometric view: oval U-shaped clip, top falling from the back toward the tips, lower flat tips with slotted holes">
+<img src="render.svg" width="60%" alt="Isometric view: oval U-shaped clip, top arched highest mid-length, lower flat tips with slotted holes">
 
 <img src="drawing.svg" width="100%" alt="Plan and side view with the main dimensions; the ellipses, cut lines and side-ellipse centre as construction lines">
 
@@ -23,9 +23,10 @@ Modelled the way the original most likely was (orange in the drawing):
    already curved back inward there, which is what makes the tips converge
    (no separate inward angle).
 3. **Extrude** by `HEIGHT_MAX`.
-4. **Side profile**: an ellipse in XZ, through the whole part, intersected
-   with it. The top falls in an elliptical arc from the back toward the
-   tips; the bottom stays flat on the bed.
+4. **Side profile**: an ellipse in XZ centred in the middle of the
+   length, through the whole part, intersected with it. The top is an
+   elliptical arc, tallest in the middle and falling toward the back and
+   the tips; the bottom stays flat on the bed.
 5. **Tip step**: a box from `TIP_CUT_X` (= `CUT_X - TIP_SECTION_LENGTH`)
    above `TIP_HEIGHT` leaves each tip flat. `TIP_CUT_SIDES` = `both`,
    `upper` or `lower`, in case the original has it on one tip only.
@@ -68,20 +69,22 @@ and the raw parameter drives instead.
 | `MEAS_TIP_GAP` (inner, at the cut) | `OUTER_A` | 6 |
 | `MEAS_BAND_BACK` (at the apex) | `INNER_A` | 1.8 |
 | `MEAS_BAND_SIDE` (at the widest point, in y) | `INNER_B` | 1.8 |
-| `MEAS_HEIGHT_BACK` | `SIDE_B` | 3.5 |
-| `MEAS_HEIGHT_AT_STEP` (just before the step) | `SIDE_A` | 2.5 |
+| `MEAS_HEIGHT_MAX` (in the middle of the length) | `SIDE_B` | 3.5 |
+| `MEAS_HEIGHT_AT_STEP` (just before the step) | `SIDE_A` | 3.3 (my guess, see below) |
 
-`INNER_OFFSET_X`, `SIDE_CX` and `SIDE_CZ` are raw only. With the starting
-values the fit gives an outer ellipse A 12.27 B 6.25, inner A 10.47 B 4.45
-(concentric), side ellipse A 31.88 B 8.5. The raw defaults are set to these,
-so both routes build the same clip.
+`INNER_OFFSET_X`, `SIDE_CX` (None = middle of the length) and `SIDE_CZ`
+(0 = on the bed) are raw only. With the starting values the fit gives an
+outer ellipse A 12.27 B 6.25, inner A 10.47 B 4.45 (concentric), side
+ellipse A 15.01 B 3.5 centred at (10, 0). The raw defaults are set to
+these, so both routes build the same clip.
 
-**`SIDE_CZ` is -5 (centre below the bed), not 0.** Centred on the bed, an
-ellipse through 3.5 at the back and 2.5 at the step drops to 1.26 at the
-tips' ends, under the 1.5 tip height, so the tips wouldn't be flat. Going
-lower helps only a little: even a near-parabola reaches only 1.72. At -5
-the tip end is 1.62. If the original's tips are flat to the end, it's
-taller at the step, shorter in the tips, or less curved than estimated.
+**The step height is a guess.** With the side ellipse centred in the
+middle, the back (10 mm from the centre) is lower than the step (5 mm),
+and the tip ends are as high as the back. Your earlier 2.5 at the step
+doesn't fit that shape: the ellipse wouldn't reach the back. From 3.12 up
+(with 3.5 max), the back and tip ends stay at 1.5 or more. At 3.2 the back
+is 2.05 and the 1.8 band strains 2.02 %, so the build fails; at 3.3 the
+back is 2.61. Measure it.
 
 Other values (not fitted): `TIP_SECTION_LENGTH` 5, `TIP_HEIGHT` 1.5,
 `NOTCH_WIDTH` x `NOTCH_DEPTH` 0.4 x 0.5, hole 1.6 x 1.0 (`HOLE_LENGTH`,
@@ -99,15 +102,17 @@ the force.
 
 | Band | Peak strain at 1.5 mm | Where | Force per arm (PETG) | Tip end moves |
 |------|----------------------|-------|----------------------|---------------|
-| 1.5 | 1.26 % | apex | 1.9 N | 2.23 |
-| 1.8 | 1.65 % | apex | 3.3 N | 2.24 |
-| 2.1 | **2.13 %** | apex | 5.4 N | 2.25 |
+| 1.5 | 1.43 % | apex | 1.7 N | 2.20 |
+| 1.8 | 1.87 % | apex | 3.0 N | 2.21 |
+| 2.1 | **2.41 %** | apex | 5.0 N | 2.22 |
 
-Higher than with the old semicircle (1.55 % at 1.8): the elongated ring
-curves tightly at the apex (curved-beam factor 1.3-1.4). 2.1 is over the
-2 % target. It's on the plate as the stiff end of the test, and the build
-only flags it; if it whitens or takes a set, that's the answer. The tips
-close by 2 x 2.24 against a 6 mm gap: no collision.
+The elongated ring curves tightly at the apex (curved-beam factor
+1.3-1.4), and the apex is also where the clip is lowest (2.61), so that's
+where it strains most. The back's height matters: the lower it is, the
+higher the strain. 2.1 is over the 2 % target. It's on the plate as the
+stiff end of the test, and the build only flags it; if it whitens or takes
+a set, that's the answer. The tips close by 2 x 2.21 against a 6 mm gap:
+no collision.
 
 ## Printing
 
@@ -124,7 +129,7 @@ close by 2 x 2.24 against a 6 mm gap: no collision.
 ## Assumptions beyond the spec
 
 - The back of the clip is at x = 0 (not -X): `CUT_X` is then the length,
-  and `SIDE_CX` = 0 puts the side ellipse's top at the back.
+  and the side ellipse's centre (the middle of the length) is `CUT_X / 2`.
 - "Band at the widest point" is measured in y at the outer ellipse's
   centre; "band at the cut" is the cut face's width (in y).
 - The notch runs from `TIP_CUT_X` toward the tip (`NOTCH_WIDTH`), its depth

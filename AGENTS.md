@@ -206,7 +206,7 @@ Context and rules for AI coding agents working in this repo.
 
 ## Where we left off (2026-12-20)
 
-- `diffuser_clip` (2026-12-20): from a pasted description of a clear moulded clip (no scan), rebuilt as ellipse ring + cut + side ellipse (owner's spec), fitted to starting estimates (length 20, width 12.5, gap 6, bands 1.8, heights 3.5/2.5). SIDE_CZ -5, not 0: on the bed the tip end drops to 1.26 < 1.5 tip height. Hole narrowed to keep 0.4 walls (0.93 on 1.8, 0.63 on 1.5). Band 2.1 strains 2.13% (flagged, kept on the plate). Ask: the owner's measurements (`MEAS_*`, `TIP_CUT_SIDES`), then print the variant plate and pick a band.
+- `diffuser_clip` (2026-12-20): from a pasted description of a clear moulded clip (no scan), rebuilt as ellipse ring + cut + side ellipse (owner's spec), fitted to starting estimates (length 20, width 12.5, gap 6, bands 1.8). Side ellipse centred mid-length on the bed (owner's correction), measured by max height 3.5 + step height 3.3 (agent's guess: 3.2 put the 1.8 band at 2.02%; step must be >= 3.12 for 1.5 at the back/tip ends). Hole narrowed to keep 0.4 walls (0.93 on 1.8, 0.63 on 1.5). Band 2.1 strains 2.41% (flagged, kept on the plate). Ask: the owner's measurements (`MEAS_*`, `TIP_CUT_SIDES`), then print the variant plate and pick a band.
 - `mint_tin`: organiser printed 2026-12-15. Ring fits the tin's lip just
   right. Print photos published with the owner's OK (`photo_*.jpg`, resized,
   metadata stripped). Lid closes over it; its top ends just below the base's rim (`HEIGHT` 18). Taller would need to reach into the lid. Plates were mallet-tight in ring and stubs at 0.05 mm,
