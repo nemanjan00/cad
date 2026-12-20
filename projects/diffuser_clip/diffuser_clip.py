@@ -39,8 +39,8 @@ MEAS_MAX_WIDTH = 12.5  # outer width at the widest point -> OUTER_B [VERIFY]
 MEAS_TIP_GAP = 6.0  # inner gap between the tips at the cut -> OUTER_A [VERIFY]
 MEAS_BAND_BACK = 1.8  # band width at the apex -> INNER_A [VERIFY]
 MEAS_BAND_SIDE = 1.8  # band width at the widest point (in y) -> INNER_B [VERIFY]
-MEAS_HEIGHT_MAX = 3.5  # height in the middle of the length (the tallest point) -> SIDE_B [VERIFY]
-MEAS_HEIGHT_AT_STEP = 3.3  # height just before the tip step -> SIDE_A [VERIFY]
+MEAS_HEIGHT_MAX = 7.0  # height in the middle of the length (the tallest point) -> SIDE_B [VERIFY]
+MEAS_HEIGHT_AT_STEP = 6.6  # height just before the tip step -> SIDE_A [VERIFY]
 
 # --- Raw construction (used where the MEAS_ value is None; fitted otherwise) -
 # Plan ring: ellipses with their long axis along X, the outer one's back at x = 0.
@@ -52,14 +52,14 @@ INNER_OFFSET_X = 0.0  # inner centre minus outer centre, along X (raw only) [VER
 CUT_X = 20.0  # everything past this is cut away; must be past the centre [VERIFY]
 # Side profile: ellipse in XZ, its top arc is the clip's top edge.
 SIDE_A = 15.01  # half-length along X [VERIFY]
-SIDE_B = 3.5  # half-height along Z [VERIFY]
+SIDE_B = 7.0  # half-height along Z [VERIFY]
 SIDE_CX = None  # centre x; None = middle of the length (CUT_X / 2), tallest there (raw only) [VERIFY]
 SIDE_CZ = 0.0  # centre z; 0 = on the bed (raw only) [VERIFY]
-HEIGHT_MAX = 6.0  # stock extruded before the side profile; above the tallest point
+HEIGHT_MAX = 10.0  # stock extruded before the side profile; above the tallest point
 
 # --- Tips --------------------------------------------------------------------
 TIP_SECTION_LENGTH = 5.0  # TIP_CUT_X = CUT_X - this [VERIFY]
-TIP_HEIGHT = 1.5  # constant height of the tip section [VERIFY]
+TIP_HEIGHT = 3.0  # constant height of the tip section [VERIFY]
 TIP_CUT_SIDES = "both"  # "both", "upper" (+y) or "lower" (-y): which tips get the step [VERIFY]
 
 # --- Notches (at the step, on the arms' outer edges) -------------------------
@@ -481,7 +481,7 @@ class DiffuserClip(Project):
         c, r = self.clip, self.clip.r
         sh = Sheet(text_h=0.65)
         plan = sh.view(c.part, direction=(0, 0, 1), up=(0, 1, 0), origin=(0, 0))
-        side_y = -r.outer_b - 13
+        side_y = -r.outer_b - 9 - (r.side_cz + r.side_b)  # clear of the plan notes, whatever the height
         side = sh.view(c.part, direction=(0, -1, 0), up=(0, 0, 1), origin=(0, side_y))
         P = lambda x, y: plan.at((x, y, 0))
         S = lambda x, z: side.at((x, 0, z))

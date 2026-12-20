@@ -69,26 +69,26 @@ and the raw parameter drives instead.
 | `MEAS_TIP_GAP` (inner, at the cut) | `OUTER_A` | 6 |
 | `MEAS_BAND_BACK` (at the apex) | `INNER_A` | 1.8 |
 | `MEAS_BAND_SIDE` (at the widest point, in y) | `INNER_B` | 1.8 |
-| `MEAS_HEIGHT_MAX` (in the middle of the length) | `SIDE_B` | 3.5 |
-| `MEAS_HEIGHT_AT_STEP` (just before the step) | `SIDE_A` | 3.3 (my guess, see below) |
+| `MEAS_HEIGHT_MAX` (in the middle of the length) | `SIDE_B` | 7 |
+| `MEAS_HEIGHT_AT_STEP` (just before the step) | `SIDE_A` | 6.6 (my guess, see below) |
 
 `INNER_OFFSET_X`, `SIDE_CX` (None = middle of the length) and `SIDE_CZ`
 (0 = on the bed) are raw only. With the starting values the fit gives an
 outer ellipse A 12.27 B 6.25, inner A 10.47 B 4.45 (concentric), side
-ellipse A 15.01 B 3.5 centred at (10, 0). The raw defaults are set to
+ellipse A 15.01 B 7 centred at (10, 0). The raw defaults are set to
 these, so both routes build the same clip.
 
 **The step height is a guess.** With the side ellipse centred in the
 middle, the back (10 mm from the centre) is lower than the step (5 mm),
 and the tip ends are as high as the back. Your earlier 2.5 at the step
-doesn't fit that shape: the ellipse wouldn't reach the back. From 3.12 up
-(with 3.5 max), the back and tip ends stay at 1.5 or more. At 3.2 the back
-is 2.05 and the 1.8 band strains 2.02 %, so the build fails; at 3.3 the
-back is 2.61. Measure it.
+doesn't fit that shape: the ellipse wouldn't reach the back. With 7 max
+and 3 mm flat tips, the step must be at least 6.24, or the ellipse drops
+under the tips' 3 mm at their ends (and at the back). 6.6 keeps the earlier
+proportion (3.3 of 3.5); the back is then 5.22. Measure it.
 
-Other values (not fitted): `TIP_SECTION_LENGTH` 5, `TIP_HEIGHT` 1.5,
+Other values (not fitted): `TIP_SECTION_LENGTH` 5, `TIP_HEIGHT` 3,
 `NOTCH_WIDTH` x `NOTCH_DEPTH` 0.4 x 0.5, hole 1.6 x 1.0 (`HOLE_LENGTH`,
-`HOLE_WIDTH`, `HOLE_DEPTH` 0.8 for blind), `HEIGHT_MAX` 6.
+`HOLE_WIDTH`, `HOLE_DEPTH` 0.8 for blind), `HEIGHT_MAX` 10.
 
 ## Spring check
 
@@ -102,14 +102,15 @@ the force.
 
 | Band | Peak strain at 1.5 mm | Where | Force per arm (PETG) | Tip end moves |
 |------|----------------------|-------|----------------------|---------------|
-| 1.5 | 1.43 % | apex | 1.7 N | 2.20 |
-| 1.8 | 1.87 % | apex | 3.0 N | 2.21 |
-| 2.1 | **2.41 %** | apex | 5.0 N | 2.22 |
+| 1.5 | 1.43 % | apex | 3.4 N | 2.20 |
+| 1.8 | 1.87 % | apex | 6.0 N | 2.21 |
+| 2.1 | **2.41 %** | apex | 9.9 N | 2.22 |
 
 The elongated ring curves tightly at the apex (curved-beam factor
 1.3-1.4), and the apex is also where the clip is lowest (2.61), so that's
-where it strains most. The back's height matters: the lower it is, the
-higher the strain. 2.1 is over the 2 % target. It's on the plate as the
+where it strains most (5.22 of 7). Strain depends on how the height
+varies, not on the overall height: doubling every height doubled the
+force and left the strain as it was. A lower back means more strain. 2.1 is over the 2 % target. It's on the plate as the
 stiff end of the test, and the build only flags it; if it whitens or takes
 a set, that's the answer. The tips close by 2 x 2.21 against a 6 mm gap:
 no collision.
