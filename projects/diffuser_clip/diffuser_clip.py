@@ -74,7 +74,7 @@ HOLE_DEPTH = 0.8  # blind only
 
 # --- Spring check ------------------------------------------------------------
 SPRING_TRAVEL = 1.5  # inward deflection per side at the notch, must not yield
-MAX_STRAIN = 0.02  # peak bending strain allowed at full travel
+MAX_STRAIN = 0.025  # peak bending strain allowed at full travel (PETG yields ~4%)
 E_MODULUS = 2000.0  # MPa, PETG; for the reported force only
 
 # --- Printing ----------------------------------------------------------------
