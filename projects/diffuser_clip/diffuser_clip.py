@@ -40,7 +40,7 @@ MEAS_TIP_GAP = 6.0  # inner gap between the tips at the cut -> OUTER_A [VERIFY]
 MEAS_BAND_BACK = 1.8  # band width at the apex -> INNER_A [VERIFY]
 MEAS_BAND_SIDE = 1.8  # band width at the widest point (in y) -> INNER_B [VERIFY]
 MEAS_HEIGHT_MAX = 7.0  # height in the middle of the length (the tallest point) -> SIDE_B [VERIFY]
-MEAS_HEIGHT_AT_STEP = 6.6  # height just before the tip step -> SIDE_A [VERIFY]
+MEAS_HEIGHT_AT_STEP = 6.86  # height just before the tip step -> SIDE_A [VERIFY]
 
 # --- Raw construction (used where the MEAS_ value is None; fitted otherwise) -
 # Plan ring: ellipses with their long axis along X, the outer one's back at x = 0.
@@ -58,7 +58,7 @@ SIDE_CZ = 0.0  # centre z; 0 = on the bed (raw only) [VERIFY]
 HEIGHT_MAX = 10.0  # stock extruded before the side profile; above the tallest point
 
 # --- Tips --------------------------------------------------------------------
-TIP_SECTION_LENGTH = 5.0  # TIP_CUT_X = CUT_X - this [VERIFY]
+TIP_SECTION_LENGTH = 7.0  # TIP_CUT_X = CUT_X - this [VERIFY]
 TIP_HEIGHT = 3.0  # constant height of the tip section [VERIFY]
 TIP_CUT_SIDES = "both"  # "both", "upper" (+y) or "lower" (-y): which tips get the step [VERIFY]
 
