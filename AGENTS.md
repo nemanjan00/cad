@@ -132,6 +132,7 @@ Context and rules for AI coding agents working in this repo.
 | Dimensioned drawings | `cadlib/drawing.py` (`Sheet`: orthographic views from `project_to_viewport` + hand-drawn dimension/angle/leader marks, plain SVG); first user `diffuser_clip` (`drawing.svg`, written with `--render`) | `render.py` gives pictures without numbers; a reverse-engineered part needs a drawing the owner can check against calipers |
 | Measurements -> construction | `diffuser_clip`: raw construction values (ellipse axes, cut, side ellipse) at the top, plus `MEAS_*` caliper readings that each free one raw value; Newton fit, `None` = the raw value drives. The build prints fitted values and what calipers would read | Owner models the way the original was likely made (ellipse ring, cut, side ellipse) but measures with calipers; neither alone is convenient |
 | diffuser_clip construction | Outer minus inner ellipse, cut past the centre (the arms' own curve makes the tips converge), side ellipse intersected for the top, box cut for the flat tips; replaced arc + straight arms + separate tips (in git history) | Owner's call: matches how the original was most likely modelled |
+| ISTAD holder | `skadis_istad_holder`: open bin for the whole ISTAD box (owner's: 200 x 80 x 60), front lip with a 45° chamfer, bin 6 mm deeper than the box so it slides back from under the lip and lifts out; T-clips; flat-topped hex holes in the walls, solid around the seats | Owner: box must come out to be replaced but not lift when pulling bags; T-clips; honeycomb walls (back too, around the mount). Other box sizes: change `BOX` (variants if more boxes turn up) |
 
 ## Fastener stock
 
@@ -218,6 +219,7 @@ Context and rules for AI coding agents working in this repo.
 - The scan `scans/mint.stl` is gitignored, so it exists only on the PC it was
   put on; the measurements are in `cadlib/tins.py`. Offered: a scan-measuring
   tool in `tools/` (numpy; the first one was a throwaway script).
+- `skadis_istad_holder` (2026-12-22): built and checked, not printed. Ask: does the box stay put under the lip and not creep back (no detent yet)?
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.
   Printed: `rfid-dispenser` (works, see its README).

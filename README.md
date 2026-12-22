@@ -231,6 +231,7 @@ loop); `--no-show` skips the viewer.
 | [fastener_test](projects/fastener_test/) | tolerance calibration plate for M2/M3 holes, nuts, inserts |
 | [skadis_pen_holder](projects/skadis_pen_holder/) | pen cup for SKÅDIS, on two T-clips |
 | [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
+| [skadis_istad_holder](projects/skadis_istad_holder/) | honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it |
 | [rfid-dispenser](projects/rfid-dispenser/) | gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness |
 | [skadis_bit_holder](projects/skadis_bit_holder/) | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
 | [coin_tray](projects/coin_tray/) | desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch |
