@@ -37,6 +37,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
   coins.py       coin dimensions (RSD), shared by the coin projects
   tins.py        Altoids-size mint tin: outside shape, holder pockets, insert outlines
+  jumper_comb.py comb for Dupont jumper wires: the comb, or its slots as a cutter
 tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py,
                  skadis_drawing.py (writes docs/skadis.svg)
 docs/            stl-reversing.md: how to rebuild an STL as a parametric model;
@@ -242,6 +243,7 @@ loop); `--no-show` skips the viewer.
 | [mint_tin](projects/mint_tin/) | organiser, tin | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
 | [door_plate](projects/door_plate/) | multicolour, sign | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
 | [diffuser_clip](projects/diffuser_clip/) | clip, drawing | U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate |
+| [jumper_comb](projects/jumper_comb/) | electronics, cables | comb holding N Dupont jumper wires at 2.54 mm: snap-in pockets with lead-in flares; comb slots reusable from `cadlib.jumper_comb` |
 
 ## Gallery website
 
