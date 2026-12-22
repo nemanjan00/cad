@@ -1,0 +1,4 @@
+# shadcn CLI copies (qrp-shadcdn): kept as installed
+src/components/ui/
+src/lib/qrp-shadcdn/
+dist/

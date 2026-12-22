@@ -1,0 +1,72 @@
+# Builds every project in the CI image, generates the gallery (site/) and
+# publishes it to the `site` branch, which Render serves at cad.nemanja.top.
+# The branch is replaced on every run (one commit, no history), so old STL/STEP
+# exports don't pile up in the repo.
+name: site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the CI image (build123d only, no KiCad)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: cad
+          tags: cad:slim
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build every project (checks + STEP/STL/3MF exports)
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad:slim sh -ec '
+            for dir in projects/*/; do
+              name=$(basename "$dir")
+              echo "::group::$name"
+              python "projects/$name/$name.py" --no-show
+              echo "::endgroup::"
+            done
+          '
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: site/yarn.lock
+
+      - name: Generate the site
+        working-directory: site
+        run: |
+          yarn install --frozen-lockfile
+          yarn lint
+          yarn test
+          yarn build
+
+      - name: Publish to the site branch
+        working-directory: site/dist
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf .vite
+          git init -q -b site
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898248+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "site: build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site

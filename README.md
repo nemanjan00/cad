@@ -45,6 +45,7 @@ docs/            stl-reversing.md: how to rebuild an STL as a parametric model;
   skadis.py      IKEA SKÅDIS pegboard grid and hooks
 projects/<name>/ one directory per project: <name>.py + README.md; exports to build/<name>/
 build/           generated STEP/STL output (gitignored)
+site/            gallery website generator (cad.nemanja.top), see site/README.md
 scans/           raw 3D scans from a Creality Pika (gitignored, create it yourself)
 ```
 
@@ -226,21 +227,31 @@ loop); `--no-show` skips the viewer.
 
 ## Projects
 
-| Project | What |
-|---------|------|
-| [fastener_test](projects/fastener_test/) | tolerance calibration plate for M2/M3 holes, nuts, inserts |
-| [skadis_pen_holder](projects/skadis_pen_holder/) | pen cup for SKÅDIS, on two T-clips |
-| [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
-| [skadis_istad_holder](projects/skadis_istad_holder/) | honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it |
-| [rfid-dispenser](projects/rfid-dispenser/) | gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness |
-| [skadis_bit_holder](projects/skadis_bit_holder/) | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
-| [coin_tray](projects/coin_tray/) | desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch |
-| [coin_sorter](projects/coin_sorter/) | stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins) |
-| [case_insert](projects/case_insert/) | Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser |
-| [slot_plates](projects/slot_plates/) | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
-| [mint_tin](projects/mint_tin/) | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
-| [door_plate](projects/door_plate/) | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
-| [diffuser_clip](projects/diffuser_clip/) | U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate |
+| Project | Tags | What |
+|---------|------|------|
+| [fastener_test](projects/fastener_test/) | calibration | tolerance calibration plate for M2/M3 holes, nuts, inserts |
+| [skadis_pen_holder](projects/skadis_pen_holder/) | skadis, t-clips, desk | pen cup for SKÅDIS, on two T-clips |
+| [skadis_sockerbit_bracket](projects/skadis_sockerbit_bracket/) | skadis, ikea | cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS |
+| [skadis_istad_holder](projects/skadis_istad_holder/) | skadis, t-clips, ikea | honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it |
+| [rfid-dispenser](projects/rfid-dispenser/) | skadis, dispenser | gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness |
+| [skadis_bit_holder](projects/skadis_bit_holder/) | skadis, tools | 64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets |
+| [coin_tray](projects/coin_tray/) | coins, desk | desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch |
+| [coin_sorter](projects/coin_sorter/) | coins | stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins) |
+| [case_insert](projects/case_insert/) | organiser, case | Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser |
+| [slot_plates](projects/slot_plates/) | organiser | organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft) |
+| [mint_tin](projects/mint_tin/) | organiser, tin | showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser |
+| [door_plate](projects/door_plate/) | multicolour, sign | door plate: number and names raised on a flat plate, two colours (3MF with a part per filament) |
+| [diffuser_clip](projects/diffuser_clip/) | clip, drawing | U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate |
+
+## Gallery website
+
+<https://cad.nemanja.top> shows every project in the table above, with its
+README, renders, an interactive 3D view of each piece and STL/STEP/3MF
+downloads. On every push to `main`, `.github/workflows/site.yml` builds all
+projects in the Docker image, generates the site from `site/` and
+publishes it to the `site` branch, which Render serves. The table row
+publishes a project: its Tags column feeds the gallery's filters. Local
+preview and details: [`site/README.md`](site/README.md).
 
 ## Docker / CI
 

@@ -1,0 +1,38 @@
+{
+	"name": "cad-site",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Static gallery of the repo's models (cad.nemanja.top), generated from projects/ and build/",
+	"license": "CC0-1.0",
+	"scripts": {
+		"build": "vite build && node bin/build.js",
+		"build-watch": "nodemon --watch generator --watch src --watch bin --watch ../projects --watch ../README.md --ext js,css,md,svg,jpg,png --exec \"yarn build\"",
+		"lint": "eslint generator/ bin/ src/",
+		"test": "jest",
+		"test:watch": "jest --watch"
+	},
+	"jest": {
+		"testEnvironment": "node",
+		"forceExit": true,
+		"roots": [
+			"<rootDir>/generator"
+		]
+	},
+	"dependencies": {
+		"@nemanjan00/qrp": "^0.16.2",
+		"@nemanjan00/qrp-shadcdn": "^0.5.2",
+		"marked": "15",
+		"three": "^0.188.0"
+	},
+	"devDependencies": {
+		"@babel/core": "^8.1.9",
+		"@babel/eslint-parser": "^8.1.8",
+		"@tailwindcss/vite": "^4.3.5",
+		"eslint": "8",
+		"jest": "^30.5.2",
+		"nodemon": "^3.1.14",
+		"tailwindcss": "^4.3.5",
+		"tw-animate-css": "^1.5.0",
+		"vite": "^8.4.5"
+	}
+}

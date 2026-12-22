@@ -133,6 +133,8 @@ Context and rules for AI coding agents working in this repo.
 | Measurements -> construction | `diffuser_clip`: raw construction values (ellipse axes, cut, side ellipse) at the top, plus `MEAS_*` caliper readings that each free one raw value; Newton fit, `None` = the raw value drives. The build prints fitted values and what calipers would read | Owner models the way the original was likely made (ellipse ring, cut, side ellipse) but measures with calipers; neither alone is convenient |
 | diffuser_clip construction | Outer minus inner ellipse, cut past the centre (the arms' own curve makes the tips converge), side ellipse intersected for the top, box cut for the flat tips; replaced arc + straight arms + separate tips (in git history) | Owner's call: matches how the original was most likely modelled |
 | ISTAD holder | `skadis_istad_holder`: open bin for the whole ISTAD box (owner's: 200 x 80 x 60), front lip with a 45° chamfer, bin 6 mm deeper than the box so it slides back from under the lip and lifts out; T-clips; flat-topped hex holes in the walls, solid around the seats | Owner: box must come out to be replaced but not lift when pulling bags; T-clips; honeycomb walls (back too, around the mount). Other box sizes: change `BOX` (variants if more boxes turn up) |
+| Gallery website | `site/`: Node generator + Vite/Tailwind bundles with qrp and qrp-shadcdn components (shadcn CLI, `@qrp` registry), three.js STL viewer; published list = the root README "Projects" table (new Tags column) | Owner's pick: static site at cad.nemanja.top on Render, qrp for anything reactive (search, tag filters and viewed piece live in the URL via `query()`); project pages show the README, the renders, a 3D view per piece and STL/STEP/3MF downloads |
+| Exports and CI | `.github/workflows/site.yml`: on push to main, build the `cad` (slim) Docker target, run every `projects/<name>/<name>.py --no-show`, generate the site, force-push `site/dist` as a single commit to the `site` branch; Render serves that branch with no build step | Owner chose CI over building on Render (no apt there: no Noto Sans, so text geometry could drift) or committing exports (binaries in git history). The single-commit branch keeps old exports out of history |
 
 ## Fastener stock
 
@@ -198,12 +200,20 @@ Context and rules for AI coding agents working in this repo.
 - `check()` raises `CheckFailed` for anything that makes the design unusable.
 - README images: `renders()`, regenerated with `--render` and committed;
   embedded at the top of the project README.
-- Add the project to the table in the root README.
+- Add the project to the table in the root README, with tags (comma
+  separated, lower case; reuse existing ones). That row is what publishes
+  it on the gallery site; the first local image in its README is the
+  gallery thumbnail.
 - SKÅDIS projects subclass `cadlib.skadis.SkadisProject`: set `MOUNT`,
   provide `hooks` (slot positions) and `hung` (part in the board frame,
   built with `self.MOUNT.add(self.hooks)`). The base checks mounting,
   exports separate prints (`extra_parts`), shows part and pieces as separate
   objects (`parts`), and provides `self.board`.
+- JavaScript (`site/`) follows the owner's `/implement-js` skill: tabs,
+  double quotes, CommonJS `require("x").name`, promises chained with
+  `.then()`, a folder with `index.js` per module, jest tests in
+  `__tests__/`. See `site/README.md` for where it bends (browser ESM,
+  `generator/` instead of `src/`, no forever/husky).
 
 ## Where we left off (2026-12-20)
 
@@ -255,7 +265,8 @@ Context and rules for AI coding agents working in this repo.
     KUGGIS, SAMLA, ...)
   - a "new project" scaffold command with templates (SKÅDIS holder, SoB
     case, box with lid, front panel)
-  - CI workflow (build the Docker image per run vs. publish it to GHCR)
+  - CI image: built per run with the GHA layer cache (site workflow);
+    publishing it to GHCR is still an option if builds get slow
   - optional 0.3-0.5 mm lead-in chamfer on `InsertHole`
 
 ## Not decided yet
@@ -299,7 +310,4 @@ Context and rules for AI coding agents working in this repo.
   (nominal board only) locally, full check in CI.
 - CI workflow: renders are byte-identical between local and the Docker
   image, so CI can run `--render` and fail on `git diff --exit-code projects/`.
-- Whether generated exports (STEP/STL/DXF) are committed or built in CI
-  (currently written to gitignored `build/`).
-- CI pipeline itself (the Docker image exists; no workflow yet).
 - Shared conventions: units (build123d default is mm), parameter style.
