@@ -148,7 +148,9 @@ class SkadisBitHolder(SkadisProject):
         return [pl.location * bit for pl in pocket_planes()]
 
     def build(self) -> Part:
-        return self.hung  # printed as hung: bottom on the bed, back upright
+        # Print as hung: Y (up on the board) becomes Z (up on the bed).
+        part = Rot(90, 0, 0) * self.hung
+        return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
 
     # --- checks ------------------------------------------------------------
 

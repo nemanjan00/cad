@@ -159,7 +159,9 @@ class SkadisIstadHolder(SkadisProject):
         return self.box_at(FRONT_IN - CLEARANCE - BOX[1])
 
     def build(self) -> Part:
-        return self.hung  # printed as hung: floor on the bed, open top
+        # Print as hung: Y (up on the board) becomes Z (up on the bed).
+        part = Rot(90, 0, 0) * self.hung
+        return part.moved(Pos(0, 0, -part.bounding_box().min.Z))
 
     def check(self) -> None:
         super().check()  # mounting on SKÅDIS, clip handle sweeps inside the back wall
