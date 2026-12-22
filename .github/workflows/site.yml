@@ -34,13 +34,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # A project whose check fails exports nothing (its page is published
+      # without models) and doesn't hold back the others; the job still fails
+      # at the end, after publishing.
       - name: Build every project (checks + STEP/STL/3MF exports)
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" cad:slim sh -ec '
+            : > failed.txt
             for dir in projects/*/; do
               name=$(basename "$dir")
               echo "::group::$name"
-              python "projects/$name/$name.py" --no-show
+              python "projects/$name/$name.py" --no-show || { echo "::error::$name failed"; echo "$name" >> failed.txt; }
               echo "::endgroup::"
             done
           '
@@ -70,3 +74,10 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898248+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "site: build of ${GITHUB_SHA}"
           git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
+
+      - name: Fail if a project failed
+        run: |
+          if [ -s failed.txt ]; then
+            echo "::error::failed (published without models): $(tr '\n' ' ' < failed.txt)"
+            exit 1
+          fi
