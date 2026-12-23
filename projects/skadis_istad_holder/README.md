@@ -5,7 +5,7 @@
 <img src="render_side.svg" width="45%" alt="Side view: box under the front lip, space behind it to slide back"> <img src="render_back.svg" width="45%" alt="Back: T-clip seats in solid discs, honeycomb around them">
 
 Open-top bin that holds a whole box of IKEA ISTAD resealable bags
-(210 x 90 x 60 mm, the box the owner uses; its 200 mm side along the board)
+(210 x 90 x 60 mm, the box the owner uses; its 210 mm side along the board)
 on SKÅDIS. Take bags out of the box while it hangs. A **lip** along the front
 wall reaches 5 mm over the box's top front edge, so pulling a bag doesn't lift
 the box.
