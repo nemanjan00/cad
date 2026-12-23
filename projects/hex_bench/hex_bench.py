@@ -162,41 +162,37 @@ class HexBenchProject(Project):
         out = []
         if (e := GRID.clip_strain()) > MAX_CLIP_STRAIN:
             out.append(f"U-clip prongs strain {e:.1%} snapping in (max {MAX_CLIP_STRAIN:.1%})")
-        plug, clip = self.plug(GRID.clearance, 1), GRID.clip()
 
         def hits(a: Part, b: Part) -> bool:
             c = a & b
             return c is not None and c.volume > 1e-3
 
-        for t in range(3):  # 0°, 60°, 120° (the rest are the same clip turned over)
-            held, c = GRID.place(plug, (1, 1), t), Pos(*GRID.centre((1, 1))) * Rot(0, 0, 60 * t) * clip
-            if hits(c, self.coupon) or hits(c, held):
-                out.append(f"U-clip at {60 * t}° doesn't fit the socket and foot")
-            if not hits(Pos(0, 0, -0.3) * c, held):
-                out.append(f"U-clip at {60 * t}° pulls out of the foot")
-            if not hits(Pos(0, 0, 0.3) * held, c):
-                out.append(f"holder held by a U-clip at {60 * t}° still lifts off")
-        # Edge sockets: the clip's bar must stay clear of the next panel's tabs in their slots.
-        right, up = GRID.panel_shift(*PANEL)
-        cols, rows = PANEL
-        left_col = [(-(r // 2), r) for r in range(rows)]
-        bottom_row = [(c, 0) for c in range(cols)]
-        for shift, cells in ((right, left_col), (up, bottom_row)):
-            other = Pos(*GRID.centre((-shift[0], -shift[1]))) * self.part
-            for cell in cells:
-                for t in range(3):
-                    if hits(Pos(*GRID.centre(cell)) * Rot(0, 0, 60 * t) * clip, other):
-                        out.append(f"U-clip at edge cell {cell}, {60 * t}° hits the next panel's tab")
+        # A two-cell holder held by one clip, on webs at 0°, 60° and 120° of the coupon.
+        for pair in (((0, 0), (1, 0)), ((1, 0), (1, 1)), ((1, 0), (0, 1))):
+            held, clip = GRID.place(GRID.base(list(pair)), (0, 0)), GRID.web(*pair) * GRID.clip()
+            if hits(clip, self.coupon) or hits(clip, held) or hits(held, self.coupon):
+                out.append(f"U-clip on the web {pair} doesn't fit the panel and holder")
+            if not hits(Pos(0, 0, -0.3) * clip, held):
+                out.append(f"U-clip on the web {pair} pulls out of the holder")
+            if not hits(Pos(0, 0, 0.3) * held, clip):
+                out.append(f"holder held by a U-clip on the web {pair} still lifts off")
+        # Clips next to the panel's edges must stay clear of the neighbours' tabs.
+        right, up = GRID.panel_shift(3, 2)
+        neighbours = [Pos(*GRID.centre((sx * d[0], sx * d[1]))) * self.coupon for d in (right, up) for sx in (-1, 1)]
+        for pair in GRID.webs(GRID.rows_cells(3, 2)):
+            clip = GRID.web(*pair) * GRID.clip()
+            if any(hits(clip, n) for n in neighbours):
+                out.append(f"U-clip on the web {pair} hits the next panel's tab")
         return out
 
     @cached_property
     def clip_section(self) -> list[Part]:
-        """Coupon socket with a plug held by a clip, cut through the clip's plane."""
-        cell = (1, 1)
-        x, y = GRID.centre(cell)
-        half = Pos(x, y + 15, 0) * Box(40, 30, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        shapes = [self.coupon, GRID.place(self.plug(GRID.clearance, 1), cell), Pos(x, y) * GRID.clip()]
-        return [Pos(-x, -y) * (s & half) for s in shapes]
+        """Coupon with a two-cell holder held by a clip, cut through the clip's plane."""
+        pair = ((0, 0), (1, 0))
+        web = GRID.web(*pair)
+        shapes = [self.coupon, GRID.place(GRID.base(list(pair)), (0, 0)), web * GRID.clip()]
+        half = web * Pos(0, 15, 0) * Box(40, 30, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        return [web.inverse() * (s & half) for s in shapes]
 
     @cached_property
     def scene(self) -> tuple[list[Part], list[Part]]:
@@ -221,7 +217,7 @@ class HexBenchProject(Project):
             Render("render.svg", [*self.panels, *placed, *devices], direction=(0.6, -1.4, 1.3), width_px=800),
             Render("render_top.svg", [*self.panels, *placed], direction=(0, 0, 1), up=(0, 1, 0), width_px=800),
             Render("render_joint.svg", self.part, direction=(1.0, -0.6, 1.4)),
-            Render("render_clip.svg", self.clip_section, direction=(0.25, -1, 0.2), width_px=640),
+            Render("render_clip.svg", self.clip_section, direction=(0.15, -1, 0.12), width_px=640),
             Render("render_clip_part.svg", GRID.clip(), direction=(0.6, -1, 0.5), width_px=320),
             Render("render_underside.svg", self.coupon, direction=(0.5, -0.7, -1.2), width_px=480),
             Render("render_stand.svg", self.stand.part(), direction=(1.2, -1.0, 0.9)),
