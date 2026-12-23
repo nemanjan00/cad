@@ -516,11 +516,13 @@ class Layout:
 class CombStand:
     """A jumper comb (cadlib.jumper_comb) on a post on a hex base: holds a
     ribbon of loose jumpers ``wire_z`` above the panel, running along the
-    holder's X. Wires press in from the top."""
+    holder's X (``along_y``: Y, the directions 60° turns don't reach).
+    Wires press in from the top."""
 
     grid: HexGrid
     comb: JumperComb
     wire_z: float = 20.0  # wire centres above the panel's top
+    along_y: bool = False
 
     @property
     def name(self) -> str:
@@ -538,7 +540,8 @@ class CombStand:
 
     @cached_property
     def _footprint(self) -> tuple[Sketch, list[Cell]]:
-        return self.grid.footprint(self.comb.thickness, self.comb.width)
+        size = (self.comb.thickness, self.comb.width)
+        return self.grid.footprint(*(size[::-1] if self.along_y else size))
 
     @property
     def footprint(self) -> Sketch:
@@ -549,7 +552,7 @@ class CombStand:
         return self._footprint[1]
 
     def wire_ys(self) -> list[float]:
-        """Wire positions across the stand (holder frame Y)."""
+        """Wire positions across the stand (holder frame Y, or X when ``along_y``)."""
         return [x - self.comb.width / 2 for x in self.comb.centres()]
 
     def part(self) -> Part:
@@ -557,6 +560,6 @@ class CombStand:
         # In the comb's own frame (profile XY, wires along Z), top edge at y = h.
         post = Pos(c.width / 2, h / 2) * extrude(Sketch() + Rectangle(c.width, h), c.thickness)
         post -= Pos(0, h - c.height) * c.slots()
-        # Stand it up: profile y -> Z, wires (comb Z) -> holder X.
-        stood = Rot(0, 0, 90) * Rot(90, 0, 0) * Pos(-c.width / 2, 0, -c.thickness / 2) * post
+        # Stand it up: profile y -> Z, wires (comb Z) -> holder X (or Y).
+        stood = Rot(0, 0, 0 if self.along_y else 90) * Rot(90, 0, 0) * Pos(-c.width / 2, 0, -c.thickness / 2) * post
         return self.grid.base_in(self.footprint, self.cells) + Pos(0, 0, self.grid.foot_h + self.grid.floor) * stood

@@ -3,12 +3,14 @@ device holders that drop into it (cadlib.hexbench).
 
 Brainstorm stage: the panel, a fit coupon and one example holder, for a
 SEGGER J-Link (BASE/EDU housing), and a jumper-comb stand. Holders sit in
-6 orientations (60° steps) at any cell. The demo layout: two J-Links at
-different angles, and dummy boxes (a logic analyzer and a target board)
-wired through the comb stand.
+6 orientations (60° steps) at any cell. The demo layout: the Saleae Logic
+Pro 8 case (projects/saleae_pro8_case) wired to a dummy target board
+through a comb stand, and two J-Links at different angles.
 """
 
+import importlib.util
 from functools import cached_property
+from pathlib import Path
 
 from build123d import *
 
@@ -24,10 +26,18 @@ PANEL = (10, 10)  # cols x rows of sockets (rows even, so panels stack); the dem
 JLINK = Device("jlink", (53.0, 100.0, 27.0), open_side="-y",
                cutouts=(("+y", 0.0, 18.0, 3.0),))  # side, offset, width, height above floor
 
-# Demo only (not exported): dummy boxes, a logic analyzer wired to a target
-# board through a comb stand, 8 jumpers.
-DUMMY_ANALYZER = Device("analyzer (dummy)", (55.0, 32.0, 16.0), open_side="+x")
-DUMMY_TARGET = Device("target (dummy)", (50.0, 35.0, 10.0), open_side="-x")
+# Demo only (not exported): the Saleae case, wired to a dummy target board
+# through a comb stand, 8 jumpers.
+DUMMY_TARGET = Device("target (dummy)", (50.0, 35.0, 10.0), open_side="+y")
+
+
+def saleae_case():
+    """The Saleae Logic Pro 8 case project, loaded from its own directory."""
+    path = Path(__file__).resolve().parents[1] / "saleae_pro8_case" / "saleae_pro8_case.py"
+    spec = importlib.util.spec_from_file_location("saleae_pro8_case", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 COMB = JumperComb(n=8)
 WIRE_Z = 20.0  # comb wire height above the panel
 WIRE_D = 1.6
@@ -59,23 +69,40 @@ class HexBenchProject(Project):
         return self.stand.part()
 
     @cached_property
-    def analyzer(self) -> DeviceHolder:
-        return DeviceHolder(GRID, DUMMY_ANALYZER)
+    def saleae_module(self):
+        return saleae_case()
+
+    @cached_property
+    def saleae(self):
+        return self.saleae_module.SaleaePro8Case()
+
+    @cached_property
+    def demo_stand(self) -> CombStand:
+        """Wires along Y: in line with the Saleae's probe face, whatever its turn."""
+        return CombStand(GRID, COMB, WIRE_Z, along_y=True)
 
     @cached_property
     def target(self) -> DeviceHolder:
         return DeviceHolder(GRID, DUMMY_TARGET)
 
+    # The Saleae, the comb stand and the target in a line along the Saleae's
+    # probe direction, all turned 60° (cell steps of (2, -1), 34.6 mm): found by
+    # searching the joined panels for a free line.
+    SALEAE_AT, TURN, STAND_STEPS, TARGET_STEPS = (-1, 7), 1, 2, 3
+
+    def along(self, steps: int):
+        dq, dr = 2, -1  # (1, -2), the probe direction at turn 0, turned once
+        return self.SALEAE_AT[0] + steps * dq, self.SALEAE_AT[1] + steps * dr
+
     @cached_property
     def layout(self) -> Layout:
-        # Two panels side by side (the second starts at cell (10, 0)); positions
-        # found by searching for free spots: analyzer -> two comb stands ->
-        # target in one row, J-Links at 0°, 120° (across the seam) and a
-        # second target at 60°.
+        # Two panels side by side (the second starts at cell (10, 0)); J-Links at
+        # 120° (across the seam) and 0°.
+        t = self.TURN
         return Layout(GRID, 2 * PANEL[0], PANEL[1], [
-            (self.analyzer, (-1, 6), 0), (self.stand, (2, 6), 0), (self.stand, (4, 6), 0),
-            (self.target, (6, 6), 0),
-            (self.jlink, (10, 3), 2), (self.jlink, (15, 4), 0), (self.target, (3, 2), 1),
+            (self.saleae, self.SALEAE_AT, t), (self.demo_stand, self.along(self.STAND_STEPS), t),
+            (self.target, self.along(self.TARGET_STEPS), t),
+            (self.jlink, (10, 3), 2), (self.jlink, (15, 4), 0),
         ])
 
     @cached_property
@@ -85,23 +112,25 @@ class HexBenchProject(Project):
 
     @cached_property
     def wires(self) -> list[Part]:
-        """Jumpers from the analyzer's open end, up into the comb, down to the target."""
-        a, st, st2, t = (GRID.location(c, n) for _, c, n in self.layout.items[:4])
-        ax = a.position.X + DUMMY_ANALYZER.size[0] / 2
-        tx = t.position.X - DUMMY_TARGET.size[0] / 2
-        sx, sx2 = st.position.X, st2.position.X
-        za = a.position.Z + self.analyzer.z_floor + DUMMY_ANALYZER.size[2] / 2
-        zt = t.position.Z + self.target.z_floor + DUMMY_TARGET.size[2] / 2
-        zw = st.position.Z + self.stand.z_wire
-        span = COMB.thickness / 2 + 4
+        """Jumpers from the Saleae's probe header, up into the comb, down into
+        the target. Built in the Saleae's frame (everything in the line shares
+        its turn, so the stand and target sit on its -Y axis), then placed."""
+        m, step = self.saleae_module, 2 * GRID.pitch * 3 ** 0.5 / 2
+        y_probe = m.DEV_Y0 - m.CENTRE[1]  # the device's probe face
+        z_probe = GRID.foot_h + m.CASE_FLOOR + m.DEV_H - m.PROBE_TOP_OFF - m.PROBE_H / 2
+        y_stand = -self.STAND_STEPS * step
+        y_target = -self.TARGET_STEPS * step + DUMMY_TARGET.size[1] / 2  # its open side
+        z_target = self.target.z_floor + DUMMY_TARGET.size[2] / 2
+        zw, span = self.demo_stand.z_wire, COMB.thickness / 2 + 4
+        frame = GRID.location(self.SALEAE_AT, self.TURN)
         out = []
-        for dy in self.stand.wire_ys():
-            y = st.position.Y + dy
-            pts = [Vector(ax, y, za), Vector(sx - span, y, zw), Vector(sx2 + span, y, zw), Vector(tx, y, zt)]
+        for x in self.demo_stand.wire_ys():
+            pts = [Vector(x, y_probe, z_probe), Vector(x, y_stand + span, zw), Vector(x, y_stand - span, zw),
+                   Vector(x, y_target, z_target)]
             segs = [Solid.make_cylinder(WIRE_D / 2, (q - p).length, Plane(origin=p, z_dir=q - p))
                     for p, q in zip(pts, pts[1:])]
             joints = [Pos(p) * Sphere(WIRE_D / 2) for p in pts[1:-1]]
-            out.append(Part() + segs + joints)
+            out.append(frame * (Part() + segs + joints))
         return out
 
     def build(self) -> Part:
@@ -126,10 +155,10 @@ class HexBenchProject(Project):
 
     def check(self) -> None:
         problems = self.jlink.problems(self.jlink_part) + self.layout.problems() + COMB.problems()
-        stands = [GRID.place(self.stand_part, *item[1:]) for item in self.layout.items[1:3]]
+        stand = GRID.place(self.demo_stand.part(), *self.layout.items[1][1:])
         for w in self.wires:
-            if any((c := w & st) is not None and c.volume > 1e-3 for st in stands):
-                problems.append("demo jumpers don't pass through the combs' pockets")
+            if (c := w & stand) is not None and c.volume > 1e-3:
+                problems.append("demo jumpers don't pass through the comb's pockets")
                 break
         problems += self.clip_problems()
         # Panels: next to each other without overlap, and the dovetails hold when pulled apart.
@@ -196,14 +225,18 @@ class HexBenchProject(Project):
 
     @cached_property
     def scene(self) -> tuple[list[Part], list[Part]]:
-        parts = {id(self.jlink): self.jlink_part, id(self.stand): self.stand_part}
+        sal = self.saleae
+        parts = {id(self.jlink): self.jlink_part, id(sal): sal.bottom}
         cache = {}
         placed = []
         for h, c, t in self.layout.items:
             part = parts.get(id(h)) or cache.setdefault(id(h), h.part())
             placed.append(GRID.place(part, c, t))
+        at = self.layout.items[0]
+        placed.append(GRID.place(sal.to_holder(sal.top), *at[1:]))
         devices = [GRID.location(c, t) * h.device_at() for h, c, t in self.layout.items
                    if isinstance(h, DeviceHolder)]
+        devices += [GRID.place(sal.to_holder(x), *at[1:]) for x in (sal.device, sal.plug(), sal.relief)]
         return placed, devices + self.wires
 
     def preview(self):

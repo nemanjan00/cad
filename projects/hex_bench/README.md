@@ -1,8 +1,8 @@
 # Hex bench
 
-<img src="render.svg" width="90%" alt="Demo: two joined panels with J-Link holders at 0° and 120°, dummy boxes, and jumpers through two comb stands">
+<img src="render.svg" width="90%" alt="Demo: two joined panels, the Saleae case wired through a comb stand to a target, J-Link holders at 0° and 120°">
 
-<img src="render_top.svg" width="90%" alt="Demo from above: holders at 0°, 60° and 120°, one across the seam between the panels">
+<img src="render_top.svg" width="90%" alt="Demo from above: Saleae, comb and target at 60°, J-Links at 120° (across the seam) and 0°">
 
 A **hardware-hacking bench in one piece**: a thin panel of hex sockets with
 device holders dropped into it, like Gridfinity on a hex lattice. A holder's
@@ -55,9 +55,12 @@ a bigger work area.
 - **Example**: SEGGER J-Link BASE/EDU, 100 x 53 x 27 mm (datasheet size,
   not measured). JTAG ribbon out of the open end, USB through a slot in the
   far wall.
-- **Demo** (renders only): two panels joined. A dummy logic analyzer is wired
-  to a dummy target board with 8 jumpers through two comb stands. There are
-  J-Links at 0° and 120° (across the seam), and a second target at 60°.
+- **Demo** (renders only): two panels joined. The
+  [Saleae Logic Pro 8 case](../saleae_pro8_case/), turned 60°, is wired to a
+  dummy target board with 8 jumpers through a comb stand in line with its
+  probe header. There are J-Links at 120° (across the seam) and 0°.
+  The stand's wires run along Y here (`CombStand(along_y=True)`): 60° turns
+  only reach directions 30° off a stand's X, and that's where the probe face points.
 
 **Brainstorm stage.** Nothing is printed yet.
 
