@@ -2,15 +2,19 @@
 Picatinny rail) on hex feet, and two identical jaws that slide on it.
 
 Each jaw holds a board edge in a notch on top of its inner face: a flat
-ledge under the board and a 45° undercut lip over its top corner. A rubber
-band in a groove round both jaws, low down where jaw and rail meet, pulls
-them together: spread them to put a board in, and the band clamps it. The
-lip turns the band's pull into a push down, so the board is pressed flat on
-the ledges, whatever its thickness up to the lip's height.
+ledge under the board and a 45° undercut lip over its top corner. Each jaw
+has its own rubber band: round a groove at the jaw's back and sides, along
+both sides of the rail, hooked into a dovetail slot across the rail head.
+The band pulls its jaw toward the slot; the lip turns that pull into a push
+down, so the board is pressed flat on the ledges, whatever its thickness up
+to the lip's height. Lock one jaw with an M3 screw (heat-set insert, down
+onto the rail head) and let the band pull the other: the board then can't
+drift along the rail.
 
 Rail frame: rail along X, cell (0, 0) under its middle; holder frame z (the
 hex feet's bottoms at z = 0). Everything prints as modelled: the 45° faces
-(head flanks, jaw lips, channel) need no supports.
+(head flanks, jaw lips, slot undercuts) need no supports; the channel's
+roof is a short bridge with extra clearance for sag.
 """
 
 import math
@@ -18,6 +22,7 @@ from functools import cached_property
 
 from build123d import *
 
+from cadlib.fasteners import InsertHole, insert
 from cadlib.hexbench import HexGrid, Layout
 from cadlib.project import CheckFailed, Project, Render
 
@@ -35,7 +40,10 @@ JAW_L = 14.0  # along the rail
 JAW_W = 30.0  # across: the length of board edge it holds
 JAW_LIFT = 0.3  # jaw bottom above the base's top
 SLIDE = 0.2  # per side, channel to rail head
-LEDGE_Z = 6.5  # board underside above the base's top: components underneath need this much
+ROOF_GAP = 0.5  # channel roof above the head: a 10 mm bridge, room for sag
+LEDGE_Z = 10.0  # board underside above the base's top: 6.4 mm over the head, 4.4 over the bands
+LOCK_INSERT = "M3-0.5-5.7"  # heat-set insert behind the lip; an M3 screw down onto the head locks the jaw
+LOCK_SCREW_L = 10.0  # M3 x 10 socket head: reaches below the head's top
 LIP = 3.0  # 45° undercut: taller than the thickest board, so the lip reaches over its corner
 LEDGE_OUT = 1.5  # ledge sticks out past the lip's tip (what the board rests on beyond it)
 BACK_R = 4.0  # jaw's back corners, round for the band
@@ -54,6 +62,7 @@ SLOT_PITCH = 20.0  # along the rail: one per cell (owner)
 SLOT_TOP = 2.0  # opening at the head's top
 SLOT_BOTTOM = 4.0  # width at the bottom: room for two bands
 SLOT_FLOOR = 0.6  # slot bottom above the base's top
+SLOT_END_CHAMFER = 1.0  # 45° on the slot's ends, where the band bends round them
 
 # --- Boards (checks and demo) -------------------------------------------------------
 BOARD_T = (0.8, 2.4)  # thinnest and thickest board held
@@ -117,7 +126,12 @@ class PcbClamp(Project):
         half = [(0, SLOT_FLOOR), (b, SLOT_FLOOR), (b, z_45), (t, z_top), (t, z_top + 1), (0, z_top + 1)]
         pts = half + [(-x, z) for x, z in reversed(half[1:-1])]
         sk = Plane.XZ * (Sketch() + Polygon(*[(x, S + z) for x, z in pts], align=None))
-        return Pos(0, HEAD[0] + 1, 0) * extrude(sk, 2 * HEAD[0] + 2)
+        slot = Pos(0, HEAD[0] + 1, 0) * extrude(sk, 2 * HEAD[0] + 2)
+        # 45° chamfers where the slot meets the head's sides: the band bends round them.
+        c, h = SLOT_END_CHAMFER, HEAD[0] + 0.01
+        flare = Sketch() + [Polygon((-b, sy * (h - c)), (b, sy * (h - c)), (b + c, sy * h), (b + c, sy * (h + 1)),
+                                    (-b - c, sy * (h + 1)), (-b - c, sy * h), align=None) for sy in (-1, 1)]
+        return slot + Pos(0, 0, S + SLOT_FLOOR) * extrude(flare, HEAD_TOP - SLOT_FLOOR + 1)
 
     # --- jaw -----------------------------------------------------------------------
 
@@ -130,6 +144,10 @@ class PcbClamp(Project):
         body = Pos(0, 0, z0) * extrude(outline, S + JAW_H - z0)
         # Channel: the rail head grown by the slide clearance, through the jaw.
         body -= Pos(0, 0, S) * extrude(Plane.YZ.offset(-1) * head_profile(SLIDE, below=1.0), JAW_L + 2)
+        roof = 2 * (HEAD[0] + SLIDE)
+        body -= Pos(JAW_L / 2, 0, S + HEAD_TOP) * Box(JAW_L + 2, roof, SLIDE + ROOF_GAP, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # Lock: heat-set insert from the top, behind the lip; the screw goes on down onto the head.
+        body -= self.lock_hole
         # Board notch, in the XZ section: ledge at LEDGE_Z, 45° lip from the wall up to the top.
         # The lip's underside runs (WALL_X, LEDGE_Z) -> (WALL_X + LIP, JAW_H): 45°, facing down and in.
         notch = [(WALL_X, LEDGE_Z), (JAW_L + 1, LEDGE_Z), (JAW_L + 1, JAW_H + 1), (WALL_X + LIP + 1, JAW_H + 1),
@@ -142,6 +160,17 @@ class PcbClamp(Project):
         inner = Pos(JAW_L - 0.01, -JAW_W, 0) * Box(10, 2 * JAW_W, 100, align=(Align.MIN, Align.MIN, Align.MIN))
         body -= ring - inner
         return body
+
+    @property
+    def lock_x(self) -> float:
+        return (BAND_D + WALL_X) / 2  # between the back groove and the lip's root
+
+    @cached_property
+    def lock_hole(self) -> Part:
+        ins = insert(LOCK_INSERT)
+        hole = Pos(self.lock_x, 0, S + JAW_H) * InsertHole(ins, mode=Mode.PRIVATE)
+        screw = Pos(self.lock_x, 0, S + HEAD_TOP) * Cylinder(1.7, JAW_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        return hole + screw
 
     def jaw_at(self, back_x: float, facing: int) -> Part:
         """A jaw on the rail, back face at ``back_x``, notch facing +X (1) or -X (-1)."""
@@ -228,6 +257,14 @@ class PcbClamp(Project):
         # Hooked: pulled toward its jaw, or lifted, the band's end bears on the slot's undercut.
         if hits(Pos(-0.4, 0, 0.4) * band_a, rail) < 0.01:
             problems.append("band pulls out of its slot: the undercut doesn't hold it")
+        ins = insert(LOCK_INSERT)
+        hole_r, hole_d = ins.nut_data["dc"] / 2, ins.nut_data["m"] + 1.0
+        if self.lock_x - hole_r < BAND_D + 0.8 or self.lock_x + hole_r > WALL_X - 0.8:
+            problems.append("lock insert too close to the band groove or the notch")
+        if JAW_H - hole_d < HEAD_TOP + SLIDE + ROOF_GAP + 1.0:
+            problems.append("lock insert reaches the channel")
+        if JAW_H - LOCK_SCREW_L > HEAD_TOP:
+            problems.append(f"M3 x {LOCK_SCREW_L:.0f} lock screw doesn't reach the rail head")
         if BAND_Z + BAND_W / 2 > LEDGE_Z - 0.4:
             problems.append("band groove too close under the ledge")
         if problems:
@@ -235,7 +272,10 @@ class PcbClamp(Project):
         print(f"rail {RAIL_L:.1f} x {BASE_W} mm on {len(self.cells)} cells, head {2 * HEAD[0]} mm wide; "
               f"jaw {JAW_L} x {JAW_W} x {JAW_H - JAW_LIFT:.1f} mm; boards {BOARD_T[0]}-{BOARD_T[1]} mm thick, "
               f"underside {LEDGE_Z} mm above the rail's base; band {BAND_Z:.1f} mm up, over the {HEAD_TOP:.1f} mm head; "
-              f"{len(self.slot_xs)} band slots, {SLOT_PITCH:.0f} mm apart")
+              f"{len(self.slot_xs)} band slots, {SLOT_PITCH:.0f} mm apart; under the board: {LEDGE_Z - HEAD_TOP:.1f} mm "
+              f"over the head, {LEDGE_Z - BAND_Z - BAND_R:.1f} over the bands; keep-out from a 1.6 mm board's edge: "
+              f"{LIP - 1.6:.1f} on top, {JAW_L - WALL_X - 1.6:.1f} underneath; widest board "
+              f"{2 * (RAIL_L / 2 - WALL_X - 1.6):.0f} mm")
 
     @cached_property
     def demo(self) -> list[Part]:
