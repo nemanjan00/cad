@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin tray (RSD) · CAD models</title>
+<meta name="description" content="desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch">
+<link rel="canonical" href="https://cad.nemanja.top/coin_tray/">
+<meta property="og:title" content="Coin tray (RSD) · CAD models">
+<meta property="og:description" content="desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Coin tray (RSD)</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">desk tray for RSD coins: a 25° trough per denomination, coins on edge slide to a stop with a thumb notch</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=coins" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">coins</a> <a href="/?tag=desk" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">desk</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="100%" alt="Coin tray with sample coins in all five troughs">
+
+<p>Desk tray for Serbian dinar coins: one sloped trough per denomination
+(1, 2, 5, 10, 20, left to right). Coins stand on edge, face to face, like an
+unrolled coin roll. The troughs slope 25° down toward you, so the stack
+slides forward by itself and the front coin always leans on the same stop.
+Take a coin: thumb into the notch in the stop, slide the front coin up and
+out. The top of every coin sticks out of its trough (8-11 mm), so you can
+also pinch it.</p>
+<p><img src="render_front.svg" width="55%" alt="Front view: troughs, notches and labels"> <img src="render_section.svg" width="43%" alt="Side cut through the 20 dinar trough: coins leaning on the stop, rib below"></p>
+<p>The renders show <strong>sample coins</strong> at their real sizes (diameter and
+thickness from the table below) to check the fit; the 20 dinar trough
+holds a full roll of 50. Left: front view (the
+labels sit on a band behind the troughs). Right: cut through the 20 dinar
+trough; the coins lean on the stop above the lip, under the notch.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/coin_tray/coin_tray.py            # check, export, preview
+python projects/coin_tray/coin_tray.py --name &quot;Ana&quot;  # engrave a name on both sides
+python projects/coin_tray/coin_tray.py --render   # also update the images above
+# -&gt; build/coin_tray/coin_tray.{step,stl}
+</code></pre>
+<p>The build fails (exit 1) unless all of these pass:</p>
+<ul>
+<li><strong>Slide:</strong> <code>ANGLE</code> is at least <code>atan(MU) + SLIDE_MARGIN</code></li>
+<li>per trough:<ul>
+<li>a <strong>full stack</strong>, grown by <code>GAP_MIN</code> per side, touches nothing (also catches
+the notch, ramp or label cutting into the trough)</li>
+<li>the <strong>stop</strong> leaves <code>BEAR_MIN</code> per side beside the notch, the lip is at
+least 3 mm, the notch is at least 10 mm (a thumb)</li>
+<li>the coin <strong>sticks out</strong> at least <code>EXPOSE_MIN</code></li>
+<li>it <strong>holds a roll</strong>: at least <code>COUNT</code> (50) coins</li>
+</ul>
+</li>
+<li>the <strong>name</strong> (if any) lies wholly on the side faces and fits at
+<code>NAME_H_MIN</code> or larger</li>
+</ul>
+<p>The run prints, per coin, the trough width, capacity, how far it sticks
+out, and the notch width.</p>
+<h2>Coins</h2>
+<table>
+<thead>
+<tr>
+<th>Coin</th>
+<th>Diameter</th>
+<th>Thickness</th>
+<th>Weight</th>
+<th>Holds (<code>TROUGH_L</code> 105)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>20 mm</td>
+<td>~1.9</td>
+<td>4.20 g</td>
+<td>~55</td>
+</tr>
+<tr>
+<td>2</td>
+<td>22 mm</td>
+<td>~1.9-2.0</td>
+<td>5.05 g</td>
+<td>~52</td>
+</tr>
+<tr>
+<td>5</td>
+<td>24 mm</td>
+<td>~1.9-2.0</td>
+<td>5.78 g</td>
+<td>~52</td>
+</tr>
+<tr>
+<td>10</td>
+<td>26 mm</td>
+<td>~2.0-2.1</td>
+<td>7.77 g</td>
+<td>50</td>
+</tr>
+<tr>
+<td>20</td>
+<td>28 mm</td>
+<td>~2.1</td>
+<td>9.0 g</td>
+<td>50</td>
+</tr>
+</tbody></table>
+<p>Diameters, weights and thicknesses: owner (thicknesses approximate;
+<code>cadlib/coins.py</code> takes the upper end of a range). The thickest, 2.1 mm,
+sets the trough length: 50 x 2.1 = 105 mm. A real roll of 50 did not fit
+the first print (80 mm troughs, made for ~40).</p>
+<h2>Parameters</h2>
+<p>At the top of <code>coin_tray.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>COINS</code></td>
+<td><code>RSD</code></td>
+<td>left to right; reorder the tuple to reorder the troughs</td>
+</tr>
+<tr>
+<td><code>ANGLE</code></td>
+<td>25°</td>
+<td>slope. Steeper slides more surely but makes the tray taller</td>
+</tr>
+<tr>
+<td><code>MU</code></td>
+<td>0.35</td>
+<td>coin-on-PETG static friction: <strong>estimate</strong> (needs ~19°)</td>
+</tr>
+<tr>
+<td><code>COUNT</code></td>
+<td>50</td>
+<td>coins per trough (a roll); <code>TROUGH_L</code> = this x thickest coin = 105 mm, no margin; the build fails if any trough holds fewer</td>
+</tr>
+<tr>
+<td><code>NAME</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>engraved on both sides (0.6 mm, low down, read from outside) so trays don&#39;t get mixed up; <code>--name</code> sets it, empty = none</td>
+</tr>
+<tr>
+<td><code>NAME_H</code>, <code>NAME_H_MIN</code></td>
+<td>10, 5 mm</td>
+<td>font size; a long name shrinks to fit, down to the minimum (else the build fails)</td>
+</tr>
+<tr>
+<td><code>CLEARANCE</code></td>
+<td>0.5 mm</td>
+<td>per side around the coin</td>
+</tr>
+<tr>
+<td><code>DEPTH</code></td>
+<td>0.6</td>
+<td>trough depth / coin diameter</td>
+</tr>
+<tr>
+<td><code>NOTCH_W</code>, <code>LIP</code></td>
+<td>14 mm, 0.3</td>
+<td>thumb notch in the stop; stop height under it / diameter</td>
+</tr>
+<tr>
+<td><code>WALL</code>, <code>FLOOR</code></td>
+<td>3, 2 mm</td>
+<td>walls (and ribs), floor under the deepest trough</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<img src="render_print.svg" width="40%" alt="Print orientation: standing on its front face">
+
+<ul>
+<li>Material: PETG HF</li>
+<li><strong>Stand it on its front face</strong>, as exported. No supports:<ul>
+<li>the trough floors are vertical, so the layer lines are smooth walls
+for the coins to slide on. Printed flat, the 25° floors would be a
+staircase of 0.2 mm steps across the slide</li>
+<li>the back ends of the troughs ramp up at 45° instead of a 30 mm bridge</li>
+<li>the ribs underneath lean 25° from vertical</li>
+</ul>
+</li>
+<li>Brim recommended: tall (139 mm) on a 143 x 72 mm footprint.</li>
+<li>Labels are engraved 0.6 mm on the band behind the troughs (a vertical
+wall in print).</li>
+<li>The name (if any) is engraved 0.6 mm on both side faces.</li>
+<li>Slicer (X2D, 0.20 mm Standard: 2 walls, 15 % grid infill), weight
+scales with the solid volume:<ul>
+<li>first version (80 mm troughs, 218 cm³): 120 g, 2 h 58 min in PLA Basic</li>
+<li>115 mm troughs (292 cm³): 174 g in PLA Silk (slower: 7 h 43 min)</li>
+<li>now (105 mm troughs, 270 cm³): ~150 g in PLA Basic, not sliced
+yet; tray 143 x 134 x 76 mm (W x D x H) on the desk</li>
+</ul>
+</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Printed (first version, PLA, 80 mm troughs for ~40): a roll of 50
+did <strong>not</strong> fit; troughs now 105 mm (50 x 2.10), not printed yet</li>
+<li><input disabled="" type="checkbox"> A roll of 50 fits in every trough, coins measured (<code>thick</code> in <code>cadlib/coins.py</code>)</li>
+<li><input disabled="" type="checkbox"> Coins slide down to the stop on their own, down to the last one
+(else: raise <code>ANGLE</code>, or measure <code>MU</code>)</li>
+<li><input disabled="" type="checkbox"> Front coin comes out easily through the notch</li>
+<li><input disabled="" type="checkbox"> Doesn&#39;t slide on the desk when coins are taken (else: TPU feet under the ribs)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/coin_tray">Source: projects/coin_tray</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"coin_tray","pieces":[{"stem":"coin_tray","label":"coin_tray","main":true,"files":[{"file":"coin_tray.stl","format":"stl","size":580584,"url":"models/coin_tray.stl"},{"file":"coin_tray.step","format":"step","size":494794,"url":"models/coin_tray.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

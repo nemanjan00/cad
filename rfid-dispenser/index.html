@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFID card dispenser · CAD models</title>
+<meta name="description" content="gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness">
+<link rel="canonical" href="https://cad.nemanja.top/rfid-dispenser/">
+<meta property="og:title" content="RFID card dispenser · CAD models">
+<meta property="og:description" content="gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">RFID card dispenser</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">gravity-feed RFID card dispenser on SKÅDIS; swappable gate sets the exit slot, checked against the card thickness</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=skadis" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">skadis</a> <a href="/?tag=dispenser" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">dispenser</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="55%" alt="Dispenser on a SKÅDIS board, bottom card half out"> <img src="render_bottom.svg" width="40%" alt="Underside with the thumb notch"></p>
+<p>Gravity-feed (FIFO) magazine for RFID cards on a SKÅDIS board. Load cards at
+the open top; the stack drops under its own weight. Push the bottom card out
+forward with your thumb through the notch in the floor. It leaves under a
+<strong>gate</strong> whose gap is taller than one card and shorter than two, so the next
+card stays behind. A window in the gate shows the fill level.</p>
+<h2>The gate</h2>
+<p>The gate is a separate plate (~12 g) that slides down grooves at the front
+and stands on two feet on the floor. <strong>The feet set the exit slot</strong>, and its
+value is engraved on the gate (<code>2.65</code>):</p>
+<ul>
+<li>printed flat, the slot edge is drawn by XY moves: accurate, and no bridge
+to sag</li>
+<li>the feet and the cards stand on the same floor surface, so the floor&#39;s
+printed height cancels out</li>
+<li>tight or loose? Print another gate, not another body. Three are exported
+by default: <code>SLOT</code> -0.2, +0, +0.2 mm, and every one is checked</li>
+</ul>
+<p>Why: the first (OpenSCAD) version was hard to pull cards out of. Its slot was
+sized for 0.76 mm cards (1.14 mm, under a ~54 mm bridge) while the cards are
+~1.8 mm clamshells, and the slot was exactly card-width with no side
+clearance. Here the card exits across the full magazine width (0.5 mm per side).</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/rfid-dispenser/rfid-dispenser.py            # check, export, preview
+python projects/rfid-dispenser/rfid-dispenser.py --render   # also update the images above
+# -&gt; build/rfid-dispenser/rfid-dispenser.{step,stl}
+#    build/rfid-dispenser/rfid-dispenser_gate_2.45 / _2.65 / _2.85.{step,stl}
+#    build/rfid-dispenser/rfid-dispenser_slot_test.{step,stl}
+</code></pre>
+<p>The build fails (exit 1) unless all of these pass:</p>
+<ul>
+<li><strong>SKÅDIS mount</strong> on a nominal and a worst-case board (see <code>cadlib.skadis</code>)</li>
+<li>for <strong>every gate</strong>:<ul>
+<li><strong>one card out:</strong> a card of <code>t_max + EXIT_MIN</code>, anywhere across the
+magazine width, slides all the way out without touching body or gate</li>
+<li><strong>no doubles:</strong> two stacked <code>t_min</code> cards: the gate overlaps the upper
+one by at least <code>BLOCK_MIN</code></li>
+<li>the gate fits its grooves</li>
+</ul>
+</li>
+<li><strong>Stack fit:</strong> <code>CAPACITY</code> cards of <code>t_max</code>, grown by <code>GAP_MIN</code> per side,
+fit the magazine</li>
+<li>the card sweeps run against the slot test coupon (everything they can
+touch is in it; ~10x faster than the full body)</li>
+<li><strong>Thumb reach:</strong> the floor notch reaches at least <code>THUMB_REACH_MIN</code> under
+the bottom card</li>
+</ul>
+<p>The run prints the numbers, e.g. <code>gate_2.65: one 1.9 mm card clears by 0.75, two 1.7 mm caught by 0.75</code>.</p>
+<h2>Parameters</h2>
+<p>At the top of <code>rfid-dispenser.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CARD</code></td>
+<td><code>CLAMSHELL</code></td>
+<td>86 x 54 mm, 1.7-1.9 mm: <strong>estimate</strong>, measure a few cards and set the range. <code>ISO_ID1</code>: 85.6 x 53.98, 0.76-0.84 mm</td>
+</tr>
+<tr>
+<td><code>STACK_H</code></td>
+<td>68.4 mm</td>
+<td>3x the first version (30 x 0.76 mm); 36 clamshells at 1.9 mm (~40 at 1.7)</td>
+</tr>
+<tr>
+<td><code>SLOT</code></td>
+<td>auto (2.65 mm)</td>
+<td>halfway between <code>t_max</code> and <code>2 x t_min</code>, in 0.05 mm steps</td>
+</tr>
+<tr>
+<td><code>GATE_VARIANTS</code></td>
+<td>-0.2, 0, +0.2</td>
+<td>extra gates to print for tuning</td>
+</tr>
+<tr>
+<td><code>EXIT_MIN</code>, <code>BLOCK_MIN</code></td>
+<td>0.15, 0.2 mm</td>
+<td>slot margins: one card free, two caught</td>
+</tr>
+<tr>
+<td><code>CLEARANCE</code></td>
+<td>0.5 mm</td>
+<td>per side around the card</td>
+</tr>
+<tr>
+<td><code>GATE_T</code>, <code>GROOVE</code>, <code>GATE_PLAY</code></td>
+<td>3, 2, 0.25 mm</td>
+<td>gate thickness, groove depth, play per side (<strong>uncalibrated</strong> sliding fit)</td>
+</tr>
+<tr>
+<td><code>LINTEL</code>, <code>WINDOW_W</code>, <code>TAB</code></td>
+<td>6, 20, 5 mm</td>
+<td>gate below the window, window width, pull tab above the body</td>
+</tr>
+<tr>
+<td><code>THUMB_W</code>, <code>THUMB_DEPTH</code></td>
+<td>18, 28 mm</td>
+<td>floor notch</td>
+</tr>
+<tr>
+<td><code>MOUNT</code></td>
+<td><code>IntegratedHooks()</code></td>
+<td>2x2 hooks. <code>GluedHooks()</code>: no supports, back wall grows to 7.5 mm for the sockets. <code>TClips()</code> won&#39;t work: the handles would sit inside the full magazine</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li><strong>Body:</strong> upright, as exported (floor on the bed). Supports <strong>under the
+hook tails only</strong>: use paint-on supports or a blocker, because &quot;on build
+plate&quot; auto supports would also fill the thumb notch. The floor&#39;s top
+surface is what the cards slide on; ironing helps.</li>
+<li><strong>Gates:</strong> flat as exported (the card-side face down, label up), no
+supports. Turn on elephant&#39;s foot compensation: the slot edge starts on
+the bed. Start with the middle one (<code>_2.65</code>).</li>
+<li><strong>Slot test first</strong> (<code>_slot_test</code>): the bottom 12 mm of the body (floor,
+grooves, lips, thumb notch; ~22 g), upright, no supports. Drop each gate in and
+push real cards through: checks <code>GATE_PLAY</code> and picks the gate before the
+full print. Things the checks can&#39;t see:<ul>
+<li><strong>Does the gate stay down?</strong> Only its weight (~12 g) and friction hold
+it. Pull cards out at an upward angle too: if the gate&#39;s edge rides up,
+the slot opens and you get doubles. Fix: less <code>GATE_PLAY</code>, or a small
+detent in one groove.</li>
+<li><strong>Feet:</strong> 1.5 mm wide (<code>GROOVE - 2 x GATE_PLAY</code>). Check the slicer
+preview doesn&#39;t thin or drop them.</li>
+</ul>
+</li>
+<li>Approx. 77 g body + 12 g per gate; body 61 x 102 x 72 mm (W x D x H)</li>
+</ul>
+<h2>Use</h2>
+<p><img src="render_gate.svg" width="35%" alt="Gate lifted above the body, arrow showing it sliding down into the grooves"> <img src="render_section.svg" width="60%" alt="Section through the exit: bottom card sliding out under the gate, the next ones held back"></p>
+<ol>
+<li><strong>Gate in:</strong> slide it down the grooves from the top (label facing out)
+until its feet stand on the floor. Pull it out by the tab to swap it.</li>
+<li>Hang the body, load cards at the top.</li>
+<li><strong>Take a card:</strong> thumb up through the floor notch onto the bottom card,
+push it forward. It passes under the gate (right: slice through the
+middle); the gate&#39;s lower edge catches the next card. The gap between
+the bottom card and that edge is the clearance the checks report.</li>
+</ol>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Card thickness measured (<code>CARD</code> range): several cards, and for
+<code>t_max</code> the thickest point <em>across</em> the card (clamshells bulge in the
+middle), not just the edge</li>
+<li><input disabled="" type="checkbox"> Slot test printed: gates slide, best gate picked</li>
+<li><input checked="" disabled="" type="checkbox"> Printed (body)</li>
+<li><input checked="" disabled="" type="checkbox"> One card at a time, no doubles, no jams; note which gate works best:
+<strong><code>_2.45</code></strong> (the tighter one)</li>
+<li><input checked="" disabled="" type="checkbox"> Last few cards still drop (no follower weight needed)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/rfid-dispenser">Source: projects/rfid-dispenser</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"rfid-dispenser","pieces":[{"stem":"rfid-dispenser","label":"rfid-dispenser","main":true,"files":[{"file":"rfid-dispenser.stl","format":"stl","size":216684,"url":"models/rfid-dispenser.stl"},{"file":"rfid-dispenser.step","format":"step","size":221290,"url":"models/rfid-dispenser.step"}]},{"stem":"rfid-dispenser_gate_2.45","label":"gate_2.45","main":false,"files":[{"file":"rfid-dispenser_gate_2.45.stl","format":"stl","size":227384,"url":"models/rfid-dispenser_gate_2.45.stl"},{"file":"rfid-dispenser_gate_2.45.step","format":"step","size":208509,"url":"models/rfid-dispenser_gate_2.45.step"}]},{"stem":"rfid-dispenser_gate_2.65","label":"gate_2.65","main":false,"files":[{"file":"rfid-dispenser_gate_2.65.stl","format":"stl","size":392284,"url":"models/rfid-dispenser_gate_2.65.stl"},{"file":"rfid-dispenser_gate_2.65.step","format":"step","size":176033,"url":"models/rfid-dispenser_gate_2.65.step"}]},{"stem":"rfid-dispenser_gate_2.85","label":"gate_2.85","main":false,"files":[{"file":"rfid-dispenser_gate_2.85.stl","format":"stl","size":433884,"url":"models/rfid-dispenser_gate_2.85.stl"},{"file":"rfid-dispenser_gate_2.85.step","format":"step","size":179323,"url":"models/rfid-dispenser_gate_2.85.step"}]},{"stem":"rfid-dispenser_slot_test","label":"slot_test","main":false,"files":[{"file":"rfid-dispenser_slot_test.stl","format":"stl","size":41884,"url":"models/rfid-dispenser_slot_test.stl"},{"file":"rfid-dispenser_slot_test.step","format":"step","size":95076,"url":"models/rfid-dispenser_slot_test.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

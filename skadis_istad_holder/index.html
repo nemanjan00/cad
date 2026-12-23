@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKÅDIS ISTAD holder · CAD models</title>
+<meta name="description" content="honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it">
+<link rel="canonical" href="https://cad.nemanja.top/skadis_istad_holder/">
+<meta property="og:title" content="SKÅDIS ISTAD holder · CAD models">
+<meta property="og:description" content="honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">SKÅDIS ISTAD holder</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">honeycomb bin on SKÅDIS (T-clips) for a box of IKEA ISTAD bags; front lip holds the box down, slide back to swap it</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=skadis" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">skadis</a> <a href="/?tag=t-clips" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">t-clips</a> <a href="/?tag=ikea" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">ikea</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="55%" alt="ISTAD box in the bin on a SKÅDIS board"> <img src="render_empty.svg" width="40%" alt="Empty bin: honeycomb walls, front lip, two T-clips"></p>
+<p><img src="render_side.svg" width="45%" alt="Side view: box under the front lip, space behind it to slide back"> <img src="render_back.svg" width="45%" alt="Back: T-clip seats in solid discs, honeycomb around them"></p>
+<p>Open-top bin that holds a whole box of IKEA ISTAD resealable bags
+(210 x 90 x 60 mm, the box the owner uses; its 210 mm side along the board)
+on SKÅDIS. Take bags out of the box while it hangs. A <strong>lip</strong> along the front
+wall reaches 5 mm over the box&#39;s top front edge, so pulling a bag doesn&#39;t lift
+the box.</p>
+<p><strong>Swapping the box:</strong> slide it back toward the board (the bin is 6 mm deeper
+than the box, behind the lip), lift it out, drop the new one in at the back
+and push it forward under the lip. The back wall is lower (45 mm) and the
+side walls slope up to the front, so the box&#39;s back is easy to grab.</p>
+<p><strong>Mounting:</strong> two <strong>T-clips</strong> (compatible with the SKÅDIS T-clip system), in
+the outer slots of a 4-slot row (120 mm apart). With the box out, put a clip in
+each seat, push the bin flat against the board and turn each clip
+<strong>clockwise</strong> 90°. The box&#39;s back stays 1 mm clear of the clip handles.</p>
+<p><strong>Honeycomb:</strong> flat-topped hex holes (10 mm across flats, 2.4 mm webs) in
+all four walls, with a 4 mm solid frame along every edge and around the clip
+seats. The floor is solid.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/skadis_istad_holder/skadis_istad_holder.py            # check, export, preview
+python projects/skadis_istad_holder/skadis_istad_holder.py --render   # also update the images above
+# -&gt; build/skadis_istad_holder/skadis_istad_holder.{step,stl}, skadis_istad_holder_tclip.{step,stl}
+</code></pre>
+<p>The build fails (exit 1) unless all of these pass:</p>
+<ul>
+<li><strong>SKÅDIS mount:</strong> clips insert, turn and hold on a nominal and a worst-case
+board; each handle sweep stays inside the back wall (see <code>cadlib.skadis</code>)</li>
+<li><strong>Box fits</strong> pushed forward under the lip, and <strong>can&#39;t lift</strong> there
+(lifting it 1.5 mm hits the lip)</li>
+<li><strong>Swap path:</strong> the box slides back along the floor, then lifts straight out
+past the lip</li>
+</ul>
+<h2>Parameters</h2>
+<p>At the top of <code>skadis_istad_holder.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOX</code></td>
+<td>210 x 90 x 60 mm</td>
+<td>along the board, depth, height (owner&#39;s box). Another box size = change this</td>
+</tr>
+<tr>
+<td><code>CLEARANCE</code></td>
+<td>1 mm</td>
+<td>per side around the box</td>
+</tr>
+<tr>
+<td><code>WALL</code>, <code>FLOOR</code></td>
+<td>2.4 mm</td>
+<td></td>
+</tr>
+<tr>
+<td><code>BACK_H</code></td>
+<td>45 mm</td>
+<td>back wall; side walls slope up from it to the front</td>
+</tr>
+<tr>
+<td><code>LIP</code></td>
+<td>6 mm</td>
+<td>in from the front wall (5 mm over the box)</td>
+</tr>
+<tr>
+<td><code>LIP_T</code>, <code>LIP_GAP</code></td>
+<td>2, 1 mm</td>
+<td>lip thickness above the chamfer; gap over the box top</td>
+</tr>
+<tr>
+<td><code>HEX_AF</code>, <code>HEX_WEB</code>, <code>HEX_MARGIN</code></td>
+<td>10, 2.4, 4 mm</td>
+<td>honeycomb; <code>HEX_AF = 0</code> gives solid walls</td>
+</tr>
+<tr>
+<td><code>MOUNT</code></td>
+<td><code>TClips()</code></td>
+<td>2 clips at <code>CLIP_Y</code> (half the back wall)</td>
+</tr>
+</tbody></table>
+<p>Outside: 216.8 x 110.3 x 70.4 mm, about 126 cm³.</p>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Bin: upright, as exported (floor on the bed). No supports: hex holes are
+flat-topped (5.8 mm bridges, sides at 60°), the lip&#39;s underside is a 45°
+chamfer. Check the seat discs&#39; undersides in the slicer.</li>
+<li>Clips: <strong>2x</strong> <code>skadis_istad_holder_tclip</code>, flat as exported, no supports.</li>
+<li>The STL is exported with open edges (Mesher refuses the T-clip seats, same
+as <code>skadis_pen_holder</code>); slice the STEP if the slicer complains.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Printed (bin + 2 clips)</li>
+<li><input disabled="" type="checkbox"> Box goes in at the back and slides under the lip; doesn&#39;t lift when pulling bags</li>
+<li><input disabled="" type="checkbox"> Box doesn&#39;t creep back while in use (it can slide 6 mm back; if it does, add a detent)</li>
+<li><input disabled="" type="checkbox"> Clips lock on the owner&#39;s board</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/skadis_istad_holder">Source: projects/skadis_istad_holder</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"skadis_istad_holder","pieces":[{"stem":"skadis_istad_holder","label":"skadis_istad_holder","main":true,"files":[{"file":"skadis_istad_holder.stl","format":"stl","size":2299284,"url":"models/skadis_istad_holder.stl"},{"file":"skadis_istad_holder.step","format":"step","size":3408387,"url":"models/skadis_istad_holder.step"}]},{"stem":"skadis_istad_holder_tclip","label":"tclip","main":false,"files":[{"file":"skadis_istad_holder_tclip.stl","format":"stl","size":658484,"url":"models/skadis_istad_holder_tclip.stl"},{"file":"skadis_istad_holder_tclip.step","format":"step","size":398749,"url":"models/skadis_istad_holder_tclip.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

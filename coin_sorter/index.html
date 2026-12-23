@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin sorter (RSD) · CAD models</title>
+<meta name="description" content="stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins)">
+<link rel="canonical" href="https://cad.nemanja.top/coin_sorter/">
+<meta property="og:title" content="Coin sorter (RSD) · CAD models">
+<meta property="og:description" content="stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins)">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Coin sorter (RSD)</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">stack of sieve trays sorting mixed RSD coins by diameter (1 mm margins)</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=coins" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">coins</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="45%" alt="Exploded stack of five sieve trays with sample coins on each"> <img src="render_top.svg" width="45%" alt="Top tray from above: 20 dinar coins resting, a 10 dinar dropping through a hole"></p>
+<p>A stack of sieve trays for mixed Serbian dinar coins, with the largest holes
+on top. Pour the coins into the top tray, put a hand on top and shake: each
+tray keeps one denomination. Lift the trays off one by one and tip each
+into its trough of the <a href="../coin_tray/">coin tray</a>.</p>
+<p>Each tray&#39;s holes are halfway between two coin sizes. A coin can&#39;t pass a
+hole narrower than its diameter at any angle (the diameter is its widest
+chord), so the tray keeps that coin. The next smaller coin passes with
+1 mm to spare. Right: the top tray with sample 20 dinar coins resting on
+it and a 10 dinar dropping through a 27 mm hole (the thin ring around it is
+the 0.5 mm gap per side).</p>
+<img src="render_section.svg" width="70%" alt="Stack as used, cut in half, sorted coins on each tray">
+
+<table>
+<thead>
+<tr>
+<th>Tray (top to bottom)</th>
+<th>Keeps</th>
+<th>Holes</th>
+<th>Lets through</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tray_20</code></td>
+<td>20 (28 mm)</td>
+<td>14 x 27 mm</td>
+<td>10 (26) and smaller, by 1.0 mm</td>
+</tr>
+<tr>
+<td><code>tray_10</code></td>
+<td>10 (26 mm)</td>
+<td>16 x 25 mm</td>
+<td>5 (24), by 1.0</td>
+</tr>
+<tr>
+<td><code>tray_5</code></td>
+<td>5 (24 mm)</td>
+<td>18 x 23 mm</td>
+<td>2 (22), by 1.0</td>
+</tr>
+<tr>
+<td><code>tray_2</code></td>
+<td>2 (22 mm)</td>
+<td>21 x 21 mm</td>
+<td>1 (20), by 1.0</td>
+</tr>
+<tr>
+<td><code>cup_1</code></td>
+<td>1 (20 mm)</td>
+<td>none</td>
+<td></td>
+</tr>
+</tbody></table>
+<p>The value each tray keeps is engraved in the middle of its floor. Coin data
+is shared with the coin tray (<code>cadlib/coins.py</code>).</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/coin_sorter/coin_sorter.py            # check, export, preview
+python projects/coin_sorter/coin_sorter.py --render   # also update the images above
+# -&gt; build/coin_sorter/coin_sorter.{step,stl}            (top tray, keeps 20)
+#    build/coin_sorter/coin_sorter_tray_10 / _tray_5 / _tray_2 / _cup_1.{step,stl}
+</code></pre>
+<p>The build fails (exit 1) unless:</p>
+<ul>
+<li>every tray&#39;s holes pass the next smaller coin by <code>PASS_MIN</code> and hold
+their own by <code>HOLD_MIN</code> (judged on the hole as printed: modelled minus
+<code>HOLE_EXTRA</code>)</li>
+<li>every sieve has at least 6 holes</li>
+<li>the stacked trays don&#39;t overlap (each floor sits in the collar below)</li>
+</ul>
+<h2>Parameters</h2>
+<p>At the top of <code>coin_sorter.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>COINS</code></td>
+<td><code>RSD</code></td>
+<td>one tray per coin, holes from neighbouring diameters</td>
+</tr>
+<tr>
+<td><code>HOLE_EXTRA</code></td>
+<td>0.2 mm</td>
+<td>added to every hole: printed holes come out small. <strong>Uncalibrated</strong>: measure a printed hole and adjust</td>
+</tr>
+<tr>
+<td><code>PASS_MIN</code>, <code>HOLD_MIN</code></td>
+<td>0.8, 0.8 mm</td>
+<td>sorting margins</td>
+</tr>
+<tr>
+<td><code>ID</code>, <code>DEPTH_IN</code></td>
+<td>130, 20 mm</td>
+<td>inside diameter, floor to wall top</td>
+</tr>
+<tr>
+<td><code>FLOOR</code>, <code>WALL</code>, <code>WEB_MIN</code></td>
+<td>2, 2, 2 mm</td>
+<td>sieve plate, wall, plastic between holes</td>
+</tr>
+<tr>
+<td><code>FIT</code></td>
+<td>0.4 mm</td>
+<td>radial play of a floor in the collar below (<strong>uncalibrated</strong>)</td>
+</tr>
+<tr>
+<td><code>COLLAR_W</code>, <code>COLLAR_H</code></td>
+<td>1.6, 4 mm</td>
+<td>collar the next tray sits in</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Each tray <strong>floor down</strong>, as exported, no supports (the collar&#39;s
+underside is a 45° chamfer).</li>
+<li>Turn on elephant&#39;s foot compensation: the holes start on the bed, and a
+squashed first layer makes them smaller, which is the wrong way here.</li>
+<li>Approx. 32-34 cm³ per sieve tray, 48 cm³ the cup (~40-60 g each in PETG at
+typical infill; check the slicer); 138 mm across, stack 114 mm tall.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Printed</li>
+<li><input disabled="" type="checkbox"> Holes measured: 10s pass the top tray freely, 20s don&#39;t (adjust <code>HOLE_EXTRA</code>)</li>
+<li><input disabled="" type="checkbox"> Trays stack and lift off without binding (adjust <code>FIT</code>)</li>
+<li><input disabled="" type="checkbox"> A mixed handful sorts cleanly in a few seconds of shaking</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/coin_sorter">Source: projects/coin_sorter</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"coin_sorter","pieces":[{"stem":"coin_sorter","label":"coin_sorter","main":true,"files":[{"file":"coin_sorter.stl","format":"stl","size":630584,"url":"models/coin_sorter.stl"},{"file":"coin_sorter.step","format":"step","size":133222,"url":"models/coin_sorter.step"}]},{"stem":"coin_sorter_cup_1","label":"cup_1","main":false,"files":[{"file":"coin_sorter_cup_1.stl","format":"stl","size":109184,"url":"models/coin_sorter_cup_1.stl"},{"file":"coin_sorter_cup_1.step","format":"step","size":53052,"url":"models/coin_sorter_cup_1.step"}]},{"stem":"coin_sorter_tray_2","label":"tray_2","main":false,"files":[{"file":"coin_sorter_tray_2.stl","format":"stl","size":693284,"url":"models/coin_sorter_tray_2.stl"},{"file":"coin_sorter_tray_2.step","format":"step","size":144510,"url":"models/coin_sorter_tray_2.step"}]},{"stem":"coin_sorter_tray_5","label":"tray_5","main":false,"files":[{"file":"coin_sorter_tray_5.stl","format":"stl","size":632684,"url":"models/coin_sorter_tray_5.stl"},{"file":"coin_sorter_tray_5.step","format":"step","size":128675,"url":"models/coin_sorter_tray_5.step"}]},{"stem":"coin_sorter_tray_10","label":"tray_10","main":false,"files":[{"file":"coin_sorter_tray_10.stl","format":"stl","size":630684,"url":"models/coin_sorter_tray_10.stl"},{"file":"coin_sorter_tray_10.step","format":"step","size":133052,"url":"models/coin_sorter_tray_10.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

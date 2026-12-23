@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffuser clip · CAD models</title>
+<meta name="description" content="U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate">
+<link rel="canonical" href="https://cad.nemanja.top/diffuser_clip/">
+<meta property="og:title" content="Diffuser clip · CAD models">
+<meta property="og:description" content="U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Diffuser clip</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">U-shaped spring clip holding a light diffuser in its channel: ellipse ring, cut and side ellipse fitted to caliper measurements; dimensioned drawing, spring-strain check, band-width variant plate</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=clip" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">clip</a> <a href="/?tag=drawing" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">drawing</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="60%" alt="Isometric view: oval U-shaped clip, top arched highest mid-length, lower flat tips with slotted holes">
+
+<img src="drawing.svg" width="100%" alt="Plan and side view with the main dimensions; the ellipses, cut lines and side-ellipse centre as construction lines">
+
+<p>A flat U-shaped spring clip that holds a light diffuser in its channel:
+squeeze the arms together, put it in, and the curved back pushes them out
+against the channel. A notch on each arm&#39;s outer edge, at the step, catches
+the channel&#39;s lip; the lower tips have a slotted hole for a pin or bump.</p>
+<p><strong>Rebuilt from photos and estimates, not a scan.</strong> Every <code>[VERIFY]</code> value is
+a guess: measure the original and replace it.</p>
+<h2>Construction</h2>
+<p>Modelled the way the original most likely was (orange in the drawing):</p>
+<ol>
+<li><strong>Plan ring</strong>: outer ellipse minus inner ellipse, long axis along X,
+back at x = 0. They needn&#39;t be concentric or the same shape
+(<code>INNER_OFFSET_X</code>), so the band width varies around the ring.</li>
+<li><strong>Open the U</strong>: cut at <code>CUT_X</code>, past the ellipse centre. The arms have
+already curved back inward there, which is what makes the tips converge
+(no separate inward angle).</li>
+<li><strong>Extrude</strong> by <code>HEIGHT_MAX</code>.</li>
+<li><strong>Side profile</strong>: an ellipse in XZ centred in the middle of the
+length, through the whole part, intersected with it. The top is an
+elliptical arc, tallest in the middle and falling toward the back and
+the tips; the bottom stays flat on the bed.</li>
+<li><strong>Tip step</strong>: a box from <code>TIP_CUT_X</code> (= <code>CUT_X - TIP_SECTION_LENGTH</code>)
+above <code>TIP_HEIGHT</code> leaves each tip flat. <code>TIP_CUT_SIDES</code> = <code>both</code>,
+<code>upper</code> or <code>lower</code>, in case the original has it on one tip only.</li>
+<li><strong>Notches</strong>: one per arm on the outer edge, at the step, full height.</li>
+<li><strong>Hole</strong>: oval, through, blind or none, centred in the tip&#39;s band and
+along it.</li>
+</ol>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/diffuser_clip/diffuser_clip.py            # check, export, preview
+python projects/diffuser_clip/diffuser_clip.py --render   # also update render.svg, render_plate.svg, drawing.svg
+# -&gt; build/diffuser_clip/diffuser_clip.{step,stl}              default clip
+#    build/diffuser_clip/diffuser_clip_band_{1.5,1.8,2.1}.*    stiffness variants, one each
+#    build/diffuser_clip/diffuser_clip_plate.{3mf,step,stl}    the three variants on one plate
+</code></pre>
+<p>The build prints the fitted ellipses; the tip gap, band widths and heights
+at the apex, the widest point and the cut; and a spring check for each
+variant. It fails if:</p>
+<ul>
+<li>the default clip strains past <code>MAX_STRAIN</code> (it then suggests a band)</li>
+<li>the cut isn&#39;t past the centre or doesn&#39;t open the U</li>
+<li>the band (thinnest, at the cut, in the notch) or the tip height is under
+<code>MIN_FEATURE</code></li>
+<li>the side ellipse is under <code>TIP_HEIGHT</code> before the step or at a cut tip&#39;s
+end</li>
+<li>the tips collide before <code>SPRING_TRAVEL</code></li>
+<li>there&#39;s no room for the hole</li>
+</ul>
+<h2>Measurements and the fit</h2>
+<p>Measure with calipers and fill in the <code>MEAS_*</code> values. Each one fits one
+raw construction value (all at once, Newton&#39;s method); set it to <code>None</code>
+and the raw parameter drives instead.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Fits</th>
+<th>Starting value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MEAS_LENGTH</code> (back to tip ends)</td>
+<td><code>CUT_X</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>MEAS_MAX_WIDTH</code> (outer, widest)</td>
+<td><code>OUTER_B</code></td>
+<td>12.5</td>
+</tr>
+<tr>
+<td><code>MEAS_TIP_GAP</code> (inner, at the cut)</td>
+<td><code>OUTER_A</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>MEAS_BAND_BACK</code> (at the apex)</td>
+<td><code>INNER_A</code></td>
+<td>1.8</td>
+</tr>
+<tr>
+<td><code>MEAS_BAND_SIDE</code> (at the widest point, in y)</td>
+<td><code>INNER_B</code></td>
+<td>1.8</td>
+</tr>
+<tr>
+<td><code>MEAS_HEIGHT_MAX</code> (in the middle of the length)</td>
+<td><code>SIDE_B</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>MEAS_HEIGHT_AT_STEP</code> (just before the step)</td>
+<td><code>SIDE_A</code></td>
+<td>6.6 (my guess, see below)</td>
+</tr>
+</tbody></table>
+<p><code>INNER_OFFSET_X</code>, <code>SIDE_CX</code> (None = middle of the length) and <code>SIDE_CZ</code>
+(0 = on the bed) are raw only. With the starting values the fit gives an
+outer ellipse A 12.27 B 6.25, inner A 10.47 B 4.45 (concentric), side
+ellipse A 15.01 B 7 centred at (10, 0). The raw defaults are set to
+these, so both routes build the same clip.</p>
+<p><strong>The step height is a guess.</strong> With the side ellipse centred in the
+middle, the back (10 mm from the centre) is lower than the step (5 mm),
+and the tip ends are as high as the back. Your earlier 2.5 at the step
+doesn&#39;t fit that shape: the ellipse wouldn&#39;t reach the back. With 7 max
+and 3 mm flat tips, the step must be at least 6.24, or the ellipse drops
+under the tips&#39; 3 mm at their ends (and at the back). 6.6 keeps the earlier
+proportion (3.3 of 3.5); the back is then 5.22. Measure it.</p>
+<p>Other values (not fitted): <code>TIP_SECTION_LENGTH</code> 5, <code>TIP_HEIGHT</code> 3,
+<code>NOTCH_WIDTH</code> x <code>NOTCH_DEPTH</code> 0.4 x 0.5, hole 1.6 x 1.0 (<code>HOLE_LENGTH</code>,
+<code>HOLE_WIDTH</code>, <code>HOLE_DEPTH</code> 0.8 for blind), <code>HEIGHT_MAX</code> 10.</p>
+<h2>Spring check</h2>
+<p>Half the clip as a curved beam clamped at the apex (by symmetry), pushed
+sideways at the notch by <code>SPRING_TRAVEL</code>. Its centreline comes from the real
+ring: each outer-edge point is paired with its nearest inner-edge point
+(width = their distance), and the height comes from the side ellipse. Bending
+is integrated along it, with the curved-beam factor on the inner fibre from
+the local curvature. Peak strain and where it is are printed; E only sets
+the force.</p>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Peak strain at 1.5 mm</th>
+<th>Where</th>
+<th>Force per arm (PETG)</th>
+<th>Tip end moves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.5</td>
+<td>1.83 %</td>
+<td>apex</td>
+<td>5.1 N</td>
+<td>2.63</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>2.41 %</td>
+<td>apex</td>
+<td>9.1 N</td>
+<td>2.65</td>
+</tr>
+<tr>
+<td>2.1</td>
+<td><strong>3.12 %</strong></td>
+<td>apex</td>
+<td>15.0 N</td>
+<td>2.67</td>
+</tr>
+</tbody></table>
+<p>The elongated ring curves tightly at the apex (curved-beam factor
+1.3-1.4), and the apex is also where the clip is lowest (5.22 of 7), so that&#39;s
+where it strains most. Strain depends on how the height
+varies, not on the overall height: doubling every height doubled the
+force and left the strain as it was. A lower back means more strain. The limit (<code>MAX_STRAIN</code>) is 2.5 %, below PETG&#39;s ~4 % yield; it was 2 % until the 7 mm tip section put the default 1.8 band at 2.41 %. 2.1 is over it. It&#39;s on the plate as the
+stiff end of the test, and the build only flags it; if it whitens or takes
+a set, that&#39;s the answer. The tips close by 2 x 2.65 against a 6 mm gap:
+no collision.</p>
+<h2>Printing</h2>
+<img src="render_plate.svg" width="70%" alt="Three oval clips side by side, with 3, 2 and 1 dots on one arm">
+
+<ul>
+<li>Flat as exported, no supports. Everything sits on the bed; the arc and
+the step are on top.</li>
+<li>Variant plate: <code>diffuser_clip_plate.3mf</code> (three objects). Band 1.5 has
+1 dot on its arm, 1.8 two, 2.1 three. Each variant sets both band
+measurements and is refitted; length, width and tip gap stay.</li>
+<li>PETG (or PC). The clip bends in the plane of the layers, so the bending
+runs along the perimeters, not across layer lines.</li>
+</ul>
+<h2>Assumptions beyond the spec</h2>
+<ul>
+<li>The back of the clip is at x = 0 (not -X): <code>CUT_X</code> is then the length,
+and the side ellipse&#39;s centre (the middle of the length) is <code>CUT_X / 2</code>.</li>
+<li>&quot;Band at the widest point&quot; is measured in y at the outer ellipse&#39;s
+centre; &quot;band at the cut&quot; is the cut face&#39;s width (in y).</li>
+<li>The notch runs from <code>TIP_CUT_X</code> toward the tip (<code>NOTCH_WIDTH</code>), its depth
+from the outer edge at its middle.</li>
+<li>The hole sits midway along the tip section past the notch. <strong>It&#39;s
+narrowed where its walls would be under <code>MIN_FEATURE</code></strong>: 0.93 wide on the
+1.8 band, 0.63 on 1.5 (the build prints it). A 1.0 wide hole in a ~1.8 mm
+band leaves 0.37 mm walls.</li>
+<li>A blind hole opens on top, <code>HOLE_DEPTH</code> below the tip&#39;s top.</li>
+<li>The spring check loads the arm at the notch, on the centreline, and
+ignores the notch&#39;s own small cut (it&#39;s at the load point, where the
+bending moment is zero).</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Measure the original: tip gap, then the bands, the two heights; check
+<code>TIP_CUT_SIDES</code> (step on one tip or both)</li>
+<li><input disabled="" type="checkbox"> Print the variant plate; pick a band width</li>
+<li><input disabled="" type="checkbox"> Fit in the channel: goes in, notch catches, holds the diffuser</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/diffuser_clip">Source: projects/diffuser_clip</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"diffuser_clip","pieces":[{"stem":"diffuser_clip","label":"diffuser_clip","main":true,"files":[{"file":"diffuser_clip.stl","format":"stl","size":264784,"url":"models/diffuser_clip.stl"},{"file":"diffuser_clip.step","format":"step","size":165514,"url":"models/diffuser_clip.step"}]},{"stem":"diffuser_clip_band_1.5","label":"band_1.5","main":false,"files":[{"file":"diffuser_clip_band_1.5.stl","format":"stl","size":302084,"url":"models/diffuser_clip_band_1.5.stl"},{"file":"diffuser_clip_band_1.5.step","format":"step","size":179995,"url":"models/diffuser_clip_band_1.5.step"}]},{"stem":"diffuser_clip_band_1.8","label":"band_1.8","main":false,"files":[{"file":"diffuser_clip_band_1.8.stl","format":"stl","size":308184,"url":"models/diffuser_clip_band_1.8.stl"},{"file":"diffuser_clip_band_1.8.step","format":"step","size":200467,"url":"models/diffuser_clip_band_1.8.step"}]},{"stem":"diffuser_clip_band_2.1","label":"band_2.1","main":false,"files":[{"file":"diffuser_clip_band_2.1.stl","format":"stl","size":316984,"url":"models/diffuser_clip_band_2.1.stl"},{"file":"diffuser_clip_band_2.1.step","format":"step","size":199179,"url":"models/diffuser_clip_band_2.1.step"}]},{"stem":"diffuser_clip_plate","label":"plate","main":false,"files":[{"file":"diffuser_clip_plate.stl","format":"stl","size":927084,"url":"models/diffuser_clip_plate.stl"},{"file":"diffuser_clip_plate.step","format":"step","size":586097,"url":"models/diffuser_clip_plate.step"},{"file":"diffuser_clip_plate.3mf","format":"3mf","size":287105,"url":"models/diffuser_clip_plate.3mf"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

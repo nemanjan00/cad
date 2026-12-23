@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint tin · CAD models</title>
+<meta name="description" content="showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser">
+<link rel="canonical" href="https://cad.nemanja.top/mint_tin/">
+<meta property="og:title" content="Mint tin · CAD models">
+<meta property="og:description" content="showcase of the Altoids-size tin from `cadlib.tins`, closed and open, with a mini slot-plate organiser">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Mint tin</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">showcase of the Altoids-size tin from <code>cadlib.tins</code>, closed and open, with a mini slot-plate organiser</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=organiser" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">organiser</a> <a href="/?tag=tin" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">tin</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render_closed.svg" width="45%" alt="The mint tin, closed"> <img src="render_open.svg" width="45%" alt="The mint tin, lid open"></p>
+<img src="render_organiser.svg" width="70%" alt="The open tin with a slotted ring, plates and two stubs inside">
+
+<p>A showcase of the Altoids-size tin in <a href="https://github.com/nemanjan00/cad/blob/main/cadlib/tins.py"><code>cadlib/tins.py</code></a>,
+closed and open, with a small <a href="../slot_plates/">slot plates</a> organiser inside:
+a slotted ring, 5 x 3 grid, plates and stubs.</p>
+<p><img src="photo_open.jpg" width="45%" alt="Printed black organiser in an open pink mint tin"> <img src="photo_closed.jpg" width="45%" alt="The pink mint tin, closed"></p>
+<p>The first print (2026-12-15): the ring fits the tin, its top ends
+just below the base&#39;s rim and the lid closes. Plates at 0.05 mm were
+mallet-tight; now 0.15 mm (see Status).</p>
+<p><strong>A demo, not a fitted insert.</strong> The tin&#39;s outside comes from a 3D scan of the
+closed tin. Its inside size is derived from a product listing, and the metal
+thickness, the height of the base&#39;s wall and the organiser&#39;s height are
+assumptions. Measure the tin before printing anything that goes inside.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/mint_tin/mint_tin.py            # check, export, preview
+python projects/mint_tin/mint_tin.py --render   # also update the images above
+# -&gt; build/mint_tin/mint_tin.{step,stl}               closed tin, solid (fit checks)
+#    build/mint_tin/mint_tin_{base,lid}.{step,stl}    hollow
+#    build/mint_tin/mint_tin_{ring,stub,plate_N}.*    organiser
+</code></pre>
+<p>The build fails if the lid touches the base or the organiser while opening, if
+any organiser pieces overlap, or if a plate isn&#39;t held by its slots.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TIN</code></td>
+<td><code>MINTS</code></td>
+<td>the tin, from <code>cadlib/tins.py</code></td>
+</tr>
+<tr>
+<td><code>OPEN</code></td>
+<td>110°</td>
+<td>how far the lid is open in the pictures</td>
+</tr>
+<tr>
+<td><code>NX</code>, <code>NY</code></td>
+<td>5, 3</td>
+<td>cells; the pitch (18.6 mm) follows from the tin&#39;s inside size</td>
+</tr>
+<tr>
+<td><code>LAYOUT</code></td>
+<td></td>
+<td>walls: start node, direction, length in cells</td>
+</tr>
+<tr>
+<td><code>HEIGHT</code></td>
+<td>18 mm</td>
+<td>organiser height; printed: top just below the base&#39;s rim, the lid closes</td>
+</tr>
+<tr>
+<td><code>CLEARANCE</code></td>
+<td>0.5 mm</td>
+<td>per side, ring to the tin&#39;s inside; printed, fits</td>
+</tr>
+<tr>
+<td><code>_MINI.clearance</code></td>
+<td>0.15 mm</td>
+<td>per side, plate heads to slots; 0.05 was mallet-tight</td>
+</tr>
+</tbody></table>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Outside matches the scan (base within 0.22 mm)</li>
+<li><input disabled="" type="checkbox"> Inside measured</li>
+<li><input checked="" disabled="" type="checkbox"> Organiser printed (2026-12-15): ring slides into the tin&#39;s lip just
+right (0.5 mm larger wouldn&#39;t go in); the lid closes. Plates in the ring
+and stubs were mallet-tight and wouldn&#39;t come out at 0.05 mm per side</li>
+<li><input disabled="" type="checkbox"> Reprint ring, stubs and plates at 0.15 mm per side (old plates don&#39;t
+fit the new slots: their heads are 0.1 mm too far apart)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/mint_tin">Source: projects/mint_tin</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"mint_tin","pieces":[{"stem":"mint_tin","label":"mint_tin","main":true,"files":[{"file":"mint_tin.stl","format":"stl","size":955484,"url":"models/mint_tin.stl"},{"file":"mint_tin.step","format":"step","size":197773,"url":"models/mint_tin.step"}]},{"stem":"mint_tin_base","label":"base","main":false,"files":[{"file":"mint_tin_base.stl","format":"stl","size":929884,"url":"models/mint_tin_base.stl"},{"file":"mint_tin_base.step","format":"step","size":178486,"url":"models/mint_tin_base.step"}]},{"stem":"mint_tin_lid","label":"lid","main":false,"files":[{"file":"mint_tin_lid.stl","format":"stl","size":532684,"url":"models/mint_tin_lid.stl"},{"file":"mint_tin_lid.step","format":"step","size":168459,"url":"models/mint_tin_lid.step"}]},{"stem":"mint_tin_plate_1","label":"plate_1","main":false,"files":[{"file":"mint_tin_plate_1.stl","format":"stl","size":2284,"url":"models/mint_tin_plate_1.stl"},{"file":"mint_tin_plate_1.step","format":"step","size":42868,"url":"models/mint_tin_plate_1.step"}]},{"stem":"mint_tin_plate_2","label":"plate_2","main":false,"files":[{"file":"mint_tin_plate_2.stl","format":"stl","size":2284,"url":"models/mint_tin_plate_2.stl"},{"file":"mint_tin_plate_2.step","format":"step","size":42875,"url":"models/mint_tin_plate_2.step"}]},{"stem":"mint_tin_ring","label":"ring","main":false,"files":[{"file":"mint_tin_ring.stl","format":"stl","size":85284,"url":"models/mint_tin_ring.stl"},{"file":"mint_tin_ring.step","format":"step","size":464566,"url":"models/mint_tin_ring.step"}]},{"stem":"mint_tin_stub","label":"stub","main":false,"files":[{"file":"mint_tin_stub.stl","format":"stl","size":32684,"url":"models/mint_tin_stub.stl"},{"file":"mint_tin_stub.step","format":"step","size":157784,"url":"models/mint_tin_stub.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

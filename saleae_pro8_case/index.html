@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saleae Logic Pro 8 case · CAD models</title>
+<meta name="description" content="Saleae Logic Pro 8 case that locks the USB plug (port of the owner&#39;s OpenSCAD case with therealdreg&#39;s open front and cut-back top), M2 socket head screws, on hex-bench feet">
+<link rel="canonical" href="https://cad.nemanja.top/saleae_pro8_case/">
+<meta property="og:title" content="Saleae Logic Pro 8 case · CAD models">
+<meta property="og:description" content="Saleae Logic Pro 8 case that locks the USB plug (port of the owner&#39;s OpenSCAD case with therealdreg&#39;s open front and cut-back top), M2 socket head screws, on hex-bench feet">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Saleae Logic Pro 8 case</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">Saleae Logic Pro 8 case that locks the USB plug (port of the owner&#39;s OpenSCAD case with therealdreg&#39;s open front and cut-back top), M2 socket head screws, on hex-bench feet</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=hardware-hacking" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">hardware-hacking</a> <a href="/?tag=case" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">case</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="55%" alt="Assembled case: open front, top cut back over the probe headers, six M2 socket head screws, logo window"> <img src="render_open.svg" width="40%" alt="Bottom half with the Logic Pro 8 and its USB plug in the shroud"></p>
+<p>A two-part case for the <strong>Saleae Logic Pro 8</strong> that <strong>locks the micro-USB 3.0
+plug</strong>, standing on <a href="../hex_bench/">hex bench</a> feet. It&#39;s the owner&#39;s
+<a href="https://github.com/nemanjan00/saleae-case">saleae-case</a> (OpenSCAD), ported
+to build123d. It carries the changes from therealdreg&#39;s fork,
+<a href="https://github.com/therealdreg/saleae-8-case-usb-lock">saleae-8-case-usb-lock</a>
+(MIT):</p>
+<ul>
+<li><strong>No front wall</strong> between the corner screws, so Dupont wires plug in easily.</li>
+<li><strong>The top is cut back</strong> over the probe headers with 45° sides, so the
+channel numbers show.</li>
+</ul>
+<p>The fork only publishes STLs. Its changes were measured on them
+(<code>ref/saleae/</code>, gitignored: voxelised and diffed against the original), and
+none of its files are used.</p>
+<p>How it works:</p>
+<ul>
+<li><strong>Split.</strong> The halves split through the USB plug&#39;s centre. The plug&#39;s
+overmold sits in a closed shroud whose end wall only lets the cable
+through, so pulling or wiggling the cable can&#39;t work the plug out. The
+rounded pocket end, the cable exit and the 0.6 mm behind the overmold grip
+the strain relief. The owner verified that on a print; re-test after
+changing <code>USB_*</code>.</li>
+<li><strong>Screws.</strong> Six <strong>M2 socket head screws</strong> (ISO 4762, hex key), M2 x 12, go in
+from the top: 4 corners and 2 on the shroud. They cut their thread in
+1.6 mm pilot holes in the bottom half. The fork&#39;s 2.3 mm bottom holes (its
+V3) are a clearance hole and were too loose to hold.</li>
+<li><strong>Hex base.</strong> The bottom half&#39;s floor is the hex base&#39;s slab. The case drops
+into the bench in 6 orientations, and U-clips fit its webs (every foot has
+holes). The floor&#39;s logo window from the original is off (<code>LOGO_BOTTOM</code>),
+since the base is under it. The roof window stays.</li>
+</ul>
+<img src="render_bottom.svg" width="45%" alt="Underside: hex feet with U-clip holes, cut to the case's outline">
+
+<h2>Port check</h2>
+<p>With the hex base left off and the floor window on, the port matches the
+fork&#39;s V1 STL within 21 mm³ of 25,297 mm³, at 0.2 mm voxels. The remaining
+difference is single voxel rows along the edges. The fork&#39;s front opening is
+about 0.3 mm off centre; this one is centred.</p>
+<p>Two changes from how OpenSCAD builds it:</p>
+<ul>
+<li><strong>Pocket end.</strong> The original rounds the USB pocket&#39;s end with <code>hull()</code> of a
+prism and an ellipsoid swept across. Here that&#39;s a ruled loft through
+exact cross-sections of the same hull, from support functions.</li>
+<li><strong>Screws.</strong> M2 socket head screws into 1.6 mm pilot holes, as above.</li>
+</ul>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/saleae_pro8_case/saleae_pro8_case.py            # check, export, preview
+python projects/saleae_pro8_case/saleae_pro8_case.py --render   # also update the images
+# -&gt; build/saleae_pro8_case/saleae_pro8_case.{step,stl}       (bottom half with hex feet, as printed)
+#    build/saleae_pro8_case/saleae_pro8_case_top.{step,stl}   (top half, roof on the bed)
+</code></pre>
+<p>The build fails if:</p>
+<ul>
+<li>the device or the plug&#39;s overmold doesn&#39;t fit</li>
+<li>the plug can back out of the shroud</li>
+<li>a corner screw comes within 0.8 mm of the pocket or 0.4 mm of the outside</li>
+<li>the screws are longer than the pilot holes</li>
+<li>the base overlaps the panel, doesn&#39;t rest on its ridges, or has no U-clip holes</li>
+</ul>
+<h2>Parameters</h2>
+<p>Device and plug values are the owner&#39;s measurements, from the original.</p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DEV_W/D/H</code>, <code>DEV_R</code></td>
+<td>54.62 x 54.62 x 12.88, R12</td>
+<td>device, measured</td>
+</tr>
+<tr>
+<td><code>DEV_CLEAR</code></td>
+<td>0.25 mm</td>
+<td>per side</td>
+</tr>
+<tr>
+<td><code>CASE_WALL/FLOOR/ROOF</code></td>
+<td>3 / 2 / 2 mm</td>
+<td>floor = the hex base&#39;s slab</td>
+</tr>
+<tr>
+<td><code>FRONT_OPEN_W</code>, <code>TOP_NOTCH_D</code></td>
+<td>43 mm, 9.9 mm</td>
+<td>the fork&#39;s front opening and notch</td>
+</tr>
+<tr>
+<td><code>SCREW_PILOT_D</code></td>
+<td>1.6 mm</td>
+<td>M2 thread-forming into PETG; raise it if the screws are too hard to drive</td>
+</tr>
+<tr>
+<td><code>SCREW_CLEAR_D</code></td>
+<td>2.3 mm</td>
+<td>top half</td>
+</tr>
+<tr>
+<td><code>USB_MOLD_*</code></td>
+<td>15.1 x 7.54 x 21, end R4</td>
+<td>overmold, measured on the owner&#39;s cable</td>
+</tr>
+<tr>
+<td><code>USB_CLEAR</code>, <code>USB_CLEAR_LEN</code>, <code>USB_CABLE_CLEAR</code></td>
+<td>0.3, 0.6, 0.1 mm</td>
+<td>the grip on the cable, tuned on the prototype</td>
+</tr>
+<tr>
+<td><code>OPEN_FRONT</code></td>
+<td>True</td>
+<td>False: the original front wall with the probe cut-out</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>PETG HF, 0.2 mm layers, 3-4 perimeters, no supports.</li>
+<li>Bottom half: feet on the bed. Top half: exported roof down.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Ported, with the fork&#39;s changes; matches the fork&#39;s STL</li>
+<li><input checked="" disabled="" type="checkbox"> Hex-bench feet and U-clip holes</li>
+<li><input disabled="" type="checkbox"> Print: do the M2 screws bite in 1.6 mm pilots, without splitting the corners?</li>
+<li><input disabled="" type="checkbox"> Does the cable grip still work (same pocket as the owner&#39;s printed original)?</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/saleae_pro8_case">Source: projects/saleae_pro8_case</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"saleae_pro8_case","pieces":[{"stem":"saleae_pro8_case","label":"saleae_pro8_case","main":true,"files":[{"file":"saleae_pro8_case.stl","format":"stl","size":1263184,"url":"models/saleae_pro8_case.stl"},{"file":"saleae_pro8_case.step","format":"step","size":3577893,"url":"models/saleae_pro8_case.step"}]},{"stem":"saleae_pro8_case_top","label":"top","main":false,"files":[{"file":"saleae_pro8_case_top.stl","format":"stl","size":700084,"url":"models/saleae_pro8_case_top.stl"},{"file":"saleae_pro8_case_top.step","format":"step","size":1487431,"url":"models/saleae_pro8_case_top.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB clamp · CAD models</title>
+<meta name="description" content="PCB holder for the hex bench: dovetail rail on hex feet, two sliding jaws (ledge + 45° lip) pulled together by a rubber band (draft)">
+<link rel="canonical" href="https://cad.nemanja.top/pcb_clamp/">
+<meta property="og:title" content="PCB clamp · CAD models">
+<meta property="og:description" content="PCB holder for the hex bench: dovetail rail on hex feet, two sliding jaws (ledge + 45° lip) pulled together by a rubber band (draft)">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">PCB clamp</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">PCB holder for the hex bench: dovetail rail on hex feet, two sliding jaws (ledge + 45° lip) pulled together by a rubber band (draft)</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=hardware-hacking" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">hardware-hacking</a> <a href="/?tag=electronics" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">electronics</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="60%" alt="Rail on hex feet, two jaws holding a board by its edges, rubber band round the jaws"> <img src="render_jaw.svg" width="30%" alt="Jaw: ledge and 45° lip on top, dovetail channel underneath, band groove round the back and sides"></p>
+<p>A PCB holder for the <a href="../hex_bench/">hex bench</a>. A rail with a dovetail head
+(like a small Picatinny rail) stands on hex feet. Two identical jaws slide
+on it. Each jaw has its own rubber band, hooked into a slot across the
+rail, so the jaws are pulled toward the rail&#39;s slots, not just toward each
+other. A band round both jaws would only squeeze them together, and jaws
+and board could slide along the rail as one.</p>
+<p><strong>Using it:</strong></p>
+<ol>
+<li>Put a band round each jaw, in the groove round its back and sides.</li>
+<li>Pull each band&#39;s other end along both sides of the rail and push it
+down into a slot across the rail head. A slot is narrow at the top and
+undercut at 45° below, so the band pulls against the undercut and stays
+down. Slots are every 20 mm. Both bands in the middle slot centre the
+board on the rail; a slot further on gives more tension.</li>
+<li>Pull the jaws apart, lay the board on the two ledges, let go. Each band
+pulls its jaw back toward its slot until the lips close over the board&#39;s
+edges.</li>
+<li>Lock one jaw: an M3 x 10 socket head screw in its heat-set insert presses
+on the rail head. The other jaw stays on its band. With both jaws on
+bands the board floats and can shift when you push on it with a probe or
+an iron; with one locked it can&#39;t. Loading is easier too: lock one jaw,
+pull the other back, drop the board in.</li>
+</ol>
+<p><strong>Band choice.</strong> The band&#39;s stretch, and so the grip, depends on the
+board&#39;s width. A small board barely stretches a band that suits a wide one.
+A slot further on, past the middle, stretches it more, but only for boards
+over about 50 mm (on smaller ones the other jaw covers those slots). So
+keep two or three band sizes. The widest board is 117 mm (140 mm rail).</p>
+<p><img src="render_band.svg" width="55%" alt="Board left out: each jaw's band round its back, along both sides of the rail, down into the middle slot"> <img src="render_top.svg" width="40%" alt="From above: the two bands, each round its jaw, meeting in the middle slot"> <img src="render_slot.svg" width="20%" alt="Section along the rail: both bands at the bottom of the middle slot, under its 45° undercuts"></p>
+<ul>
+<li><strong>Board notch:</strong> a flat ledge under the board and a 45° undercut lip
+over its top corner. The band&#39;s pull on the lip turns into a push down,
+so the board is pressed flat on the ledges, from 0.8 to 2.4 mm thick. A
+round notch would only fit one thickness well; a hex (V) notch centres a
+range but lifts the board off its seat.</li>
+<li><strong>Band groove:</strong> round the jaw&#39;s back and sides, 4.7 mm above the rail&#39;s
+base. Behind the jaw the band crosses over the rail head, which is kept low
+(3.6 mm) for that. In front, it runs along both sides of the rail, under
+the board, and dips into a slot. The jaws&#39; back corners are rounded for
+the band.</li>
+<li><strong>Band slots:</strong> across the rail head every 20 mm (one per cell, 7 on the
+rail): 2 mm wide at the top, 4 mm at the bottom (room for both bands),
+45° undercuts. Their ends are chamfered 1 mm where the band bends round
+them. The jaws slide over them: the head carries on between slots.</li>
+<li><strong>Lock:</strong> an M3 heat-set insert (<code>M3-0.5-5.7</code>) down through the solid part
+of each jaw behind the lip. An M3 x 10 screw in it presses on the rail head.</li>
+<li><strong>Room underneath:</strong> the board&#39;s underside is 10 mm above the rail&#39;s base:
+6.4 mm over the rail head (a 10 mm strip under the board&#39;s middle) and
+4.4 mm over the bands near the jaws. Clear of trimmed through-hole pins
+and most parts underneath.</li>
+<li><strong>Edge keep-out</strong>, for a 1.6 mm board: the lip covers 1.4 mm of the top
+surface from the edge, the ledge 2.9 mm underneath. Keep parts out of
+those strips on the clamped edges.</li>
+<li><strong>Jaws on the rail:</strong> the jaw&#39;s channel wraps the head&#39;s 45° flanks, so
+a jaw slides but can&#39;t lift off. It slides on from a rail end. The
+channel&#39;s roof is a 10.4 mm bridge; it has 0.5 mm above the head (the
+sides 0.2) so a sagging bridge doesn&#39;t bind.</li>
+</ul>
+<img src="render_section.svg" width="70%" alt="Section through the jaws: board on the ledges, under the lips">
+
+<p><strong>Draft.</strong> Not printed. Clamping force depends on the bands: an estimate only.
+Hook into a slot further on, or use a shorter band, for more.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/pcb_clamp/pcb_clamp.py            # check, export, preview
+python projects/pcb_clamp/pcb_clamp.py --render   # also update the images
+# -&gt; build/pcb_clamp/pcb_clamp.{step,stl}       (rail, 7 cells: 140 mm, on hex feet)
+#    build/pcb_clamp/pcb_clamp_jaw.{step,stl}   (jaw, print 2)
+</code></pre>
+<p>The build fails if:</p>
+<ul>
+<li>a jaw doesn&#39;t fit the rail, lifts off it, or can&#39;t slide its whole length</li>
+<li>a 0.8 or 2.4 mm board doesn&#39;t fit between the jaws or lifts out from under the lips</li>
+<li>the lock insert comes within 0.8 mm of the band groove or the notch, or 1 mm of the channel, or the M3 x 10 screw doesn&#39;t reach the head</li>
+<li>a band runs through the rail, the board, a jaw or the other band, pulls out of its slot, or its groove comes within 0.4 mm of the ledge</li>
+<li>the rail doesn&#39;t sit in the bench panel&#39;s sockets</li>
+</ul>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RAIL_CELLS</code></td>
+<td>7</td>
+<td>rail length in cells (odd)</td>
+</tr>
+<tr>
+<td><code>NECK</code>, <code>HEAD</code></td>
+<td>3.5/1.5, 5/0.6 mm</td>
+<td>head profile, half widths: 10 mm wide, 3.6 mm tall (the band crosses over it), 45° flanks</td>
+</tr>
+<tr>
+<td><code>JAW_L</code>, <code>JAW_W</code></td>
+<td>14, 30 mm</td>
+<td>jaw along and across the rail</td>
+</tr>
+<tr>
+<td><code>SLIDE</code></td>
+<td>0.2 mm</td>
+<td>per side, channel to head (uncalibrated)</td>
+</tr>
+<tr>
+<td><code>LEDGE_Z</code></td>
+<td>10 mm</td>
+<td>board underside above the rail&#39;s base</td>
+</tr>
+<tr>
+<td><code>ROOF_GAP</code></td>
+<td>0.5 mm</td>
+<td>channel roof above the head (bridge sag)</td>
+</tr>
+<tr>
+<td><code>LOCK_INSERT</code>, <code>LOCK_SCREW_L</code></td>
+<td>M3-0.5-5.7, 10 mm</td>
+<td>jaw lock</td>
+</tr>
+<tr>
+<td><code>LIP</code></td>
+<td>3 mm</td>
+<td>45° lip: taller than the thickest board</td>
+</tr>
+<tr>
+<td><code>BAND_W</code>, <code>BAND_D</code></td>
+<td>2.5, 1.2 mm</td>
+<td>band groove; its height follows the head (<code>BAND_Z</code>)</td>
+</tr>
+<tr>
+<td><code>SLOT_PITCH</code>, <code>SLOT_TOP</code>, <code>SLOT_BOTTOM</code></td>
+<td>20, 2, 4 mm</td>
+<td>band slots across the rail</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<p>PETG HF, as modelled: rail on its feet, jaws upright. No supports: the
+head&#39;s flanks, the channel&#39;s sides, the lips and the slot undercuts are
+45°; the channel&#39;s roof is a short bridge. Set the insert (<code>M3-0.5-5.7</code>)
+in each jaw after printing.</p>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Rail on hex feet, jaws, band groove, checks</li>
+<li><input disabled="" type="checkbox"> Print: does the band clamp hard enough? Do the jaws slide freely (<code>SLIDE</code>)?</li>
+<li><input checked="" disabled="" type="checkbox"> M3 lock in each jaw (lock one, band on the other)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/pcb_clamp">Source: projects/pcb_clamp</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"pcb_clamp","pieces":[{"stem":"pcb_clamp","label":"pcb_clamp","main":true,"files":[{"file":"pcb_clamp.stl","format":"stl","size":476984,"url":"models/pcb_clamp.stl"},{"file":"pcb_clamp.step","format":"step","size":1129782,"url":"models/pcb_clamp.step"}]},{"stem":"pcb_clamp_jaw","label":"jaw","main":false,"files":[{"file":"pcb_clamp_jaw.stl","format":"stl","size":94884,"url":"models/pcb_clamp_jaw.stl"},{"file":"pcb_clamp_jaw.step","format":"step","size":144416,"url":"models/pcb_clamp_jaw.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKÅDIS bit holder · CAD models</title>
+<meta name="description" content="64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets">
+<link rel="canonical" href="https://cad.nemanja.top/skadis_bit_holder/">
+<meta property="og:title" content="SKÅDIS bit holder · CAD models">
+<meta property="og:description" content="64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">SKÅDIS bit holder</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">64 precision bits (4 mm hex) in stepped, tilted rows on SKÅDIS; crush-rib pockets</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=skadis" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">skadis</a> <a href="/?tag=tools" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">tools</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="60%" alt="Bit holder with 64 bits on a SKÅDIS board"> <img src="render_side.svg" width="35%" alt="Side view: four stepped rows tilted toward you"></p>
+<p>Holds 64 precision bits with a 4 mm hex drive (Wiha System 4, Facom,
+iFixit-style; 28 mm long) on a SKÅDIS board. Four stepped rows of 16, each row
+10 mm higher than the one in front and tilted 20° toward you: every bit is
+visible and can be pinched out while the holder hangs.</p>
+<p><strong>Crush ribs:</strong> each hex pocket is a little oversize (4.30 mm across flats)
+with three small ribs on alternate flats. The ribs deform as a bit goes in, so
+the fit comes from the ribs and stays snug whether the bit is 3.94 or 4.00 mm
+and whether the printer makes holes 0.15 mm small or large. No tolerance
+calibration needed first.</p>
+<p>Bit dimensions: ISO 1173 style C4, 28 mm
+(<a href="https://wihatools.com/products/sys-4-hex-micro-bit-4-0mm-x-28mm">Wiha System 4</a>,
+<a href="https://wiha.com/int/en/tools/bits/wiha-micro-bit/1620/micro-bit-28-mm">Wiha micro bit</a>,
+<a href="https://uk.rs-online.com/web/p/screwdriver-bits/1884027">Facom</a>). The ISO
+tolerance table isn&#39;t public, so the low end of <code>BIT_AF</code> (3.94) is assumed.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/skadis_bit_holder/skadis_bit_holder.py            # check, export, preview
+python projects/skadis_bit_holder/skadis_bit_holder.py --render   # also update the images above
+# -&gt; build/skadis_bit_holder/skadis_bit_holder.{step,stl}
+</code></pre>
+<p>The build fails (exit 1) unless all of these pass:</p>
+<ul>
+<li><strong>SKÅDIS mount</strong> on a nominal and a worst-case board (see <code>cadlib.skadis</code>)</li>
+<li><strong>Grip:</strong> rib interference stays within <code>GRIP</code> (0.02 to 0.44 mm) for every
+combination of bit size (<code>BIT_AF</code>) and hole error (<code>PRINT_ERR</code>), and the
+largest bit never touches the flats. Now: 0.04 to 0.40 mm, flats clear by 0.15</li>
+<li><strong>Walls:</strong> at least <code>WALL_MIN</code> of plastic around and below every pocket
+(this caught the back row&#39;s pockets breaking through the back face)</li>
+<li><strong>Bits clear the holder</strong> outside their pockets, and <strong>finger room</strong>:
+at least <code>COL_GAP_MIN</code> side to side and <code>ROW_GAP_MIN</code> row to row
+(now 4.4 and 10.7 mm), and at least <code>GRIP_MIN</code> of bit to pinch (17 mm)</li>
+</ul>
+<h2>Parameters</h2>
+<p>At the top of <code>skadis_bit_holder.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BIT_AF</code>, <code>BIT_L</code></td>
+<td>3.94-4.00, 28 mm</td>
+<td>across flats (min assumed), length</td>
+</tr>
+<tr>
+<td><code>ROWS</code>, <code>COLS</code></td>
+<td>4, 16</td>
+<td></td>
+</tr>
+<tr>
+<td><code>COL_PITCH</code>, <code>ROW_PITCH</code></td>
+<td>9, 12 mm</td>
+<td></td>
+</tr>
+<tr>
+<td><code>STEP_H</code>, <code>TILT</code></td>
+<td>10 mm, 20°</td>
+<td>row rise, tilt toward you</td>
+</tr>
+<tr>
+<td><code>POCKET_DEPTH</code></td>
+<td>11 mm</td>
+<td>the remaining 17 mm sticks out</td>
+</tr>
+<tr>
+<td><code>POCKET_AF</code></td>
+<td>4.30 mm</td>
+<td>hex pocket</td>
+</tr>
+<tr>
+<td><code>RIB_H</code>, <code>RIB_R</code></td>
+<td>0.55, 0.6 mm</td>
+<td>rib height into the pocket, rib radius</td>
+</tr>
+<tr>
+<td><code>PRINT_ERR</code></td>
+<td>±0.15 mm</td>
+<td>hole size error the fit must survive (<strong>assumed</strong>, not calibrated)</td>
+</tr>
+<tr>
+<td><code>MOUNT</code></td>
+<td><code>IntegratedHooks()</code></td>
+<td>3 hooks in one row, printed with the holder: one print, supports under the tails. <code>GluedHooks()</code>: hooks printed flat and glued in, no supports</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Upright, as exported (bottom on the bed, back upright). Pockets are 20°
+off vertical and need nothing. <strong>Supports under the 3 hook tails only</strong>:
+paint them on, or use a blocker; auto supports would also fill the pockets.</li>
+<li>The block is solid in the model (~296 g at 100%); normal infill (15%,
+3 walls) prints it at a fraction of that. 150 x 47 x 52 mm (W x D x H)</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Printed</li>
+<li><input disabled="" type="checkbox"> Bits go in with a firm push and don&#39;t fall out when the holder is bumped</li>
+<li><input disabled="" type="checkbox"> Ribs survive repeated use (if they wear loose: raise <code>RIB_H</code>)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/skadis_bit_holder">Source: projects/skadis_bit_holder</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"skadis_bit_holder","pieces":[{"stem":"skadis_bit_holder","label":"skadis_bit_holder","main":true,"files":[{"file":"skadis_bit_holder.stl","format":"stl","size":4917284,"url":"models/skadis_bit_holder.stl"},{"file":"skadis_bit_holder.step","format":"step","size":4249068,"url":"models/skadis_bit_holder.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

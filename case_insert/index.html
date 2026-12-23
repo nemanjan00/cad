@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case insert (Plastica Panaro MAX300) · CAD models</title>
+<meta name="description" content="Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser">
+<link rel="canonical" href="https://cad.nemanja.top/case_insert/">
+<meta property="og:title" content="Case insert (Plastica Panaro MAX300) · CAD models">
+<meta property="og:description" content="Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Case insert (Plastica Panaro MAX300)</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">Plastica Panaro MAX300 case: interior fitted to the vendor drawing, fit-test frame and floor ring, and a slotted perimeter holding a slot-plate organiser</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=organiser" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">organiser</a> <a href="/?tag=case" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">case</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="60%" alt="Fit-test frame for the case's base opening, in 8 pieces">
+
+<p>Insert for the Panaro MAX300 case (base 99 mm deep). Currently: a fit-test
+frame for the <strong>top opening of the base</strong>, the narrowest pass-through the
+insert must fit through. The full ring (299.6 x 223.2 mm) is bigger than the
+printer&#39;s bed, so it is split into 8 loose pieces — 4 identical corners +
+2 long + 2 short edges — with no connectors: the case walls position them.
+Print, lay the pieces in, and confirm the dimensions before the real insert
+is designed.</p>
+<h2>Case dimensions</h2>
+<p>From Panaro&#39;s official 2D drawing (<code>MAX300_2D_Draw.pdf</code> on the
+<a href="https://panarocases.com/en/products/max300">product page</a>, tol ±1.5%),
+<strong>fitted and checked automatically</strong> by <code>drawing_check.py</code> (below):</p>
+<table>
+<thead>
+<tr>
+<th>Base interior</th>
+<th>Length</th>
+<th>Width</th>
+<th>Drawing label</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wall top, 90 mm up (narrowest pass-through)</td>
+<td><strong>300.2</strong></td>
+<td><strong>223.8</strong></td>
+<td>300 x 225</td>
+</tr>
+<tr>
+<td>Walls extrapolated to the floor</td>
+<td>295.8</td>
+<td>217.4</td>
+<td>296 x 219</td>
+</tr>
+<tr>
+<td>Flat floor</td>
+<td>286.4</td>
+<td>208.8</td>
+<td>286 x 209</td>
+</tr>
+<tr>
+<td>Depth to the lid seam</td>
+<td>99</td>
+<td></td>
+<td>99</td>
+</tr>
+</tbody></table>
+<p><strong>Your case is 2 mm bigger</strong> in length and width, floor to top
+(<code>CASE_GROW_L</code>, <code>CASE_GROW_W</code>; within the drawing&#39;s ±1.5%): the first floor
+ring sat loose. The model adds it on top of the drawing fit; the table above
+and <code>drawing_check.py</code> are the drawing alone.</p>
+<ul>
+<li><strong>Walls</strong> taper 1.4° (length) and 2° (width). The drawn walls bow up to
+~1 mm outward (most on the front wall); the model takes the straight line
+that stays inside them, so it never claims space the case doesn&#39;t have.</li>
+<li><strong>Vertical corners R14</strong>, the same up the whole wall (the corner centres
+move out with the taper). The check rejects R13 and R15.</li>
+<li><strong>Floor-to-wall transition</strong>: not a fillet. From the flat floor edge (set
+back 4.7 mm from the long walls, 4.3 mm from the short ones) up to the
+wall 5.6 mm above the floor: nearly a straight chamfer, bowed 0.5 mm toward
+the corner, with a kink where it meets the floor and the wall. At each
+corner it wraps round concentric with the R14 corner (flat floor corners
+~R9.5), and the drawing shows a <strong>hard cutoff line</strong> where each straight
+run ends and the curved corner piece starts (134 mm and 95 mm from the
+centre).</li>
+<li><strong>Seal area</strong> (90 to 99 mm): wider than the wall top; modelled as the
+wall top carried straight up, which is conservative.</li>
+<li>Lid: 33 mm deep, wider than the base (303 x 228 at the seam), so it
+doesn&#39;t limit the insert; an insert can stand up to 33 mm proud of the base.</li>
+<li>Exterior 336 x 300 x 148 mm.</li>
+</ul>
+<p>Page 2&#39;s closure detail (319.1 x 242.1, 312.9 x 235.9, <strong>307 x 230</strong>,
+304 x 227, 92.8) dimensions the seal groove, not the opening. The first
+frame used 307 x 230 as the opening and came out too big for the case.</p>
+<h2>Organiser</h2>
+<img src="render_organiser.svg" width="70%" alt="The organiser in the case: a slotted perimeter with ribs, plates, stubs and drawers">
+
+<p>The <a href="../slot_plates/">slot plates</a> system fitted to this case, used with the
+case <strong>standing on its side, handle up</strong>, like a small cabinet: the cells
+are pigeonholes facing you, some left open (antennas on edge), some holding
+a <strong>drawer</strong> that slides out toward you. Everything goes <strong>up to the lid
+seam</strong> (98.5 mm): a flat plate in the lid (yours) then closes every cell and
+holds the drawers in.</p>
+<p><img src="render_organiser_top.svg" width="55%" alt="Seen from the lid: pigeonholes, drawer fronts, the perimeter"> <img src="render_drawer.svg" width="25%" alt="A drawer: an open box, notched round the stubs"></p>
+<ul>
+<li><strong>Grid</strong>: 7 x 5 cells of 40 mm (280 x 200 mm), centred on the flat floor.</li>
+<li><strong>Perimeter</strong>: a slotted wall on the grid&#39;s edge (a T-slot at every grid
+line, so a plate ends in it exactly as in a stub), ribs out to the case
+wall (following its taper and floor curve; the pockets between them are
+closed compartments for thin things), 8 pieces joined by dovetails in
+joint blocks, printed upside down. Corners A and B are mirror images: A at
+two opposite corners.</li>
+<li><strong>Walls inside</strong>: <code>LAYOUT</code> in <code>case_insert.py</code>, a list of
+<code>(start node, &quot;x&quot; or &quot;y&quot;, length in pitches)</code>; every inner end gets a stub,
+outer ends go into the perimeter&#39;s slots. A wall another wall meets must
+be split there (plates join only at stubs).</li>
+<li><strong>Drawers</strong>: <code>DRAWERS</code>, a list of regions <code>(corner node, opposite corner node)</code>. Each drawer is that region&#39;s free space (inside the perimeter,
+minus plates and stubs, so it is notched round them) less 0.4 mm all
+round, the full organiser depth, and <strong>open toward +y = the handle side</strong>
+(up when the case stands handle up), <strong>closed by a lid like a safe
+deposit box</strong>: hinged at the back (the case floor end) on 5 printed
+knuckles with a <strong>piece of 1.75 mm filament as the pin</strong> (a 2 mm hole;
+cut the filament to the drawer&#39;s width). <strong>The pull</strong> is a U-notch in the
+front panel (20 mm wide, 12 deep): a finger in it pulls the drawer out and
+pushes the lid up from below. Nothing sticks out, so the lid&#39;s plate sits
+flat on the fronts. Where a stub notches a drawer&#39;s top edge, the drawer
+and its lid stop below the notch (a lid can&#39;t span a stub). Drawers print
+on their bottom, open side up (knuckles on 45° gussets); lids flat,
+outside face down.</li>
+<li><strong>Every wall stands on the flat floor</strong> from z = 0, so small parts can&#39;t
+slip under one.</li>
+</ul>
+<p>The example needs:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Print</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>case_insert_perimeter_corner_a.stl</code></td>
+<td>2 — opposite corners (NE, SW)</td>
+<td>70 x 72 x 98.5</td>
+</tr>
+<tr>
+<td><code>case_insert_perimeter_corner_b.stl</code></td>
+<td>2 — the other two (NW, SE)</td>
+<td>70 x 72 x 98.5</td>
+</tr>
+<tr>
+<td><code>case_insert_perimeter_edge_long.stl</code></td>
+<td>2</td>
+<td>168 x 19 x 98.5</td>
+</tr>
+<tr>
+<td><code>case_insert_perimeter_edge_short.stl</code></td>
+<td>2</td>
+<td>17 x 88 x 98.5</td>
+</tr>
+<tr>
+<td><code>case_insert_stub.stl</code></td>
+<td>4</td>
+<td>14.6 x 14.6 x 98.5</td>
+</tr>
+<tr>
+<td><code>case_insert_plate_1/2/3.stl</code></td>
+<td>3 / 4 / 3</td>
+<td>40 / 80 / 120 mm, 98.5 tall</td>
+</tr>
+<tr>
+<td><code>case_insert_drawer_*.stl</code>, <code>..._lid.stl</code></td>
+<td>1 each</td>
+<td>per region; pins: 1.75 mm filament, 71 / 77 / 77 mm</td>
+</tr>
+</tbody></table>
+<p>The build exports exactly what <code>LAYOUT</code> and <code>DRAWERS</code> need, with counts. It
+fails if a perimeter piece or drawer sticks out of the case, anything
+overlaps (an unsplit wall, a stub on a perimeter slot, two drawers sharing
+cells), a drawer region is split by a wall, a drawer has less than its
+clearance anywhere, a lid hits its drawer while swinging open, a plate isn&#39;t held in a perimeter slot, or any wall
+doesn&#39;t stand on the flat floor from z = 0.</p>
+<h2>Floor ring (thick, interlocking)</h2>
+<img src="render_ring.svg" width="60%" alt="Floor ring: 8 pieces joined by dovetails">
+
+<p>The second fit test: a ring that <strong>sits on the floor</strong> with its outer edge
+against the floor-to-wall transition and the first 2.4 mm of wall, 0.3 mm
+clear all round. 8 mm tall, 12 mm wide, in 8 pieces joined by dovetails
+(0.05 mm clearance; 0.15 printed loose), so it assembles into one rigid ring. Lay it on the
+floor:</p>
+<ul>
+<li><strong>sits flat, even small gap all round</strong> = the model is right at the floor
+(transition, R14 corners, floor size)</li>
+<li><strong>rocks or won&#39;t sit down</strong> = the case is smaller somewhere: find where it
+binds</li>
+<li><strong>loose, big gap</strong> = the case is bigger near the floor than the drawing
+(the flexing top frame hinted at ~1-2 mm): measure the gap and the
+model&#39;s floor dimensions grow by it</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Print</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>case_insert_ring_corner_a.stl</code></td>
+<td>2 — opposite corners (NE, SW)</td>
+<td>54 x 54 x 8</td>
+</tr>
+<tr>
+<td><code>case_insert_ring_corner_b.stl</code></td>
+<td>2 — the other two (NW, SE)</td>
+<td>54 x 54 x 8</td>
+</tr>
+<tr>
+<td><code>case_insert_ring_edge_long.stl</code></td>
+<td>2</td>
+<td>198 x 12 x 8</td>
+</tr>
+<tr>
+<td><code>case_insert_ring_edge_short.stl</code></td>
+<td>2</td>
+<td>12 x 119 x 8</td>
+</tr>
+</tbody></table>
+<p>Corners A and B are mirror images, not the same piece: the transition is
+4.7 mm on the long walls but 4.3 mm on the short ones, and the pieces can&#39;t
+be flipped (the transition is on one face). Put A at two opposite corners
+and B at the other two. Exported <strong>upside down</strong> (the floor face up), so
+nothing overhangs; ~83 cm³ solid, much less with sparse infill.</p>
+<p>The build fails if any piece sticks out of the case model, if two pieces
+overlap, or if the band is too narrow for a dovetail at the floor.</p>
+<h2>Drawing check</h2>
+<pre><code class="language-sh">python projects/case_insert/drawing_check.py [--pdf PATH]
+# -&gt; build/case_insert/drawing_check/{section_AA,section_BB,plan,plan_corner_*}.png
+</code></pre>
+<p>Needs <code>MAX300_2D_Draw.pdf</code> in <code>ref/case_insert/</code> (gitignored; download it
+from the product page — the CDN refuses scripted downloads). Pinned by
+sha256: a new revision of the drawing fails until the calibration is
+redone. Exit 1 if the model doesn&#39;t match:</p>
+<ul>
+<li><strong>Sections A-A and B-B</strong> (vector): rays from inside the cavity find the
+drawn inner surface. One-sided: the model may stick out of it by at
+most 0.3 mm (a false fit), and stay inside it by at most 1.2 mm (wasted
+space; the worst is the bowed front wall, 1.15).</li>
+<li><strong>Base inner view</strong> (page 2 raster, 0.63 mm/px): every outline edge of
+the model, seen from above, must find a drawn line along its normal —
+at most 0.7 mm outside it, 2 mm inside, 1.3 mm for 95% — and the corner
+cutoff seams must lie on drawn lines within 0.7 mm.</li>
+</ul>
+<p>Current result: outside max 0.21 mm (sections), 0.13 mm (plan). The check
+fails each of: <code>CORNER_R</code> 21 or 12, <code>OPEN_L</code> +1 mm, <code>OPEN_W</code> −2 mm, a plain
+chamfer, a 3.5 mm floor setback.</p>
+<h2>What the test shows</h2>
+<p>The frame is cut to the top opening minus clearance. Lay the pieces in:</p>
+<ul>
+<li>they should <strong>pass the top edge</strong> with light friction — if they stick,
+the case is off the drawing (±1.5% = ±4.5 mm on 300); caliper it and
+update the parameters</li>
+<li>they then <strong>wedge partway down the taper</strong> — expected, the walls close in
+toward the floor. They are not meant to reach the floor</li>
+<li>the <strong>corners</strong> verify <code>CORNER_R</code>: flush all around = right; gap at the
+middle of the arc = radius too small; binding at the arc ends = too big.
+Correct <code>CORNER_R</code> and reprint only the corner pieces (a radius change
+moves the joints by the same amount, so the edges then gap slightly at
+the joints; reprint the edges too if the change is large)</li>
+</ul>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/case_insert/case_insert.py            # check, export, preview
+python projects/case_insert/case_insert.py --render   # also update the image above
+# -&gt; build/case_insert/case_insert.{step,stl}
+#    (+ edge pieces + case_insert_case.step: the 3D model of the base
+#     interior — reference now, boolean fit-check target for the insert)
+</code></pre>
+<p>The build fails (exit 1) if the clearance makes the frame bigger than the
+case, if the corner radius or frame width is unusable, or if the joints
+overlap (<code>TANGENT</code> + radius past half the frame).</p>
+<h2>Parameters</h2>
+<p>At the top of <code>case_insert.py</code>, fitted to the drawing by <code>drawing_check.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FLOOR_L</code>, <code>FLOOR_W</code></td>
+<td>295.8, 217.4 mm</td>
+<td>wall lines extrapolated to the floor plane</td>
+</tr>
+<tr>
+<td><code>OPEN_L</code>, <code>OPEN_W</code></td>
+<td>300.2, 223.8 mm</td>
+<td>at the wall top: the narrowest pass-through</td>
+</tr>
+<tr>
+<td><code>WALL_H</code></td>
+<td>90 mm</td>
+<td>wall top; the seal area above it is wider</td>
+</tr>
+<tr>
+<td><code>DEPTH</code></td>
+<td>99 mm</td>
+<td>floor to the lid seam (the lid adds 33)</td>
+</tr>
+<tr>
+<td><code>CORNER_R</code></td>
+<td>14 mm</td>
+<td>vertical corners</td>
+</tr>
+<tr>
+<td><code>FLOOR_SETBACK_L</code>, <code>_W</code></td>
+<td>4.7, 4.3 mm</td>
+<td>flat floor edge, inward of the long / short walls</td>
+</tr>
+<tr>
+<td><code>FLOOR_RISE</code></td>
+<td>5.6 mm</td>
+<td>where the floor-to-wall transition meets the wall</td>
+</tr>
+<tr>
+<td><code>FLOOR_SAG</code></td>
+<td>0.5 mm</td>
+<td>the transition&#39;s bow toward the corner, off a straight chamfer</td>
+</tr>
+<tr>
+<td><code>CASE_GROW_L</code>, <code>_W</code></td>
+<td>2, 2 mm</td>
+<td>your case vs the drawing, added floor to top (total, not per side)</td>
+</tr>
+</tbody></table>
+<p>Frame:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLEARANCE</code></td>
+<td>0.3 mm</td>
+<td>per side, so the pieces drop in without force</td>
+</tr>
+<tr>
+<td><code>LAYER_H</code>, <code>LAYERS</code></td>
+<td>0.2 mm, 3</td>
+<td>piece thickness = 0.6 mm, so the strips lie flat</td>
+</tr>
+<tr>
+<td><code>FRAME_W</code></td>
+<td>8 mm</td>
+<td>ring width</td>
+</tr>
+<tr>
+<td><code>TANGENT</code></td>
+<td>40 mm</td>
+<td>straight run on each corner piece past the arc</td>
+</tr>
+</tbody></table>
+<p>Floor ring:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RING_H</code></td>
+<td>8 mm</td>
+<td>covers the floor transition (5.6) and the first mm of wall</td>
+</tr>
+<tr>
+<td><code>RING_W</code></td>
+<td>12 mm</td>
+<td>band width, in from the walls</td>
+</tr>
+<tr>
+<td><code>RING_CLEARANCE</code></td>
+<td>0.3 mm</td>
+<td>per side, to the walls and transition</td>
+</tr>
+<tr>
+<td><code>TAIL_NECK</code>, <code>TAIL_HEAD</code>, <code>TAIL_DEPTH</code></td>
+<td>3, 5, 4 mm</td>
+<td>dovetail</td>
+</tr>
+<tr>
+<td><code>TAIL_CLEARANCE</code></td>
+<td>0.05 mm</td>
+<td>per side, dovetail to socket (0.15 printed loose)</td>
+</tr>
+</tbody></table>
+<p>Organiser:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SLOTS</code></td>
+<td><code>SlotSystem(height=98.5)</code></td>
+<td>plate system (<code>cadlib/slots.py</code>): slot profile shared with slot_plates, up to the lid seam</td>
+</tr>
+<tr>
+<td><code>ORGANISER_TOP_GAP</code></td>
+<td>0.5 mm</td>
+<td>organiser top, below the lid seam</td>
+</tr>
+<tr>
+<td><code>GRID_NX</code>, <code>GRID_NY</code></td>
+<td>7, 5</td>
+<td>cells: 280 x 200 mm, centred</td>
+</tr>
+<tr>
+<td><code>PERIM_RIB</code></td>
+<td>2.4 mm</td>
+<td>ribs out to the case wall</td>
+</tr>
+<tr>
+<td><code>PERIM_JOINT</code></td>
+<td>10 mm</td>
+<td>joint blocks between perimeter pieces</td>
+</tr>
+<tr>
+<td><code>LAYOUT</code></td>
+<td>example</td>
+<td>the walls inside</td>
+</tr>
+<tr>
+<td><code>DRAWERS</code></td>
+<td>example</td>
+<td>drawer regions</td>
+</tr>
+<tr>
+<td><code>DRAWER_CLEARANCE</code></td>
+<td>0.4 mm</td>
+<td>per side, to plates, stubs, perimeter</td>
+</tr>
+<tr>
+<td><code>DRAWER_WALL</code>, <code>DRAWER_END</code></td>
+<td>1.2, 1.6 mm</td>
+<td>sides and bottom; back and front</td>
+</tr>
+<tr>
+<td><code>PULL_W</code>, <code>PULL_D</code></td>
+<td>20, 12 mm</td>
+<td>the finger notch in the front&#39;s open edge (narrower on narrow drawers)</td>
+</tr>
+<tr>
+<td><code>LID_T</code>, <code>LID_GAP</code></td>
+<td>1.6, 0.3 mm</td>
+<td>lid thickness; gap to the walls and between knuckles</td>
+</tr>
+<tr>
+<td><code>HINGE_R</code>, <code>HINGE_PIN_HOLE</code>, <code>HINGE_KNUCKLES</code></td>
+<td>3, 2, 5</td>
+<td>knuckle radius, pin hole (1.75 filament), knuckle count</td>
+</tr>
+<tr>
+<td><code>LID_OPEN</code></td>
+<td>100°</td>
+<td>the check swings every lid this far without touching its drawer (it clears to ~130°)</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Print flat as exported, no supports, no brim.</li>
+<li><code>case_insert.stl</code> is one <strong>corner</strong> — print 4. <code>case_insert_edge_long.stl</code>
+and <code>case_insert_edge_short.stl</code> — print 2 each (flip one of each).</li>
+<li>3 layers at 0.2 mm; a few cm³ total. Largest piece ~185 mm, fits any bed.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Case interior fitted to Panaro&#39;s drawing and checked automatically
+(<code>drawing_check.py</code>)</li>
+<li><input disabled="" type="checkbox"> Case measured against it: wall top opening, flat floor, depth;
+<code>CORNER_R</code> with radius gauges</li>
+<li><input checked="" disabled="" type="checkbox"> First frame printed (307 x 230): too big — the seal groove had been
+read as the opening</li>
+<li><input checked="" disabled="" type="checkbox"> Corrected frame (299.6 x 223.2, R13.7) printed: correct per owner.
+It flexes, and got within ~1-2 mm of reaching the floor transition
+(by the drawing a rigid one stops ~80 mm up): the case is probably a
+little bigger near the floor; the floor ring measures it</li>
+<li><input checked="" disabled="" type="checkbox"> Floor ring printed (drawing size): loose by ~2 mm, dovetails loose
+at 0.15 mm -&gt; case +2 mm, dovetails 0.05 mm</li>
+<li><input checked="" disabled="" type="checkbox"> Floor ring v2 (+2 mm, 0.05 mm dovetails) printed: works (owner,
+2026-12-10) -&gt; case size and 0.05 mm dovetails confirmed, passes the top edge (else:
+caliper the real opening, update <code>OPEN_L</code>/<code>OPEN_W</code>/<code>CORNER_R</code>, reprint)</li>
+<li><input checked="" disabled="" type="checkbox"> Organiser: slotted perimeter + slot plates, checked against the case</li>
+<li><input checked="" disabled="" type="checkbox"> Floor ring v2 confirms the case size</li>
+<li><input checked="" disabled="" type="checkbox"> Slot fit: stub + plates printed, work (owner, 2026-12-10)</li>
+<li><input checked="" disabled="" type="checkbox"> Drawers per region (<code>DRAWERS</code>)</li>
+<li><input disabled="" type="checkbox"> Your own <code>LAYOUT</code> and <code>DRAWERS</code></li>
+<li><input checked="" disabled="" type="checkbox"> Drawer pull: a finger notch in the front&#39;s open edge</li>
+<li><input checked="" disabled="" type="checkbox"> Drawer lids: hinged at the back on a filament pin</li>
+<li><input disabled="" type="checkbox"> The flat plate in the lid (owner)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/case_insert">Source: projects/case_insert</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"case_insert","pieces":[{"stem":"case_insert","label":"case_insert","main":true,"files":[{"file":"case_insert.stl","format":"stl","size":13884,"url":"models/case_insert.stl"},{"file":"case_insert.step","format":"step","size":30832,"url":"models/case_insert.step"}]},{"stem":"case_insert_case","label":"case","main":false,"files":[{"file":"case_insert_case.step","format":"step","size":142421,"url":"models/case_insert_case.step"}]},{"stem":"case_insert_drawer_00_22","label":"drawer_00_22","main":false,"files":[{"file":"case_insert_drawer_00_22.stl","format":"stl","size":154684,"url":"models/case_insert_drawer_00_22.stl"},{"file":"case_insert_drawer_00_22.step","format":"step","size":126014,"url":"models/case_insert_drawer_00_22.step"}]},{"stem":"case_insert_drawer_00_22_lid","label":"drawer_00_22_lid","main":false,"files":[{"file":"case_insert_drawer_00_22_lid.stl","format":"stl","size":102684,"url":"models/case_insert_drawer_00_22_lid.stl"},{"file":"case_insert_drawer_00_22_lid.step","format":"step","size":59126,"url":"models/case_insert_drawer_00_22_lid.step"}]},{"stem":"case_insert_drawer_20_42","label":"drawer_20_42","main":false,"files":[{"file":"case_insert_drawer_20_42.stl","format":"stl","size":154684,"url":"models/case_insert_drawer_20_42.stl"},{"file":"case_insert_drawer_20_42.step","format":"step","size":125899,"url":"models/case_insert_drawer_20_42.step"}]},{"stem":"case_insert_drawer_20_42_lid","label":"drawer_20_42_lid","main":false,"files":[{"file":"case_insert_drawer_20_42_lid.stl","format":"stl","size":102684,"url":"models/case_insert_drawer_20_42_lid.stl"},{"file":"case_insert_drawer_20_42_lid.step","format":"step","size":59122,"url":"models/case_insert_drawer_20_42_lid.step"}]},{"stem":"case_insert_drawer_42_65","label":"drawer_42_65","main":false,"files":[{"file":"case_insert_drawer_42_65.stl","format":"stl","size":181884,"url":"models/case_insert_drawer_42_65.stl"},{"file":"case_insert_drawer_42_65.step","format":"step","size":173212,"url":"models/case_insert_drawer_42_65.step"}]},{"stem":"case_insert_drawer_42_65_lid","label":"drawer_42_65_lid","main":false,"files":[{"file":"case_insert_drawer_42_65_lid.stl","format":"stl","size":102684,"url":"models/case_insert_drawer_42_65_lid.stl"},{"file":"case_insert_drawer_42_65_lid.step","format":"step","size":58987,"url":"models/case_insert_drawer_42_65_lid.step"}]},{"stem":"case_insert_edge_long","label":"edge_long","main":false,"files":[{"file":"case_insert_edge_long.stl","format":"stl","size":684,"url":"models/case_insert_edge_long.stl"},{"file":"case_insert_edge_long.step","format":"step","size":16891,"url":"models/case_insert_edge_long.step"}]},{"stem":"case_insert_edge_short","label":"edge_short","main":false,"files":[{"file":"case_insert_edge_short.stl","format":"stl","size":684,"url":"models/case_insert_edge_short.stl"},{"file":"case_insert_edge_short.step","format":"step","size":16965,"url":"models/case_insert_edge_short.step"}]},{"stem":"case_insert_perimeter_corner_a","label":"perimeter_corner_a","main":false,"files":[{"file":"case_insert_perimeter_corner_a.stl","format":"stl","size":42984,"url":"models/case_insert_perimeter_corner_a.stl"},{"file":"case_insert_perimeter_corner_a.step","format":"step","size":347072,"url":"models/case_insert_perimeter_corner_a.step"}]},{"stem":"case_insert_perimeter_corner_b","label":"perimeter_corner_b","main":false,"files":[{"file":"case_insert_perimeter_corner_b.stl","format":"stl","size":42684,"url":"models/case_insert_perimeter_corner_b.stl"},{"file":"case_insert_perimeter_corner_b.step","format":"step","size":347120,"url":"models/case_insert_perimeter_corner_b.step"}]},{"stem":"case_insert_perimeter_edge_long","label":"perimeter_edge_long","main":false,"files":[{"file":"case_insert_perimeter_edge_long.stl","format":"stl","size":44984,"url":"models/case_insert_perimeter_edge_long.stl"},{"file":"case_insert_perimeter_edge_long.step","format":"step","size":448382,"url":"models/case_insert_perimeter_edge_long.step"}]},{"stem":"case_insert_perimeter_edge_short","label":"perimeter_edge_short","main":false,"files":[{"file":"case_insert_perimeter_edge_short.stl","format":"stl","size":28684,"url":"models/case_insert_perimeter_edge_short.stl"},{"file":"case_insert_perimeter_edge_short.step","format":"step","size":289211,"url":"models/case_insert_perimeter_edge_short.step"}]},{"stem":"case_insert_plate_1","label":"plate_1","main":false,"files":[{"file":"case_insert_plate_1.stl","format":"stl","size":2284,"url":"models/case_insert_plate_1.stl"},{"file":"case_insert_plate_1.step","format":"step","size":43076,"url":"models/case_insert_plate_1.step"}]},{"stem":"case_insert_plate_2","label":"plate_2","main":false,"files":[{"file":"case_insert_plate_2.stl","format":"stl","size":2284,"url":"models/case_insert_plate_2.stl"},{"file":"case_insert_plate_2.step","format":"step","size":43064,"url":"models/case_insert_plate_2.step"}]},{"stem":"case_insert_plate_3","label":"plate_3","main":false,"files":[{"file":"case_insert_plate_3.stl","format":"stl","size":2284,"url":"models/case_insert_plate_3.stl"},{"file":"case_insert_plate_3.step","format":"step","size":43111,"url":"models/case_insert_plate_3.step"}]},{"stem":"case_insert_ring_corner_a","label":"ring_corner_a","main":false,"files":[{"file":"case_insert_ring_corner_a.stl","format":"stl","size":56984,"url":"models/case_insert_ring_corner_a.stl"},{"file":"case_insert_ring_corner_a.step","format":"step","size":114426,"url":"models/case_insert_ring_corner_a.step"}]},{"stem":"case_insert_ring_corner_b","label":"ring_corner_b","main":false,"files":[{"file":"case_insert_ring_corner_b.stl","format":"stl","size":56884,"url":"models/case_insert_ring_corner_b.stl"},{"file":"case_insert_ring_corner_b.step","format":"step","size":114515,"url":"models/case_insert_ring_corner_b.step"}]},{"stem":"case_insert_ring_edge_long","label":"ring_edge_long","main":false,"files":[{"file":"case_insert_ring_edge_long.stl","format":"stl","size":7484,"url":"models/case_insert_ring_edge_long.stl"},{"file":"case_insert_ring_edge_long.step","format":"step","size":76342,"url":"models/case_insert_ring_edge_long.step"}]},{"stem":"case_insert_ring_edge_short","label":"ring_edge_short","main":false,"files":[{"file":"case_insert_ring_edge_short.stl","format":"stl","size":7284,"url":"models/case_insert_ring_edge_short.stl"},{"file":"case_insert_ring_edge_short.step","format":"step","size":76313,"url":"models/case_insert_ring_edge_short.step"}]},{"stem":"case_insert_stub","label":"stub","main":false,"files":[{"file":"case_insert_stub.stl","format":"stl","size":32684,"url":"models/case_insert_stub.stl"},{"file":"case_insert_stub.step","format":"step","size":157087,"url":"models/case_insert_stub.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

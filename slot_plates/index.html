@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot plates · CAD models</title>
+<meta name="description" content="organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft)">
+<link rel="canonical" href="https://cad.nemanja.top/slot_plates/">
+<meta property="og:title" content="Slot plates · CAD models">
+<meta property="og:description" content="organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft)">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Slot plates</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">organiser of vertical plates whose T-head ends slide into 4-slot stubs on a 40 mm grid (draft)</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=organiser" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">organiser</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="70%" alt="Example layout: plates joined by 4-slot stubs on a 40 mm grid">
+
+<p>An organiser built from <strong>vertical plates that lock into stubs</strong> — for small
+parts (PCB antennas on edge, RF connectors, adapters) in a case. Like the
+dividers of a Parkside organiser box, a plate&#39;s ends thicken and slide down
+a slot; here the slots are in small <strong>stubs</strong> at the points of a 40 mm grid,
+each a short piece of 4-slot profile like a 2020 aluminium extrusion. A
+plate&#39;s ends are T-heads that slide down a T-slot from above — no screws —
+so plates join straight, in an L, a T or a cross, with <strong>one plate type and
+one stub</strong>.</p>
+<p><img src="render_joint.svg" width="40%" alt="A cross: one stub, four plates"> <img src="render_stub_top.svg" width="35%" alt="Top view: T-heads in the stub's T-slots"></p>
+<ul>
+<li><strong>Plates join only at stubs</strong>: a wall is split into plates wherever
+another wall meets it (the example&#39;s front wall is 2 + 2 + 3 units).</li>
+<li><strong>Everything prints standing up</strong>, as assembled: heads and slots are
+vertical prisms, so nothing overhangs. The longest piece is 5 x 40 mm.</li>
+<li>The example is the Panaro MAX300&#39;s floor grid, 7 x 5 cells (280 x 200 mm);
+see <a href="../case_insert/">case_insert</a>.</li>
+</ul>
+<p><strong>Draft, for a first look.</strong> Open: pitch, plate height, slots along the case
+walls instead of stubs at the edge, drawers.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/slot_plates/slot_plates.py            # check, export, preview
+python projects/slot_plates/slot_plates.py --render   # also update the images above
+# -&gt; build/slot_plates/slot_plates.{step,stl}            (the stub)
+#    build/slot_plates/slot_plates_plate_{1..5}.{step,stl} (40..200 mm plates)
+</code></pre>
+<p>The build fails if anything in the example layout overlaps, if a plate can
+be pulled or pushed out of its slots sideways, or if it can&#39;t slide up out
+of them.</p>
+<h2>Parameters</h2>
+<p>The plate system is <code>cadlib/slots.py</code>&#39;s <code>SlotSystem</code>; this project uses its
+defaults (60 mm tall, a demo and slot-fit test). <a href="../case_insert/">case_insert</a>
+uses the same slot profile at the case&#39;s full depth (98.5 mm) and exports its
+own plates, stubs and drawers.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pitch</code></td>
+<td>40 mm</td>
+<td>grid: node to node</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>60 mm</td>
+<td>plates and stubs</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>2.4 mm</td>
+<td>plate thickness: 6 lines of a 0.4 mm nozzle</td>
+</tr>
+<tr>
+<td><code>head_w</code>, <code>head_d</code></td>
+<td>5.5, 2 mm</td>
+<td>the T-head on each plate end</td>
+</tr>
+<tr>
+<td><code>clearance</code></td>
+<td>0.05 mm</td>
+<td>per side, head and neck to slot (0.15 was loose on the case_insert ring&#39;s dovetails)</td>
+</tr>
+<tr>
+<td><code>lip</code></td>
+<td>1.2 mm</td>
+<td>the slot&#39;s lips, between the face and the head</td>
+</tr>
+<tr>
+<td><code>wall</code></td>
+<td>1.2 mm</td>
+<td>between a stub&#39;s chambers, behind a wall&#39;s; sets the stub size (14.6 mm)</td>
+</tr>
+</tbody></table>
+<p><code>MAX_UNITS</code> (5) in <code>slot_plates.py</code>: the longest plate exported.</p>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Stand every piece up as exported, no supports.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Owner&#39;s first look at the concept</li>
+<li><input disabled="" type="checkbox"> Pitch and height decided</li>
+<li><input checked="" disabled="" type="checkbox"> A stub and plates printed: work (owner, 2026-12-10; PETG HF, 0.05 mm)</li>
+<li><input checked="" disabled="" type="checkbox"> Case edge: a slotted perimeter with ribs (<a href="../case_insert/">case_insert</a>)</li>
+<li><input disabled="" type="checkbox"> Drawers</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/slot_plates">Source: projects/slot_plates</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"slot_plates","pieces":[{"stem":"slot_plates","label":"slot_plates","main":true,"files":[{"file":"slot_plates.stl","format":"stl","size":32684,"url":"models/slot_plates.stl"},{"file":"slot_plates.step","format":"step","size":156938,"url":"models/slot_plates.step"}]},{"stem":"slot_plates_plate_1","label":"plate_1","main":false,"files":[{"file":"slot_plates_plate_1.stl","format":"stl","size":2284,"url":"models/slot_plates_plate_1.stl"},{"file":"slot_plates_plate_1.step","format":"step","size":43023,"url":"models/slot_plates_plate_1.step"}]},{"stem":"slot_plates_plate_2","label":"plate_2","main":false,"files":[{"file":"slot_plates_plate_2.stl","format":"stl","size":2284,"url":"models/slot_plates_plate_2.stl"},{"file":"slot_plates_plate_2.step","format":"step","size":43011,"url":"models/slot_plates_plate_2.step"}]},{"stem":"slot_plates_plate_3","label":"plate_3","main":false,"files":[{"file":"slot_plates_plate_3.stl","format":"stl","size":2284,"url":"models/slot_plates_plate_3.stl"},{"file":"slot_plates_plate_3.step","format":"step","size":43058,"url":"models/slot_plates_plate_3.step"}]},{"stem":"slot_plates_plate_4","label":"plate_4","main":false,"files":[{"file":"slot_plates_plate_4.stl","format":"stl","size":2284,"url":"models/slot_plates_plate_4.stl"},{"file":"slot_plates_plate_4.step","format":"step","size":43070,"url":"models/slot_plates_plate_4.step"}]},{"stem":"slot_plates_plate_5","label":"plate_5","main":false,"files":[{"file":"slot_plates_plate_5.stl","format":"stl","size":2284,"url":"models/slot_plates_plate_5.stl"},{"file":"slot_plates_plate_5.step","format":"step","size":43070,"url":"models/slot_plates_plate_5.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

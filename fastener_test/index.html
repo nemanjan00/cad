@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fastener tolerance test · CAD models</title>
+<meta name="description" content="tolerance calibration plate for M2/M3 holes, nuts, inserts">
+<link rel="canonical" href="https://cad.nemanja.top/fastener_test/">
+<meta property="og:title" content="Fastener tolerance test · CAD models">
+<meta property="og:description" content="tolerance calibration plate for M2/M3 holes, nuts, inserts">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Fastener tolerance test</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">tolerance calibration plate for M2/M3 holes, nuts, inserts</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=calibration" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">calibration</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="60%" alt="Fastener tolerance test plate">
+
+<p>Calibration plate for the values in <code>cadlib/tolerances.py</code>. Each row tests
+one cavity type at five diameter adjustments, engraved under each hole (mm):</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Tests</th>
+<th>Good fit</th>
+<th>Sets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M3 hole, M2 hole</td>
+<td>screw clearance holes</td>
+<td>screw slides through freely, no wobble</td>
+<td><code>CLEARANCE_HOLE</code></td>
+</tr>
+<tr>
+<td>M3 nut, M2 nut</td>
+<td>hex nut pockets (ISO 4032)</td>
+<td>nut presses in by hand and stays</td>
+<td><code>NUT_TRAP</code></td>
+</tr>
+<tr>
+<td>M3 ins, M2 ins</td>
+<td>heat-set insert holes</td>
+<td>insert melts in straight, holds torque</td>
+<td><code>INSERT_HOLE</code></td>
+</tr>
+</tbody></table>
+<p>Insert sizes come from <code>INSERT_BRAND</code> in <code>cadlib/fasteners.py</code> (placeholder:
+CNC Kitchen, M3x5.7 and M2x3). Set it to the inserts in stock first.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/fastener_test/fastener_test.py            # export, preview
+python projects/fastener_test/fastener_test.py --render   # also update the image above
+# -&gt; build/fastener_test/fastener_test.{step,stl}
+</code></pre>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF (the material being calibrated)</li>
+<li>Orientation: as exported, flat</li>
+<li>Supports: none</li>
+<li>75 x 90 x 8 mm, approx. 35 g</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Insert brand set</li>
+<li><input disabled="" type="checkbox"> Printed</li>
+<li><input disabled="" type="checkbox"> Tolerances copied into <code>cadlib/tolerances.py</code></li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/fastener_test">Source: projects/fastener_test</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"fastener_test","pieces":[{"stem":"fastener_test","label":"fastener_test","main":true,"files":[{"file":"fastener_test.stl","format":"stl","size":9283184,"url":"models/fastener_test.stl"},{"file":"fastener_test.step","format":"step","size":4731750,"url":"models/fastener_test.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

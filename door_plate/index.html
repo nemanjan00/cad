@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door plate · CAD models</title>
+<meta name="description" content="door plate: number and names raised on a flat plate, two colours (3MF with a part per filament)">
+<link rel="canonical" href="https://cad.nemanja.top/door_plate/">
+<meta property="og:title" content="Door plate · CAD models">
+<meta property="og:description" content="door plate: number and names raised on a flat plate, two colours (3MF with a part per filament)">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Door plate</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">door plate: number and names raised on a flat plate, two colours (3MF with a part per filament)</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=multicolour" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">multicolour</a> <a href="/?tag=sign" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">sign</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="100%" alt="Door plate, front: number 8 on the left, a divider, the name on the right, inside a border">
+
+<p>A flat plate with a number and one or more names raised on it, printed in
+two colours: the plate in one, the border, number, divider and names in the
+other. The back is flat for double-sided tape (no screw holes).</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/door_plate/door_plate.py                                  # demo: 8, nemanjan00
+python projects/door_plate/door_plate.py --number 12 --names Alice Bob   # one name per line
+python projects/door_plate/door_plate.py --render                         # also update the images
+# -&gt; build/door_plate/door_plate.{step,stl,3mf}
+</code></pre>
+<p>Pass real names on the command line rather than editing <code>NAMES</code>: this repo
+is public, <code>build/</code> is not committed.</p>
+<p>The build fails (exit 1) unless the number fits its column, every name fits
+the names column at <code>NAME_H_MIN</code> or larger, the name lines fit the plate&#39;s
+height, and nothing runs off the plate.</p>
+<h2>Parameters</h2>
+<p>At the top of <code>door_plate.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NUMBER</code></td>
+<td><code>&quot;8&quot;</code></td>
+<td><code>--number</code></td>
+</tr>
+<tr>
+<td><code>NAMES</code></td>
+<td><code>(&quot;nemanjan00&quot;,)</code></td>
+<td>one per line, top to bottom; <code>--names</code></td>
+</tr>
+<tr>
+<td><code>WIDTH</code>, <code>HEIGHT</code>, <code>THICK</code>, <code>CORNER_R</code></td>
+<td>150, 70, 4, 6 mm</td>
+<td>plate</td>
+</tr>
+<tr>
+<td><code>RELIEF_H</code></td>
+<td>1.2 mm</td>
+<td>how far the second colour stands up</td>
+</tr>
+<tr>
+<td><code>BORDER_INSET</code>, <code>BORDER_W</code></td>
+<td>3, 2 mm</td>
+<td>border line; <code>BORDER_W</code> is also the divider width</td>
+</tr>
+<tr>
+<td><code>FONT</code></td>
+<td>Noto Sans Bold</td>
+<td>resolved by <code>cadlib.fonts</code> (error if missing)</td>
+</tr>
+<tr>
+<td><code>NUMBER_H</code>, <code>NUMBER_COL</code></td>
+<td>40, 40 mm</td>
+<td>number font size, its column width</td>
+</tr>
+<tr>
+<td><code>NAME_H</code>, <code>NAME_H_MIN</code></td>
+<td>11, 6 mm</td>
+<td>names font size; long names shrink to fit, down to the minimum</td>
+</tr>
+<tr>
+<td><code>LINE_PITCH</code></td>
+<td>1.5</td>
+<td>name line spacing, in font sizes</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<img src="render_iso.svg" width="50%" alt="Isometric view: flat plate with the raised relief">
+
+<ul>
+<li>Back down, as exported. No supports.</li>
+<li>Two colours: open <code>door_plate.3mf</code> and load it as <strong>one object with
+multiple parts</strong> (<code>plate</code>, <code>relief</code>), then give each part a filament.
+The STL/STEP are the plate and relief fused, for a single colour.</li>
+<li>Single nozzle alternative: the relief starts at exactly <code>THICK</code> (4 mm),
+so a filament change at that layer does the same.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Printed</li>
+<li><input disabled="" type="checkbox"> Double-sided tape holds on the door</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/door_plate">Source: projects/door_plate</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"door_plate","pieces":[{"stem":"door_plate","label":"door_plate","main":true,"files":[{"file":"door_plate.stl","format":"stl","size":1268684,"url":"models/door_plate.stl"},{"file":"door_plate.step","format":"step","size":579564,"url":"models/door_plate.step"},{"file":"door_plate.3mf","format":"3mf","size":312646,"url":"models/door_plate.3mf"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

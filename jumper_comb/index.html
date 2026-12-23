@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumper comb · CAD models</title>
+<meta name="description" content="comb holding N Dupont jumper wires at 2.54 mm: snap-in pockets with lead-in flares; comb slots reusable from `cadlib.jumper_comb`">
+<link rel="canonical" href="https://cad.nemanja.top/jumper_comb/">
+<meta property="og:title" content="Jumper comb · CAD models">
+<meta property="og:description" content="comb holding N Dupont jumper wires at 2.54 mm: snap-in pockets with lead-in flares; comb slots reusable from `cadlib.jumper_comb`">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Jumper comb</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">comb holding N Dupont jumper wires at 2.54 mm: snap-in pockets with lead-in flares; comb slots reusable from <code>cadlib.jumper_comb</code></p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=electronics" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">electronics</a> <a href="/?tag=cables" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">cables</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="60%" alt="A 6-wire jumper comb">
+
+<p>Holds <strong>N jumper (Dupont) wires</strong> side by side, parallel and 2.54 mm apart.
+Each wire <strong>snaps into a round pocket</strong> through a narrower mouth, so it
+presses in and stays put; a flared lead-in at the top edge guides it into
+its slot. The wires run <em>through</em> the comb (perpendicular to its face),
+keeping a ribbon of loose jumpers flat at a fixed pitch: for breadboards,
+bench wiring and cable management.</p>
+<img src="render_front.svg" width="70%" alt="Front view of the 8-wire comb: pockets, snap mouths and lead-in flares">
+
+<p>Ported from the owner&#39;s OpenSCAD original,
+<a href="https://github.com/nemanjan00/jumper-comb">nemanjan00/jumper-comb</a>: same
+parameters and geometry (volumes within 0.04 %, OpenSCAD&#39;s facets). The
+geometry is a cadlib component, <code>cadlib.jumper_comb.JumperComb</code>, so other
+parts can carry comb slots too:</p>
+<pre><code class="language-python">from cadlib.jumper_comb import JumperComb
+
+comb = JumperComb(n=4)
+comb.part()                          # the comb on its own
+wall -= Pos(x, y, z) * comb.slots()  # comb slots cut into any part, wires along Z
+</code></pre>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/jumper_comb/jumper_comb.py            # check, export, preview
+python projects/jumper_comb/jumper_comb.py --n 12     # main part for 12 wires
+python projects/jumper_comb/jumper_comb.py --render   # also update the images above
+# -&gt; build/jumper_comb/jumper_comb.{step,stl}            (N wires, default 8)
+#    build/jumper_comb/jumper_comb_n{3..6}.{step,stl}   (the bundled set)
+</code></pre>
+<p>The build fails if the mouth isn&#39;t narrower than the wire (nothing holds
+it), if neighbouring pockets or lead-in flares merge at the pitch, or if the
+flare reaches the pocket through the top wall.</p>
+<h2>Parameters</h2>
+<p><code>N</code> and <code>SIZES</code> at the top of <code>jumper_comb.py</code>; the rest are fields of
+<code>JumperComb</code> (<code>cadlib/jumper_comb.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>n</code></td>
+<td>8</td>
+<td>wires to hold</td>
+</tr>
+<tr>
+<td><code>pitch</code></td>
+<td>2.54 mm</td>
+<td>centre to centre; 2.54 = Dupont/breadboard</td>
+</tr>
+<tr>
+<td><code>wire_d</code></td>
+<td>1.6 mm</td>
+<td>wire outer diameter incl. insulation</td>
+</tr>
+<tr>
+<td><code>clearance</code></td>
+<td>0.2 mm</td>
+<td>radial slack so wires slide, not bind</td>
+</tr>
+<tr>
+<td><code>mouth_ratio</code></td>
+<td>0.72</td>
+<td>mouth width / <code>wire_d</code> (&lt; 1: snap retention)</td>
+</tr>
+<tr>
+<td><code>lead_in</code></td>
+<td>0.6 mm</td>
+<td>mouth flare per side at the top edge</td>
+</tr>
+<tr>
+<td><code>thickness</code></td>
+<td>6 mm</td>
+<td>along the wire axis</td>
+</tr>
+<tr>
+<td><code>bottom_wall</code></td>
+<td>2 mm</td>
+<td>below each pocket</td>
+</tr>
+<tr>
+<td><code>top_wall</code></td>
+<td>1.4 mm</td>
+<td>above each pocket, around the mouth</td>
+</tr>
+<tr>
+<td><code>side_margin</code></td>
+<td>2 mm</td>
+<td>left/right of the outer wires</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Flat as exported, mouths in the plane, no supports.</li>
+<li>Fit too tight or loose? Jumper insulation varies (~1.3-1.8 mm): change
+<code>wire_d</code>, or <code>mouth_ratio</code>/<code>clearance</code>. Lower <code>mouth_ratio</code> for a firmer
+snap, toward 1.0 for easy in and out.</li>
+<li>The wall between pockets is thin at 2.54 mm pitch (0.54 mm with the
+defaults): about one line of a 0.4 mm nozzle.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Ported from OpenSCAD, matches the original STLs</li>
+<li><input disabled="" type="checkbox"> Printed from this repo</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/jumper_comb">Source: projects/jumper_comb</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"jumper_comb","pieces":[{"stem":"jumper_comb","label":"jumper_comb","main":true,"files":[{"file":"jumper_comb.stl","format":"stl","size":197484,"url":"models/jumper_comb.stl"},{"file":"jumper_comb.step","format":"step","size":204091,"url":"models/jumper_comb.step"}]},{"stem":"jumper_comb_n3","label":"n3","main":false,"files":[{"file":"jumper_comb_n3.stl","format":"stl","size":90484,"url":"models/jumper_comb_n3.stl"},{"file":"jumper_comb_n3.step","format":"step","size":99137,"url":"models/jumper_comb_n3.step"}]},{"stem":"jumper_comb_n4","label":"n4","main":false,"files":[{"file":"jumper_comb_n4.stl","format":"stl","size":111884,"url":"models/jumper_comb_n4.stl"},{"file":"jumper_comb_n4.step","format":"step","size":116434,"url":"models/jumper_comb_n4.step"}]},{"stem":"jumper_comb_n5","label":"n5","main":false,"files":[{"file":"jumper_comb_n5.stl","format":"stl","size":133284,"url":"models/jumper_comb_n5.stl"},{"file":"jumper_comb_n5.step","format":"step","size":142776,"url":"models/jumper_comb_n5.step"}]},{"stem":"jumper_comb_n6","label":"n6","main":false,"files":[{"file":"jumper_comb_n6.stl","format":"stl","size":154684,"url":"models/jumper_comb_n6.stl"},{"file":"jumper_comb_n6.step","format":"step","size":160220,"url":"models/jumper_comb_n6.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

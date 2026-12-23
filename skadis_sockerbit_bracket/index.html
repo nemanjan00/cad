@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKÅDIS SOCKERBIT bracket · CAD models</title>
+<meta name="description" content="cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS">
+<link rel="canonical" href="https://cad.nemanja.top/skadis_sockerbit_bracket/">
+<meta property="og:title" content="SKÅDIS SOCKERBIT bracket · CAD models">
+<meta property="og:description" content="cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">SKÅDIS SOCKERBIT bracket</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">cradle brackets holding an IKEA SOCKERBIT box on SKÅDIS</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=skadis" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">skadis</a> <a href="/?tag=ikea" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">ikea</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p><img src="render.svg" width="55%" alt="SOCKERBIT box on two brackets on a SKÅDIS board"> <img src="render_bracket.svg" width="40%" alt="One bracket"></p>
+<p>Cradle bracket that holds an IKEA SOCKERBIT box (white, 26 x 19 x 15 cm,
+<a href="https://www.ikea.com/rs/sr/p/50316182">503.161.82</a>) on a SKÅDIS board, its
+26 cm side along the board. <strong>Print two.</strong> The box stands on the arms with its
+rim against the board; a lip at the front keeps it from sliding out, and it
+lifts straight out.</p>
+<p>Each bracket hangs from one slot column on two hooks 40 mm apart; mount the
+two brackets in the same row, 4 columns (160 mm) apart.</p>
+<blockquote>
+<p><strong>Measure the box before printing.</strong> IKEA lists only the outer size and the
+sides taper: <code>BOX_BOTTOM</code> (outside of the bottom, width x depth) is an
+estimate, and it sets the arm length and lip position. Set <code>BOX_MEASURED</code>
+once it&#39;s real; until then the script warns.</p>
+</blockquote>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/skadis_sockerbit_bracket/skadis_sockerbit_bracket.py            # check, export, preview
+python projects/skadis_sockerbit_bracket/skadis_sockerbit_bracket.py --render   # also update the images
+# -&gt; build/skadis_sockerbit_bracket/skadis_sockerbit_bracket.{step,stl}  (one bracket)
+</code></pre>
+<p>Checks: both brackets mount cleanly on nominal and worst-case SKÅDIS boards
+(lift window, retention, rest height; see <code>cadlib.skadis</code>), and the box
+(modelled as a tapered solid) stands on the arms without hitting the lips,
+back plates or board.</p>
+<h2>Parameters</h2>
+<p>At the top of <code>skadis_sockerbit_bracket.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOX_TOP</code></td>
+<td>260 x 190 mm</td>
+<td>rim, from IKEA</td>
+</tr>
+<tr>
+<td><code>BOX_BOTTOM</code></td>
+<td>245 x 175 mm</td>
+<td><strong>estimate</strong>: measure</td>
+</tr>
+<tr>
+<td><code>BOX_HEIGHT</code></td>
+<td>150 mm</td>
+<td>from IKEA</td>
+</tr>
+<tr>
+<td><code>THICKNESS</code></td>
+<td>10 mm</td>
+<td>bracket width; print height</td>
+</tr>
+<tr>
+<td><code>ARM_H</code>, <code>PLATE_T</code></td>
+<td>8, 6 mm</td>
+<td>arm height, back plate</td>
+</tr>
+<tr>
+<td><code>LIP_H</code>, <code>LIP_T</code></td>
+<td>10, 4 mm</td>
+<td>front lip</td>
+</tr>
+<tr>
+<td><code>CLEARANCE</code></td>
+<td>2 mm</td>
+<td>box bottom to lip</td>
+</tr>
+<tr>
+<td><code>COLUMN_SPACING</code></td>
+<td>4</td>
+<td>slot columns between the brackets (x 40 mm)</td>
+</tr>
+</tbody></table>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF</li>
+<li>Orientation: <strong>on its side</strong>, as exported (the face flush with the hooks on
+the bed). The profile and hooks lie in the layer plane: no supports, and
+the bending load runs along the layers.</li>
+<li>Supports: none</li>
+<li>Approx. 61 g each, 196 x 76 x 10 mm</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Box bottom measured (<code>BOX_BOTTOM</code>, <code>BOX_MEASURED</code>)</li>
+<li><input disabled="" type="checkbox"> Printed (x2)</li>
+<li><input disabled="" type="checkbox"> Hung and loaded</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li><strong>Measuring the box:</strong> besides the bottom size, check whether the bottom
+has feet or ribs that land on a 10 mm arm, and whether the rim has a
+flange where it touches the board; either changes <code>BOX_SETBACK</code>.</li>
+<li><strong>Load (rough):</strong> 3 kg in the box is ~15 N per bracket, centre of mass
+~95 mm out: ~35 N pull on the upper hook and ~2 MPa in the arm beyond the
+brace (PETG: 30-50 MPa). Large margins; no creep concern.</li>
+<li><strong>Wobble:</strong> each bracket hangs from one slot column, and 4.4 mm hooks in
+5 mm slots let it yaw a little. The box across both brackets mostly
+stops that; if it still wobbles, use two hook columns per bracket
+(wider back plate).</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/skadis_sockerbit_bracket">Source: projects/skadis_sockerbit_bracket</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"skadis_sockerbit_bracket","pieces":[{"stem":"skadis_sockerbit_bracket","label":"skadis_sockerbit_bracket","main":true,"files":[{"file":"skadis_sockerbit_bracket.stl","format":"stl","size":78284,"url":"models/skadis_sockerbit_bracket.stl"},{"file":"skadis_sockerbit_bracket.step","format":"step","size":82000,"url":"models/skadis_sockerbit_bracket.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>

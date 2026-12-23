@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex bench · CAD models</title>
+<meta name="description" content="hex-socket desk panels that clip together, with drop-in holders in 6 orientations: J-Link holder with lips, jumper-comb stand, fit coupon (draft)">
+<link rel="canonical" href="https://cad.nemanja.top/hex_bench/">
+<meta property="og:title" content="Hex bench · CAD models">
+<meta property="og:description" content="hex-socket desk panels that clip together, with drop-in holders in 6 orientations: J-Link holder with lips, jumper-comb stand, fit coupon (draft)">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">Hex bench</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">hex-socket desk panels that clip together, with drop-in holders in 6 orientations: J-Link holder with lips, jumper-comb stand, fit coupon (draft)</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=desk" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">desk</a> <a href="/?tag=hardware-hacking" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">hardware-hacking</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><img src="render.svg" width="90%" alt="Demo: two joined panels, the Saleae case wired through a comb stand to a target, J-Link holders at 0° and 120°">
+
+<img src="render_top.svg" width="90%" alt="Demo from above: Saleae, comb and target at 60°, J-Links at 120° (across the seam) and 0°">
+
+<p>A <strong>hardware-hacking bench in one piece</strong>: a thin panel of hex sockets with
+device holders dropped into it, like Gridfinity on a hex lattice. A holder&#39;s
+hex feet sit in the sockets, which stops it sliding or turning but doesn&#39;t
+lock it in. The lattice maps onto itself every 60°, so <strong>any holder fits in 6
+orientations at any cell</strong>, whatever its size. (Octagons would give 8
+directions but don&#39;t tile.) For the desk only. <strong>Panels clip together</strong> into
+a bigger work area.</p>
+<p><img src="render_holder.svg" width="40%" alt="J-Link holder: three walls with lips, USB slot at the back, open front"> <img src="render_bottom.svg" width="35%" alt="Holder underside: hex feet with 45° sides, cut off at the outline"> <img src="render_stand.svg" width="20%" alt="Comb stand: an 8-wire jumper comb on a post, one cell"></p>
+<img src="render_joint.svg" width="50%" alt="One panel: zigzag edge along the outer cells, dovetail tabs on the right and top, slots on the left and bottom">
+
+<ul>
+<li><p><strong>Panel</strong>: 4.6 mm thick: a 1.6 mm skin, then 3 mm sockets with 45°
+walls. Holders rest on a 0.8 mm flat ridge on top of the webs, and their
+feet hang 0.4 mm above the skin.</p>
+</li>
+<li><p><strong>Joining panels</strong>: the edge follows the outer cells (a zigzag), so the
+next panel meets it along a web, half from each, and the grid runs on
+across the seam. Holders can stand across it. Dovetail tabs in the skin,
+on the right and top edges, drop into slots on the next panel&#39;s left and
+bottom edges (0.15 mm per side), so any panel joins any other in both
+directions. Rows must be even for panels to stack vertically.</p>
+</li>
+<li><p><strong>Holder</strong> (<code>cadlib.hexbench.DeviceHolder</code>): a pocket for a box-shaped
+device, walls on three sides with a lip over its top edges (45°
+underneath), the fourth side open: the device slides in under the lips
+and can&#39;t lift out. Cable slots are per device (<code>Device.cutouts</code>). The
+base is the holder&#39;s own outline. Feet at the edge are cut off flush: a
+cut-off foot still sits in its socket, and its cut face is vertical, so
+nothing overhangs. Holders may share a socket. Only a holder smaller than
+a cell gets one whole cell under it, so it stands on a full foot.</p>
+</li>
+<li><p><strong>Comb stand</strong> (<code>CombStand</code>): a <code>cadlib.jumper_comb</code> comb on a post, wires
+20 mm above the panel, pressed in from the top.</p>
+</li>
+<li><p><strong>U-clip</strong> (optional, owner&#39;s design): wraps around a web, the hex edge
+between two sockets. At the middle of each interior hex side the web is
+thinned to a 1.2 mm bridge, with a window either side through the whole
+panel. The clip is pushed up from under the panel: its bar goes into a
+recess under the bridge, and its prongs come up through the windows into
+a hole in the holder above the web (the floor and the two feet&#39;s edges).
+In section it is a U with half an arrow on the outside of each end. The
+barbs snap over a 30° ledge in the hole and pull the holder down onto the
+ridges. A firm pull takes it out; a 90° catch would make it permanent.
+The prongs flex toward the bridge, which leaves them room. Strain is 1.5%
+(checked against 2.5%). By hex symmetry every holder has a hole above
+every web it covers, at any of its 6 turns. Edge webs get no clip: the
+joints are there.</p>
+<p><img src="render_clip.svg" width="60%" alt="Section across a web: U-clip under the thinned web, prongs up into the holder's hole, barbs over the ledge"> <img src="render_clip_part.svg" width="25%" alt="The U-clip"></p>
+<img src="render_underside.svg" width="45%" alt="Coupon underside: window pairs and a bar recess at every interior web"></li>
+<li><p><strong>Example</strong>: SEGGER J-Link BASE/EDU, 100 x 53 x 27 mm (datasheet size,
+not measured). JTAG ribbon out of the open end, USB through a slot in the
+far wall.</p>
+</li>
+<li><p><strong>Demo</strong> (renders only): two panels joined. The
+<a href="../saleae_pro8_case/">Saleae Logic Pro 8 case</a>, turned 60°, is wired to a
+dummy target board with 8 jumpers through a comb stand in line with its
+probe header. There are J-Links at 120° (across the seam) and 0°.
+The stand&#39;s wires run along Y here (<code>CombStand(along_y=True)</code>): 60° turns
+only reach directions 30° off a stand&#39;s X, and that&#39;s where the probe face points.</p>
+</li>
+</ul>
+<p><strong>Brainstorm stage.</strong> Nothing is printed yet.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/hex_bench/hex_bench.py            # check, export, preview
+python projects/hex_bench/hex_bench.py --render   # also update the images above
+# -&gt; build/hex_bench/hex_bench.{step,stl}               (10 x 10 panel, 210 x 179 mm)
+#    build/hex_bench/hex_bench_jlink.{step,stl}         (J-Link holder)
+#    build/hex_bench/hex_bench_comb_8.{step,stl}        (comb stand, 8 wires)
+#    build/hex_bench/hex_bench_coupon.{step,stl}        (3 x 2 socket fit coupon; print 2, tests the joint too)
+#    build/hex_bench/hex_bench_plug_{10,15,20,25}.*     (1-cell plugs, 0.10-0.25 mm/side, 1-4 dots)
+#    build/hex_bench/hex_bench_uclip.{step,stl}         (U-clip, printed flat; 6 for the coupon)
+</code></pre>
+<p>The build fails if:</p>
+<ul>
+<li>a device doesn&#39;t fit its pocket, can lift past the lips, or can&#39;t slide
+out of the open side</li>
+<li>holders in the layout come closer than 0.5 mm or hang off the panels</li>
+<li>two panels overlap when joined, or come apart when pulled (the dovetails
+don&#39;t hold)</li>
+<li>the demo jumpers don&#39;t pass through the combs&#39; pockets</li>
+<li>a U-clip (on webs at 0°, 60°, 120°) doesn&#39;t fit the panel and a
+two-cell holder, pulls out, or lets the holder lift; it strains more than
+2.5%; or a clip near the edge hits the next panel&#39;s tab</li>
+<li>a holder on the panel overlaps it, doesn&#39;t rest on the ridges, or can
+slide sideways</li>
+</ul>
+<h2>Parameters</h2>
+<p><code>HexGrid</code> in <code>cadlib/hexbench.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pitch</code></td>
+<td>20 mm</td>
+<td>cell to cell = cell across flats</td>
+</tr>
+<tr>
+<td><code>skin</code></td>
+<td>1.6 mm</td>
+<td>solid layer under the sockets, carries the joints and U-clips</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>3 mm</td>
+<td>socket depth</td>
+</tr>
+<tr>
+<td><code>ridge</code></td>
+<td>0.8 mm</td>
+<td>flat on the webs&#39; tops, what holders rest on</td>
+</tr>
+<tr>
+<td><code>clearance</code></td>
+<td>0.15 mm</td>
+<td>per side, foot to socket; uncalibrated, print the coupon</td>
+</tr>
+<tr>
+<td><code>foot_lift</code></td>
+<td>0.4 mm</td>
+<td>feet end above the desk</td>
+</tr>
+<tr>
+<td><code>floor</code></td>
+<td>2 mm</td>
+<td>holder slab above the feet</td>
+</tr>
+<tr>
+<td><code>tab_neck</code>, <code>tab_head</code>, <code>tab_len</code></td>
+<td>6, 9, 3.5 mm</td>
+<td>dovetail tabs joining panels (the top ones run up a web and must stop short of its clip)</td>
+</tr>
+<tr>
+<td><code>joint_clearance</code></td>
+<td>0.15 mm</td>
+<td>per side, tab to slot and edge to edge</td>
+</tr>
+<tr>
+<td><code>clip_*</code></td>
+<td></td>
+<td>U-clip: 3 mm wide, 0.8 mm prongs, 0.3 mm barbs with a 30° catch, 0.8 mm bar, web thinned to 1.2 mm, ledge 0.2 mm above the panel&#39;s top</td>
+</tr>
+</tbody></table>
+<p><code>DeviceHolder</code>: <code>clearance</code> 0.5 per side, <code>wall</code> 2, <code>lip</code> 3, <code>lip_t</code> 1.6, <code>lip_gap</code> 0.5.
+<code>PANEL</code> (10 x 10) and <code>JLINK</code> at the top of <code>hex_bench.py</code>.</p>
+<h2>Printing</h2>
+<ul>
+<li>Material: PETG HF. Everything prints as modelled: the panel and the
+holders floor-down, no supports.</li>
+<li>U-clips print flat (profile on the bed), PETG.</li>
+<li>Fit: print the coupon and the four plugs first. The loosest plug that
+doesn&#39;t rattle sets <code>clearance</code>.</li>
+</ul>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Panel, holder component, layout check, fit coupon</li>
+<li><input checked="" disabled="" type="checkbox"> Example holder: J-Link</li>
+<li><input disabled="" type="checkbox"> Print the coupon, pick <code>clearance</code></li>
+<li><input disabled="" type="checkbox"> Measure the J-Link (100 x 53 x 27 is SEGGER&#39;s figure)</li>
+<li><input disabled="" type="checkbox"> ChipWhisperer-Husky: countersunk M3 from below into its mount holes (needs hole positions)</li>
+<li><input disabled="" type="checkbox"> Logic analyzer, ThunderScope, PCB holder, jumper-comb stand</li>
+<li><input checked="" disabled="" type="checkbox"> Panels joining together (dovetails in the skin)</li>
+<li><input checked="" disabled="" type="checkbox"> U-clip around a thinned web, into a hole in the holder (owner&#39;s design)</li>
+<li><input disabled="" type="checkbox"> Print the coupon with clips: do they snap in, hold, and come out with a pull? (<code>clip_catch</code>, <code>clip_barb</code>)</li>
+<li><input disabled="" type="checkbox"> Saleae Logic Pro 8 case (therealdreg&#39;s fork of the owner&#39;s case) on hex feet, M2 socket head screws</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/hex_bench">Source: projects/hex_bench</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"hex_bench","pieces":[{"stem":"hex_bench","label":"hex_bench","main":true,"files":[{"file":"hex_bench.stl","format":"stl","size":4406184,"url":"models/hex_bench.stl"},{"file":"hex_bench.step","format":"step","size":14789279,"url":"models/hex_bench.step"}]},{"stem":"hex_bench_comb_8","label":"comb_8","main":false,"files":[{"file":"hex_bench_comb_8.stl","format":"stl","size":202884,"url":"models/hex_bench_comb_8.stl"},{"file":"hex_bench_comb_8.step","format":"step","size":268092,"url":"models/hex_bench_comb_8.step"}]},{"stem":"hex_bench_coupon","label":"coupon","main":false,"files":[{"file":"hex_bench_coupon.stl","format":"stl","size":241784,"url":"models/hex_bench_coupon.stl"},{"file":"hex_bench_coupon.step","format":"step","size":779183,"url":"models/hex_bench_coupon.step"}]},{"stem":"hex_bench_jlink","label":"jlink","main":false,"files":[{"file":"hex_bench_jlink.stl","format":"stl","size":745784,"url":"models/hex_bench_jlink.stl"},{"file":"hex_bench_jlink.step","format":"step","size":2269695,"url":"models/hex_bench_jlink.step"}]},{"stem":"hex_bench_plug_10","label":"plug_10","main":false,"files":[{"file":"hex_bench_plug_10.stl","format":"stl","size":53284,"url":"models/hex_bench_plug_10.stl"},{"file":"hex_bench_plug_10.step","format":"step","size":51749,"url":"models/hex_bench_plug_10.step"}]},{"stem":"hex_bench_plug_15","label":"plug_15","main":false,"files":[{"file":"hex_bench_plug_15.stl","format":"stl","size":78484,"url":"models/hex_bench_plug_15.stl"},{"file":"hex_bench_plug_15.step","format":"step","size":55879,"url":"models/hex_bench_plug_15.step"}]},{"stem":"hex_bench_plug_20","label":"plug_20","main":false,"files":[{"file":"hex_bench_plug_20.stl","format":"stl","size":103684,"url":"models/hex_bench_plug_20.stl"},{"file":"hex_bench_plug_20.step","format":"step","size":59879,"url":"models/hex_bench_plug_20.step"}]},{"stem":"hex_bench_plug_25","label":"plug_25","main":false,"files":[{"file":"hex_bench_plug_25.stl","format":"stl","size":128884,"url":"models/hex_bench_plug_25.stl"},{"file":"hex_bench_plug_25.step","format":"step","size":63935,"url":"models/hex_bench_plug_25.step"}]},{"stem":"hex_bench_uclip","label":"uclip","main":false,"files":[{"file":"hex_bench_uclip.stl","format":"stl","size":2684,"url":"models/hex_bench_uclip.stl"},{"file":"hex_bench_uclip.step","format":"step","size":51870,"url":"models/hex_bench_uclip.step"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/e502a315eb9259430d9bd5810ef044d6ce23c065">e502a31</a>
+	</div>
+</footer>
+</body>
+</html>
