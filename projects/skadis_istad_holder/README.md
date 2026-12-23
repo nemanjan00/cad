@@ -5,7 +5,7 @@
 <img src="render_side.svg" width="45%" alt="Side view: box under the front lip, space behind it to slide back"> <img src="render_back.svg" width="45%" alt="Back: T-clip seats in solid discs, honeycomb around them">
 
 Open-top bin that holds a whole box of IKEA ISTAD resealable bags
-(200 x 80 x 60 mm, the box the owner uses; its 200 mm side along the board)
+(210 x 90 x 60 mm, the box the owner uses; its 200 mm side along the board)
 on SKÅDIS. Take bags out of the box while it hangs. A **lip** along the front
 wall reaches 5 mm over the box's top front edge, so pulling a bag doesn't lift
 the box.
@@ -47,7 +47,7 @@ At the top of `skadis_istad_holder.py`:
 
 | Name | Default | Notes |
 |------|---------|-------|
-| `BOX` | 200 x 80 x 60 mm | along the board, depth, height (owner's box). Another box size = change this |
+| `BOX` | 210 x 90 x 60 mm | along the board, depth, height (owner's box). Another box size = change this |
 | `CLEARANCE` | 1 mm | per side around the box |
 | `WALL`, `FLOOR` | 2.4 mm | |
 | `BACK_H` | 45 mm | back wall; side walls slope up from it to the front |
@@ -56,7 +56,7 @@ At the top of `skadis_istad_holder.py`:
 | `HEX_AF`, `HEX_WEB`, `HEX_MARGIN` | 10, 2.4, 4 mm | honeycomb; `HEX_AF = 0` gives solid walls |
 | `MOUNT` | `TClips()` | 2 clips at `CLIP_Y` (half the back wall) |
 
-Outside: 206.8 x 100.3 x 70.4 mm, about 115 cm³.
+Outside: 216.8 x 110.3 x 70.4 mm, about 126 cm³.
 
 ## Printing
 

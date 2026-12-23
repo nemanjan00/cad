@@ -25,7 +25,7 @@ from cadlib.project import CheckFailed, Render
 from cadlib.skadis import SEAT_D, SEAT_DEPTH, TCLIP_HANDLE, SkadisProject, TClips, slot_positions
 
 # --- The box (owner's measurement) -------------------------------------------
-BOX = (200.0, 80.0, 60.0)  # along the board (X), depth (Z), height (Y)
+BOX = (210.0, 90.0, 60.0)  # along the board (X), depth (Z), height (Y); owner measured 21 x 9 x 6 cm
 
 # --- Bin ---------------------------------------------------------------------
 CLEARANCE = 1.0  # per side around the box: cardboard isn't exact
