@@ -9,13 +9,15 @@ Cells are on axial coordinates (q, r): centre = q * a + r * b with
 a = (PITCH, 0) and b = (PITCH / 2, PITCH * sqrt(3) / 2). Cells are
 pointy-topped hexagons, PITCH across flats, so neighbours share a flat.
 
-Panel (z = 0 .. DEPTH): sockets through the panel with 45° walls, a flat
-RIDGE on top of the webs. Holder: hex feet with 45° sides under a floor
-slab; the slab rests on the ridges, the feet hang clear of the desk. Both
-print as modelled, with no supports (the feet's 45° sides face down).
+Panel (z = 0 .. skin + depth): a thin solid skin, then sockets with 45°
+walls, a flat ridge on top of the webs. Panels join edge to edge (the edge
+follows the outer cells, so the lattice runs on) with dovetail tabs in the
+skin. Holder: hex feet with 45° sides under a floor slab, cut off at the
+holder's outline; the slab rests on the ridges, the feet hang clear of the
+skin. Both print as modelled, with no supports.
 
     grid = HexGrid()
-    grid.panel(cols=11, rows=11)
+    grid.panel(cols=10, rows=10)
     holder = DeviceHolder(grid, Device("analyzer", (60, 40, 18)))
     holder.part()                      # in print orientation
     grid.place(holder.part(), (3, 2), turns=1)   # on the panel, 60° turned
@@ -25,8 +27,10 @@ import math
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from build123d import (Align, Box, Kind, Location, Part, Plane,
+from build123d import (Align, Box, Kind, Location, Part, Plane, Polygon,
                        Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, Sketch, extrude, loft, offset)
+
+from cadlib.jumper_comb import JumperComb
 
 Cell = tuple[int, int]
 
@@ -49,13 +53,16 @@ def turn_cell(cell: Cell, turns: int) -> Cell:
 @dataclass(frozen=True)
 class HexGrid:
     pitch: float = 20.0  # cell to cell = cell across flats
-    depth: float = 3.0  # panel thickness = socket depth
+    depth: float = 3.0  # socket depth
     ridge: float = 0.8  # flat on top of the webs: what holders rest on
     clearance: float = 0.15  # per side, foot to socket (uncalibrated: print the coupon)
     foot_lift: float = 0.4  # feet end this far above the desk: holders rest on the ridges only
     floor: float = 2.0  # holder slab above the feet
-    rim: float = 4.0  # solid border around the panel's sockets
-    corner_r: float = 4.0
+    skin: float = 1.2  # solid layer under the sockets: carries the joints between panels
+    tab_neck: float = 6.0  # dovetail tabs joining panels: width at the edge
+    tab_head: float = 9.0  # width at the tip
+    tab_len: float = 5.0  # how far a tab reaches into the next panel
+    joint_clearance: float = 0.15  # per side, tab to slot and edge to edge
 
     # --- lattice -----------------------------------------------------------
 
@@ -80,7 +87,7 @@ class HexGrid:
         """Holder frame -> panel frame: holder's cell (0, 0) on ``cell``, turned
         ``turns`` x 60° (counter-clockwise from above), slab on the ridges."""
         x, y = self.centre(cell)
-        return Pos(x, y, self.depth - self.foot_h) * Rot(0, 0, 60 * turns)
+        return Pos(x, y, self.top - self.foot_h) * Rot(0, 0, 60 * turns)
 
     def place(self, part: Part, cell: Cell, turns: int = 0) -> Part:
         return self.location(cell, turns) * part
@@ -90,6 +97,11 @@ class HexGrid:
     @property
     def socket_top(self) -> float:
         return self.pitch - self.ridge
+
+    @property
+    def top(self) -> float:
+        """Panel top (the ridges): skin + sockets."""
+        return self.skin + self.depth
 
     @property
     def socket_bottom(self) -> float:
@@ -110,21 +122,61 @@ class HexGrid:
 
     # --- panel -------------------------------------------------------------
 
-    def panel_size(self, cols: int, rows: int) -> tuple[float, float]:
-        w = (cols + 0.5) * self.pitch - self.ridge + 2 * self.rim
-        h = ((rows - 1) * SQRT3 / 2 * self.pitch + 2 / SQRT3 * self.socket_top) + 2 * self.rim
-        return w, h
+    def panel_shift(self, cols: int, rows: int) -> tuple[Cell, Cell]:
+        """Cell offsets of the next panel to the right and above; panels join
+        on these, and the lattice runs on across the seam. ``rows`` must be
+        even, so the next panel up starts with an unshifted row."""
+        return (cols, 0), (-(rows // 2), rows)
 
-    def panel(self, cols: int, rows: int, cells: list[Cell] | None = None) -> Part:
-        """Panel of cols x rows sockets, origin at cell (0, 0)'s centre."""
-        cells = self.rows_cells(cols, rows) if cells is None else cells
-        w, h = self.panel_size(cols, rows)
-        x0 = -self.socket_top / 2 - self.rim
-        y0 = -self.socket_top / SQRT3 - self.rim
-        slab = Pos(x0 + w / 2, y0 + h / 2) * extrude(Sketch() + RectangleRounded(w, h, self.corner_r), self.depth)
+    def panel_tabs(self, cols: int, rows: int) -> tuple[list[Location], list[Location]]:
+        """Dovetail tabs on the right (+x) and top (+y) edges: locations at the
+        edge, x pointing out of the panel. The matching slots are at the same
+        places moved back by one panel (``panel_shift``)."""
+        right, top = [], []
+        for r in range(1, rows, 2):  # odd rows: the right-most flats
+            x, y = self.centre((cols - 1 - r // 2, r))
+            right.append(Location((x + self.pitch / 2, y, 0), (0, 0, 0)))
+        r = rows - 1
+        for c in range(0, cols - 1):  # pointy tops of the top row, minus the last
+            x, y = self.centre((c - r // 2, r))
+            top.append(Location((x, y + self.pitch / SQRT3, 0), (0, 0, 90)))
+        return right, top
+
+    def tab(self, grow: float = 0.0) -> Sketch:
+        """Dovetail outline: neck on the edge (x = 0), head at x = tab_len."""
+        n, h, l = self.tab_neck / 2 + grow, self.tab_head / 2 + grow, self.tab_len + grow
+        return Sketch() + Polygon((-0.5, -n), (0, -n), (l, -h), (l, h), (0, n), (-0.5, n), align=None)
+
+    def panel_outline(self, cols: int, rows: int) -> Sketch:
+        cells = self.rows_cells(cols, rows)
+        union = Sketch() + [Pos(*self.centre(c)) * hexagon(self.pitch) for c in cells]
+        return offset(union, amount=-self.joint_clearance, kind=Kind.INTERSECTION)
+
+    def panel_size(self, cols: int, rows: int) -> tuple[float, float]:
+        bb = self.panel_outline(cols, rows).bounding_box()
+        return bb.size.X, bb.size.Y
+
+    def panel(self, cols: int, rows: int) -> Part:
+        """Panel of cols x rows sockets, origin at cell (0, 0)'s centre. Its
+        edge follows the outer cells, so the next panel (``panel_shift``)
+        meets it along a web, half from each; dovetail tabs in the skin join
+        them."""
+        if rows % 2:
+            raise ValueError("panel rows must be even, so panels stack vertically")
+        cells = self.rows_cells(cols, rows)
+        body = extrude(self.panel_outline(cols, rows), self.top)
         top = Sketch() + [Pos(*self.centre(c)) * hexagon(self.socket_top) for c in cells]
-        sockets = extrude(Plane.XY.offset(self.depth) * top, amount=self.depth + 0.01, dir=(0, 0, -1), taper=45)
-        return slab - sockets
+        sockets = extrude(Plane.XY.offset(self.top) * top, amount=self.depth, dir=(0, 0, -1), taper=45)
+        body -= sockets
+        right, up = self.panel_tabs(cols, rows)
+        (sx, _), (ux, uy) = (self.centre(d) for d in self.panel_shift(cols, rows))
+        tab = extrude(self.tab(), self.skin)
+        slot = extrude(self.tab(self.joint_clearance), self.skin + 0.01).moved(Location((0, 0, -0.005)))
+        for loc in right:
+            body = body + loc * tab - Pos(-sx, 0) * loc * slot
+        for loc in up:
+            body = body + loc * tab - Pos(-ux, -uy) * loc * slot
+        return body
 
     # --- holder base ----------------------------------------------------------
 
@@ -144,15 +196,39 @@ class HexGrid:
         return cells
 
     def base(self, cells: list[Cell]) -> Part:
-        """Feet + floor slab over ``cells``: z = 0 (foot bottoms) .. foot_h + floor.
-        The slab is the union of the cells shrunk by the clearance, so holders
-        on neighbouring cells don't touch."""
+        """Feet + floor slab over whole ``cells``: z = 0 (foot bottoms) ..
+        foot_h + floor. The slab is the cells' union shrunk by the clearance."""
+        return self.base_in(self.cell_outline(cells), cells)
+
+    def cell_outline(self, cells: list[Cell]) -> Sketch:
         cell_sk = Sketch() + [Pos(*self.centre(c)) * hexagon(self.pitch) for c in cells]
-        slab_sk = offset(cell_sk, amount=-self.clearance, kind=Kind.INTERSECTION)
-        slab = Pos(0, 0, self.foot_h) * extrude(slab_sk, self.floor)
+        return offset(cell_sk, amount=-self.clearance, kind=Kind.INTERSECTION)
+
+    def base_in(self, outline: Sketch, cells: list[Cell]) -> Part:
+        """Floor slab of ``outline`` with the feet of ``cells`` under it, cut
+        off flush with the outline. A cut-off foot is still inside its socket,
+        and its cut face is vertical: nothing overhangs."""
+        slab = Pos(0, 0, self.foot_h) * extrude(outline, self.floor)
         feet_sk = Sketch() + [Pos(*self.centre(c)) * hexagon(self.foot_top) for c in cells]
         feet = extrude(Plane.XY.offset(self.foot_h) * feet_sk, amount=self.foot_h, dir=(0, 0, -1), taper=45)
+        feet = feet & extrude(outline, self.foot_h)
         return slab + feet
+
+    def footprint(self, w: float, h: float) -> tuple[Sketch, list[Cell]]:
+        """Base outline and the cells it stands in, for a holder w x h
+        centred on cell (0, 0): the rectangle itself, with feet cut off at its
+        edge. When no whole foot fits inside it (smaller than a cell), the
+        rectangle plus cell (0, 0), so it still stands on one full foot."""
+        rect = Sketch() + Rectangle(w, h)
+
+        def foot(c: Cell) -> Sketch:
+            return Pos(*self.centre(c)) * hexagon(self.foot_top)
+
+        if not any((foot(c) - rect).area < 1e-3 for c in self.cells_under(rect)):
+            rect = rect + self.cell_outline([(0, 0)])
+        cells = [c for c in self.cells_under(rect)
+                 if (common := foot(c) & rect) is not None and common.area > 1e-3]
+        return rect, cells
 
 
 SIDES = {"-x": (-1, 0), "+x": (1, 0), "-y": (0, -1), "+y": (0, 1)}
@@ -181,6 +257,10 @@ class DeviceHolder:
     lip_gap: float = 0.5  # device top to the lip's underside
 
     @property
+    def name(self) -> str:
+        return self.device.name
+
+    @property
     def inner(self) -> tuple[float, float]:
         x, y, _ = self.device.size
         return x + 2 * self.clearance, y + 2 * self.clearance
@@ -206,9 +286,18 @@ class DeviceHolder:
         return self.z_chamfer + self.lip + self.lip_t
 
     @cached_property
+    def _footprint(self) -> tuple[Sketch, list[Cell]]:
+        return self.grid.footprint(*self.outer)
+
+    @property
+    def footprint(self) -> Sketch:
+        """Base outline, holder frame."""
+        return self._footprint[0]
+
+    @property
     def cells(self) -> list[Cell]:
-        grow = self.grid.clearance + 0.05  # the slab is shrunk by the clearance: still under the walls
-        return self.grid.cells_under(Sketch() + Rectangle(self.outer[0] + 2 * grow, self.outer[1] + 2 * grow))
+        """Sockets the feet stand in (some only partly)."""
+        return self._footprint[1]
 
     def _open(self, rect: tuple[float, float], extra: float) -> Sketch:
         """``rect`` (centred) stretched out through the open side by ``extra``."""
@@ -235,7 +324,7 @@ class DeviceHolder:
             px = sx * (ix + self.wall) / 2 + (along if sx == 0 else 0)
             py = sy * (iy + self.wall) / 2 + (along if sy == 0 else 0)
             body -= Pos(px, py, self.z_floor + height) * cut
-        return g.base(self.cells) + body
+        return g.base_in(self.footprint, self.cells) + body
 
     def device_at(self, lift: float = 0.0, slide: float = 0.0) -> Part:
         """The device's box, in place (holder frame), lifted and/or slid out
@@ -267,25 +356,81 @@ class DeviceHolder:
 
 @dataclass
 class Layout:
-    """Holders on a panel: (holder, cell, turns)."""
+    """Holders on a panel: (holder, cell, turns). A holder is anything with
+    ``name``, ``footprint`` (base outline), ``cells`` and ``part()``
+    (DeviceHolder, CombStand). Holders may share a socket (each with a
+    cut-off foot in it) as long as their outlines keep ``gap`` apart."""
 
     grid: HexGrid
     cols: int
     rows: int
-    items: list[tuple[DeviceHolder, Cell, int]] = field(default_factory=list)
+    items: list[tuple[object, Cell, int]] = field(default_factory=list)
+    gap: float = 0.5
+
+    def outline(self, holder, at: Cell, turns: int) -> Sketch:
+        return Pos(*self.grid.centre(at)) * Rot(0, 0, 60 * turns) * holder.footprint
 
     def problems(self) -> list[str]:
         panel = set(self.grid.rows_cells(self.cols, self.rows))
-        taken: dict[Cell, str] = {}
         out = []
         for holder, at, turns in self.items:
-            for c in holder.cells:
-                q, r = turn_cell(c, turns)
-                cell = (q + at[0], r + at[1])
-                if cell not in panel:
-                    out.append(f"{holder.device.name}: cell {cell} is off the panel")
-                elif cell in taken:
-                    out.append(f"{holder.device.name}: cell {cell} already taken by {taken[cell]}")
-                else:
-                    taken[cell] = holder.device.name
+            off = {(q + at[0], r + at[1]) for q, r in (turn_cell(c, turns) for c in holder.cells)} - panel
+            if off:
+                out.append(f"{holder.name}: off the panel at {sorted(off)}")
+        grown = [offset(self.outline(*item), amount=self.gap / 2, kind=Kind.INTERSECTION) for item in self.items]
+        for i, a in enumerate(grown):
+            for j in range(i + 1, len(grown)):
+                common = a & grown[j]
+                if common is not None and common.area > 1e-3:
+                    out.append(f"{self.items[i][0].name} and {self.items[j][0].name} closer than {self.gap} mm")
         return out
+
+
+@dataclass(frozen=True)
+class CombStand:
+    """A jumper comb (cadlib.jumper_comb) on a post on a hex base: holds a
+    ribbon of loose jumpers ``wire_z`` above the panel, running along the
+    holder's X. Wires press in from the top."""
+
+    grid: HexGrid
+    comb: JumperComb
+    wire_z: float = 20.0  # wire centres above the panel's top
+
+    @property
+    def name(self) -> str:
+        return f"comb_{self.comb.n}"
+
+    @property
+    def z_wire(self) -> float:
+        """Wire centres, holder frame."""
+        return self.grid.foot_h + self.wire_z
+
+    @property
+    def post_h(self) -> float:
+        """Post from the floor to the comb's top edge."""
+        return self.z_wire + self.comb.height - self.comb.y_centre - (self.grid.foot_h + self.grid.floor)
+
+    @cached_property
+    def _footprint(self) -> tuple[Sketch, list[Cell]]:
+        return self.grid.footprint(self.comb.thickness, self.comb.width)
+
+    @property
+    def footprint(self) -> Sketch:
+        return self._footprint[0]
+
+    @property
+    def cells(self) -> list[Cell]:
+        return self._footprint[1]
+
+    def wire_ys(self) -> list[float]:
+        """Wire positions across the stand (holder frame Y)."""
+        return [x - self.comb.width / 2 for x in self.comb.centres()]
+
+    def part(self) -> Part:
+        c, h = self.comb, self.post_h
+        # In the comb's own frame (profile XY, wires along Z), top edge at y = h.
+        post = Pos(c.width / 2, h / 2) * extrude(Sketch() + Rectangle(c.width, h), c.thickness)
+        post -= Pos(0, h - c.height) * c.slots()
+        # Stand it up: profile y -> Z, wires (comb Z) -> holder X.
+        stood = Rot(0, 0, 90) * Rot(90, 0, 0) * Pos(-c.width / 2, 0, -c.thickness / 2) * post
+        return self.grid.base_in(self.footprint, self.cells) + Pos(0, 0, self.grid.foot_h + self.grid.floor) * stood
