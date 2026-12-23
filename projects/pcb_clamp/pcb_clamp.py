@@ -26,8 +26,8 @@ GRID = HexGrid()
 RAIL_CELLS = 7  # length in cells along X (odd: cell (0, 0) in the middle): 140 mm
 BASE_W = 22.0  # base strip across the rail: whole hex feet fit in it (21.8 point to point)
 # Head profile (Y, Z above the base's top), half: a neck, 45° flanks under a flat-sided head.
-NECK = (3.5, 2.0)  # half width, height
-HEAD = (5.0, 1.0)  # half width, vertical side above the flanks
+NECK = (3.5, 1.5)  # half width, height
+HEAD = (5.0, 0.6)  # half width, vertical side above the flanks (low: the band crosses over it)
 
 # --- Jaw -----------------------------------------------------------------------
 JAW_L = 14.0  # along the rail
@@ -40,9 +40,9 @@ LEDGE_OUT = 1.5  # ledge sticks out past the lip's tip (what the board rests on 
 BACK_R = 4.0  # jaw's back corners, round for the band
 
 # --- Rubber band -----------------------------------------------------------------
-BAND_Z = 3.0  # groove centre above the base's top: under the board, beside the rail head
 BAND_W = 2.5  # groove width
 BAND_D = 1.2  # groove depth
+BAND_R = 0.9  # band cross-section (preview): sits in the groove, 0.6 mm proud
 
 # --- Boards (checks and demo) -------------------------------------------------------
 BOARD_T = (0.8, 2.4)  # thinnest and thickest board held
@@ -53,6 +53,8 @@ RAIL_L = RAIL_CELLS * GRID.pitch - 2 * GRID.clearance
 S = GRID.foot_h + GRID.floor  # the base's top, holder frame
 HEAD_TOP = NECK[1] + (HEAD[0] - NECK[0]) + HEAD[1]  # 45° flanks
 JAW_H = LEDGE_Z + LIP
+# Behind each jaw the band crosses over the rail: its groove sits just above the head, under the board.
+BAND_Z = HEAD_TOP + 0.2 + BAND_R
 WALL_X = JAW_L - (LIP + LEDGE_OUT)  # the lip's root, from the jaw's back
 
 
@@ -130,14 +132,15 @@ class PcbClamp(Project):
         return a, b, board
 
     def band(self, a_back: float, b_back: float) -> Part:
-        """The rubber band round both jaws' grooves (preview)."""
-        z = S + BAND_Z
-        y = JAW_W / 2 - BAND_D / 2
-        r = 0.9
-        xs = (a_back + BACK_R, b_back - BACK_R)
-        pts = [(xs[0], -y), (xs[1], -y), (b_back - BAND_D / 2, 0), (xs[1], y), (xs[0], y), (a_back + BAND_D / 2, 0)]
-        path = Polyline(*[Vector(x, yy, z) for x, yy in pts], close=True)
-        return sweep(Plane(origin=path @ 0, z_dir=path % 0) * Circle(r), path=path, transition=Transition.ROUND)
+        """The rubber band round both jaws (preview): in the grooves round
+        each jaw's back, straight along both sides between them. Its path is
+        the outline round both jaws (a rounded rectangle back to back), sunk to
+        the grooves' bottom."""
+        r = BAND_R
+        loop = Sketch() + Pos((a_back + b_back) / 2, 0) * RectangleRounded(b_back - a_back, JAW_W, BACK_R)
+        path = offset(loop, amount=-(BAND_D - r), kind=Kind.ARC).wire()
+        path = Pos(0, 0, S + BAND_Z) * path
+        return sweep(Plane(origin=path @ 0, z_dir=path % 0) * Circle(r), path=path)
 
     # --- project -------------------------------------------------------------------------
 
@@ -175,11 +178,18 @@ class PcbClamp(Project):
             problems.append("rail's hex base overlaps the panel")
         if hits(Pos(0, 0, -0.05) * placed, panel) < 1e-3:
             problems.append("rail doesn't rest on the panel's ridges")
+        # The band: over the rail head behind the jaws, under the board, in the jaws' grooves.
+        rail, a, b, board, band = self.demo
+        for name, shape in (("the rail", rail), ("the board", board), ("jaw A", a), ("jaw B", b)):
+            if hits(band, shape) > 0.1:
+                problems.append(f"rubber band runs through {name}")
+        if BAND_Z + BAND_W / 2 > LEDGE_Z - 0.4:
+            problems.append("band groove too close under the ledge")
         if problems:
             raise CheckFailed("; ".join(problems))
         print(f"rail {RAIL_L:.1f} x {BASE_W} mm on {len(self.cells)} cells, head {2 * HEAD[0]} mm wide; "
               f"jaw {JAW_L} x {JAW_W} x {JAW_H - JAW_LIFT:.1f} mm; boards {BOARD_T[0]}-{BOARD_T[1]} mm thick, "
-              f"underside {LEDGE_Z} mm above the rail's base")
+              f"underside {LEDGE_Z} mm above the rail's base; band {BAND_Z:.1f} mm up, over the {HEAD_TOP:.1f} mm head")
 
     @cached_property
     def demo(self) -> list[Part]:
@@ -187,6 +197,13 @@ class PcbClamp(Project):
         a_back = a.bounding_box().min.X
         b_back = b.bounding_box().max.X
         return [self.rail, a, b, board, self.band(a_back, b_back)]
+
+    @cached_property
+    def demo_open(self) -> list[Part]:
+        """Before a board goes in: band on, jaws pulled together (one board
+        thickness apart, nothing between)."""
+        a, b, _ = self.clamp(20.0, 1.6)
+        return [self.rail, a, b, self.band(a.bounding_box().min.X, b.bounding_box().max.X)]
 
     def preview(self):
         names = ["rail", "jaw A", "jaw B", "board", "band"]
@@ -201,6 +218,9 @@ class PcbClamp(Project):
     def renders(self) -> list[Render]:
         return [
             Render("render.svg", self.demo, direction=(1.0, -1.4, 1.0), width_px=640),
+            Render("render_band.svg", self.demo_open, direction=(1.2, -1.0, 0.8), width_px=560),
+            Render("render_top.svg", [x for i, x in enumerate(self.demo) if i != 3], direction=(0, 0, 1),
+                   up=(0, 1, 0), width_px=640),
             Render("render_jaw.svg", self.jaw, direction=(1.4, -1.0, 0.9), width_px=360),
             Render("render_section.svg", self.section, direction=(0, -1, 0), width_px=640),
         ]
