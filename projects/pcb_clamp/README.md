@@ -4,20 +4,24 @@
 
 A PCB holder for the [hex bench](../hex_bench/). A rail with a dovetail head
 (like a small Picatinny rail) stands on hex feet. Two identical jaws slide
-on it. A rubber band round both jaws pulls them together.
+on it. Each jaw has its own rubber band, hooked into a slot across the
+rail, so the jaws are pulled toward the rail's slots, not just toward each
+other. A band round both jaws would only squeeze them together, and jaws
+and board could slide along the rail as one.
 
 **Using it:**
 
-1. Put the band round both jaws, in the groove round each jaw's back and
-   sides. It runs along both sides of the rail between the jaws and crosses
-   over the rail head behind each jaw. The band pulls the jaws together.
-2. Pull the jaws apart, wider than the board, and lay the board on the two
-   ledges.
-3. Let go. The band pulls the jaws in until both lips are over the board's
-   edges. The wider the board, the more the band stretches and the harder
-   it clamps.
+1. Put a band round each jaw, in the groove round its back and sides.
+2. Pull each band's other end along both sides of the rail and push it
+   down into a slot across the rail head. A slot is narrow at the top and
+   undercut at 45° below, so the band pulls against the undercut and stays
+   down. Slots are every 20 mm. Both bands in the middle slot centre the
+   board on the rail; a slot further on gives more tension.
+3. Pull the jaws apart, lay the board on the two ledges, let go. Each band
+   pulls its jaw back toward its slot until the lips close over the board's
+   edges.
 
-<img src="render_band.svg" width="55%" alt="Step 1: jaws close together on the rail, the band in their grooves, crossing over the rail behind each jaw"> <img src="render_top.svg" width="40%" alt="From above, board left out: the band's loop round both jaws at a 70 mm board's spacing">
+<img src="render_band.svg" width="55%" alt="Board left out: each jaw's band round its back, along both sides of the rail, down into the middle slot"> <img src="render_top.svg" width="40%" alt="From above: the two bands, each round its jaw, meeting in the middle slot"> <img src="render_slot.svg" width="20%" alt="Section along the rail: both bands at the bottom of the middle slot, under its 45° undercuts">
 
 - **Board notch:** a flat ledge under the board and a 45° undercut lip
   over its top corner. The band's pull on the lip turns into a push down,
@@ -26,9 +30,12 @@ on it. A rubber band round both jaws pulls them together.
   range but lifts the board off its seat.
 - **Band groove:** round the jaw's back and sides, 4.7 mm above the rail's
   base. Behind the jaw the band crosses over the rail head, which is kept low
-  (3.6 mm) for that. Between the jaws it runs beside the rail, under the
-  board. The jaws' back corners are rounded for the band. The build checks
-  that the band clears the rail, the board and the jaws.
+  (3.6 mm) for that. In front, it runs along both sides of the rail, under
+  the board, and dips into a slot. The jaws' back corners are rounded for
+  the band.
+- **Band slots:** across the rail head every 20 mm (one per cell): 2 mm wide
+  at the top, 4 mm at the bottom (room for both bands), 45° undercuts. The
+  jaws slide over them: the head carries on between slots.
 - **Low:** the board's underside is 6.5 mm above the rail's base (room for
   through-hole pins and SMD parts underneath).
 - **Jaws on the rail:** the jaw's channel wraps the head's 45° flanks, so
@@ -36,10 +43,8 @@ on it. A rubber band round both jaws pulls them together.
 
 <img src="render_section.svg" width="70%" alt="Section through the jaws: board on the ledges, under the lips">
 
-**Draft.** Not printed. Clamping force depends on the band. Roughly: a #64
-band (~180 mm round) stretched round a 70 mm board (~260 mm) gives very
-roughly 10-15 N on the board. That's an estimate: use a shorter band or two
-bands for more.
+**Draft.** Not printed. Clamping force depends on the bands: an estimate only.
+Hook into a slot further on, or use a shorter band, for more.
 
 ## Build
 
@@ -54,7 +59,7 @@ The build fails if:
 
 - a jaw doesn't fit the rail, lifts off it, or can't slide its whole length
 - a 0.8 or 2.4 mm board doesn't fit between the jaws or lifts out from under the lips
-- the band runs through the rail, the board or a jaw, or its groove comes within 0.4 mm of the ledge
+- a band runs through the rail, the board, a jaw or the other band, pulls out of its slot, or its groove comes within 0.4 mm of the ledge
 - the rail doesn't sit in the bench panel's sockets
 
 ## Parameters
@@ -68,6 +73,7 @@ The build fails if:
 | `LEDGE_Z` | 6.5 mm | board underside above the rail's base |
 | `LIP` | 3 mm | 45° lip: taller than the thickest board |
 | `BAND_W`, `BAND_D` | 2.5, 1.2 mm | band groove; its height follows the head (`BAND_Z`) |
+| `SLOT_PITCH`, `SLOT_TOP`, `SLOT_BOTTOM` | 20, 2, 4 mm | band slots across the rail |
 
 ## Printing
 

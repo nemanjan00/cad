@@ -13,6 +13,7 @@ hex feet's bottoms at z = 0). Everything prints as modelled: the 45° faces
 (head flanks, jaw lips, channel) need no supports.
 """
 
+import math
 from functools import cached_property
 
 from build123d import *
@@ -44,6 +45,16 @@ BAND_W = 2.5  # groove width
 BAND_D = 1.2  # groove depth
 BAND_R = 0.9  # band cross-section (preview): sits in the groove, 0.6 mm proud
 
+# --- Band anchors: slots across the rail head --------------------------------------
+# Each jaw's band goes round the jaw and hooks into a slot across the rail,
+# so the jaw is pulled toward that slot (the rail), not just toward the
+# other jaw. Dovetailed: the band is pushed in through the narrow top and
+# pulls against a 45° undercut, which holds it down.
+SLOT_PITCH = 20.0  # along the rail: one per cell (owner)
+SLOT_TOP = 2.0  # opening at the head's top
+SLOT_BOTTOM = 4.0  # width at the bottom: room for two bands
+SLOT_FLOOR = 0.6  # slot bottom above the base's top
+
 # --- Boards (checks and demo) -------------------------------------------------------
 BOARD_T = (0.8, 2.4)  # thinnest and thickest board held
 DEMO_BOARD = (70.0, 50.0, 1.6)  # x (between the jaws), y, thickness
@@ -69,7 +80,7 @@ def head_profile(grow: float = 0.0, below: float = 0.0) -> Sketch:
 
 
 class PcbClamp(Project):
-    """Hex-bench PCB clamp: dovetail rail on hex feet, two jaws, a rubber band."""
+    """Hex-bench PCB clamp: dovetail rail on hex feet, two jaws, a rubber band each, hooked in the rail."""
 
     # --- rail (a holder for cadlib.hexbench.Layout) --------------------------------
 
@@ -89,7 +100,24 @@ class PcbClamp(Project):
     def rail(self) -> Part:
         head = Plane.YZ.offset(-RAIL_L / 2) * head_profile(below=0.5)
         rail = Pos(0, 0, S) * extrude(head, RAIL_L)
+        rail -= Part() + [Pos(x, 0, 0) * self.slot for x in self.slot_xs]
         return GRID.base_in(self.footprint, self.cells) + rail
+
+    @property
+    def slot_xs(self) -> list[float]:
+        n = int((RAIL_L / 2 - JAW_L / 2) // SLOT_PITCH)
+        return [k * SLOT_PITCH for k in range(-n, n + 1)]
+
+    @cached_property
+    def slot(self) -> Part:
+        """One band slot across the head (at x = 0): vertical sides at the
+        bottom, 45° undercuts up to the narrow opening (XZ section)."""
+        t, b = SLOT_TOP / 2, SLOT_BOTTOM / 2
+        z_top, z_45 = HEAD_TOP, HEAD_TOP - (b - t)
+        half = [(0, SLOT_FLOOR), (b, SLOT_FLOOR), (b, z_45), (t, z_top), (t, z_top + 1), (0, z_top + 1)]
+        pts = half + [(-x, z) for x, z in reversed(half[1:-1])]
+        sk = Plane.XZ * (Sketch() + Polygon(*[(x, S + z) for x, z in pts], align=None))
+        return Pos(0, HEAD[0] + 1, 0) * extrude(sk, 2 * HEAD[0] + 2)
 
     # --- jaw -----------------------------------------------------------------------
 
@@ -131,16 +159,27 @@ class PcbClamp(Project):
         board = Pos(0, 0, S + LEDGE_Z) * Box(width, DEMO_BOARD[1], t, align=(Align.CENTER, Align.CENTER, Align.MIN))
         return a, b, board
 
-    def band(self, a_back: float, b_back: float) -> Part:
-        """The rubber band round both jaws (preview): in the grooves round
-        each jaw's back, straight along both sides between them. Its path is
-        the outline round both jaws (a rounded rectangle back to back), sunk to
-        the grooves' bottom."""
-        r = BAND_R
-        loop = Sketch() + Pos((a_back + b_back) / 2, 0) * RectangleRounded(b_back - a_back, JAW_W, BACK_R)
-        path = offset(loop, amount=-(BAND_D - r), kind=Kind.ARC).wire()
-        path = Pos(0, 0, S + BAND_Z) * path
-        return sweep(Plane(origin=path @ 0, z_dir=path % 0) * Circle(r), path=path)
+    def band(self, back: float, facing: int, slot_x: float, shift: float = 0.0) -> Part:
+        """One jaw's rubber band (preview): round the groove at the jaw's back
+        (``back``, facing +X or -X), along both sides of the rail, and down
+        into the slot at ``slot_x``, across the rail at its bottom.
+        ``shift`` moves the crossing toward the jaw (two bands in one slot)."""
+        r, zb = BAND_R, S + BAND_Z
+        y_side = JAW_W / 2 - (BAND_D - r)  # groove bottom, band centre
+        rc = BACK_R - (BAND_D - r)  # back corners' radius at the band's centre
+        cx, cy = back + facing * BACK_R, JAW_W / 2 - BACK_R
+        zs = S + SLOT_FLOOR + r
+        xs = slot_x - facing * (SLOT_BOTTOM / 2 - r - shift)  # against the slot's jaw-side wall
+        pts = [Vector(xs, 0, zs), Vector(xs, -(HEAD[0] + 1), zs), Vector(xs - facing * 6, -y_side, zb)]
+        for i in range(9):  # back corner, -y side
+            a_ = math.radians(-90 - facing * 90 * i / 8) if facing > 0 else math.radians(-90 + 90 * i / 8)
+            pts.append(Vector(cx + rc * math.cos(a_), -cy + rc * math.sin(a_), zb))
+        for i in range(9):  # back corner, +y side
+            a_ = math.radians(180 - 90 * i / 8) if facing > 0 else math.radians(90 * i / 8)
+            pts.append(Vector(cx + rc * math.cos(a_), cy + rc * math.sin(a_), zb))
+        pts += [Vector(xs - facing * 6, y_side, zb), Vector(xs, HEAD[0] + 1, zs)]
+        path = Polyline(*pts, close=True)
+        return sweep(Plane(origin=path @ 0, z_dir=path % 0) * Circle(r), path=path, transition=Transition.ROUND)
 
     # --- project -------------------------------------------------------------------------
 
@@ -179,34 +218,36 @@ class PcbClamp(Project):
         if hits(Pos(0, 0, -0.05) * placed, panel) < 1e-3:
             problems.append("rail doesn't rest on the panel's ridges")
         # The band: over the rail head behind the jaws, under the board, in the jaws' grooves.
-        rail, a, b, board, band = self.demo
-        for name, shape in (("the rail", rail), ("the board", board), ("jaw A", a), ("jaw B", b)):
-            if hits(band, shape) > 0.1:
-                problems.append(f"rubber band runs through {name}")
+        rail, a, b, board, band_a, band_b = self.demo
+        for band in (band_a, band_b):
+            for name, shape in (("the rail", rail), ("the board", board), ("jaw A", a), ("jaw B", b)):
+                if hits(band, shape) > 0.1:
+                    problems.append(f"rubber band runs through {name}")
+        if hits(band_a, band_b) > 0.1:
+            problems.append("the two bands collide in the slot")
+        # Hooked: pulled toward its jaw, or lifted, the band's end bears on the slot's undercut.
+        if hits(Pos(-0.4, 0, 0.4) * band_a, rail) < 0.01:
+            problems.append("band pulls out of its slot: the undercut doesn't hold it")
         if BAND_Z + BAND_W / 2 > LEDGE_Z - 0.4:
             problems.append("band groove too close under the ledge")
         if problems:
             raise CheckFailed("; ".join(problems))
         print(f"rail {RAIL_L:.1f} x {BASE_W} mm on {len(self.cells)} cells, head {2 * HEAD[0]} mm wide; "
               f"jaw {JAW_L} x {JAW_W} x {JAW_H - JAW_LIFT:.1f} mm; boards {BOARD_T[0]}-{BOARD_T[1]} mm thick, "
-              f"underside {LEDGE_Z} mm above the rail's base; band {BAND_Z:.1f} mm up, over the {HEAD_TOP:.1f} mm head")
+              f"underside {LEDGE_Z} mm above the rail's base; band {BAND_Z:.1f} mm up, over the {HEAD_TOP:.1f} mm head; "
+              f"{len(self.slot_xs)} band slots, {SLOT_PITCH:.0f} mm apart")
 
     @cached_property
     def demo(self) -> list[Part]:
+        """A board clamped, each jaw's band hooked into the middle slot."""
         a, b, board = self.clamp(DEMO_BOARD[0], DEMO_BOARD[2])
-        a_back = a.bounding_box().min.X
-        b_back = b.bounding_box().max.X
-        return [self.rail, a, b, board, self.band(a_back, b_back)]
-
-    @cached_property
-    def demo_open(self) -> list[Part]:
-        """Before a board goes in: band on, jaws pulled together (one board
-        thickness apart, nothing between)."""
-        a, b, _ = self.clamp(20.0, 1.6)
-        return [self.rail, a, b, self.band(a.bounding_box().min.X, b.bounding_box().max.X)]
+        a_back, b_back = a.bounding_box().min.X, b.bounding_box().max.X
+        band_a = self.band(a_back, 1, 0.0)
+        band_b = self.band(b_back, -1, 0.0)
+        return [self.rail, a, b, board, band_a, band_b]
 
     def preview(self):
-        names = ["rail", "jaw A", "jaw B", "board", "band"]
+        names = ["rail", "jaw A", "jaw B", "board", "band A", "band B"]
         return [(n, p, 0.5 if n == "board" else 1.0) for n, p in zip(names, self.demo)]
 
     @cached_property
@@ -215,14 +256,23 @@ class PcbClamp(Project):
         half = Box(100, 100, 100, align=(Align.CENTER, Align.MIN, Align.CENTER))
         return [s & half for s in self.demo[:4]]
 
+    @cached_property
+    def slot_section(self) -> list[Part]:
+        """Close-up: the middle slot with both bands in it, cut along the rail."""
+        rail, *_, band_a, band_b = self.demo
+        box = Box(14, 30, 30, align=(Align.CENTER, Align.MIN, Align.CENTER))
+        return [s & box for s in (rail, band_a, band_b)]
+
     def renders(self) -> list[Render]:
         return [
             Render("render.svg", self.demo, direction=(1.0, -1.4, 1.0), width_px=640),
-            Render("render_band.svg", self.demo_open, direction=(1.2, -1.0, 0.8), width_px=560),
+            Render("render_band.svg", [x for i, x in enumerate(self.demo) if i != 3], direction=(1.2, -1.0, 0.8),
+                   width_px=640),
             Render("render_top.svg", [x for i, x in enumerate(self.demo) if i != 3], direction=(0, 0, 1),
                    up=(0, 1, 0), width_px=640),
             Render("render_jaw.svg", self.jaw, direction=(1.4, -1.0, 0.9), width_px=360),
             Render("render_section.svg", self.section, direction=(0, -1, 0), width_px=640),
+            Render("render_slot.svg", self.slot_section, direction=(0, -1, 0), width_px=360),
         ]
 
 
