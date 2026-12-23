@@ -32,6 +32,8 @@ COMB = JumperComb(n=8)
 WIRE_Z = 20.0  # comb wire height above the panel
 WIRE_D = 1.6
 
+MAX_CLIP_STRAIN = 0.025  # PETG, flexed only when a clip goes in or out (diffuser_clip allows the same)
+
 COUPON_CLEARANCES = (0.10, 0.15, 0.20, 0.25)  # per side; one 1-cell plug each, marked with that many dots
 
 
@@ -119,7 +121,8 @@ class HexBenchProject(Project):
 
     def extra_parts(self):
         plugs = [(f"plug_{int(c * 100):02d}", self.plug(c, i + 1), 1) for i, c in enumerate(COUPON_CLEARANCES)]
-        return [("jlink", self.jlink_part, 1), (self.stand.name, self.stand_part, 1), ("coupon", self.coupon, 2), *plugs]
+        return [("jlink", self.jlink_part, 1), (self.stand.name, self.stand_part, 1), ("coupon", self.coupon, 2), *plugs,
+                ("uclip", GRID.clip_print(), 6)]
 
     def check(self) -> None:
         problems = self.jlink.problems(self.jlink_part) + self.layout.problems() + COMB.problems()
@@ -128,6 +131,7 @@ class HexBenchProject(Project):
             if any((c := w & st) is not None and c.volume > 1e-3 for st in stands):
                 problems.append("demo jumpers don't pass through the combs' pockets")
                 break
+        problems += self.clip_problems()
         # Panels: next to each other without overlap, and the dovetails hold when pulled apart.
         for d in GRID.panel_shift(*PANEL):
             x, y = GRID.centre(d)
@@ -152,7 +156,47 @@ class HexBenchProject(Project):
         w, h = GRID.panel_size(*PANEL)
         print(f"panel {w:.1f} x {h:.1f} x {GRID.top:.1f} mm, {len(GRID.rows_cells(*PANEL))} sockets; "
               f"jlink holder {self.jlink.outer[0]:.1f} x {self.jlink.outer[1]:.1f} x {self.jlink.z_top:.1f} mm "
-              f"on {len(self.jlink.cells)} cells")
+              f"on {len(self.jlink.cells)} cells; U-clip strain {GRID.clip_strain():.1%}")
+
+    def clip_problems(self) -> list[str]:
+        out = []
+        if (e := GRID.clip_strain()) > MAX_CLIP_STRAIN:
+            out.append(f"U-clip prongs strain {e:.1%} snapping in (max {MAX_CLIP_STRAIN:.1%})")
+        plug, clip = self.plug(GRID.clearance, 1), GRID.clip()
+
+        def hits(a: Part, b: Part) -> bool:
+            c = a & b
+            return c is not None and c.volume > 1e-3
+
+        for t in range(3):  # 0°, 60°, 120° (the rest are the same clip turned over)
+            held, c = GRID.place(plug, (1, 1), t), Pos(*GRID.centre((1, 1))) * Rot(0, 0, 60 * t) * clip
+            if hits(c, self.coupon) or hits(c, held):
+                out.append(f"U-clip at {60 * t}° doesn't fit the socket and foot")
+            if not hits(Pos(0, 0, -0.3) * c, held):
+                out.append(f"U-clip at {60 * t}° pulls out of the foot")
+            if not hits(Pos(0, 0, 0.3) * held, c):
+                out.append(f"holder held by a U-clip at {60 * t}° still lifts off")
+        # Edge sockets: the clip's bar must stay clear of the next panel's tabs in their slots.
+        right, up = GRID.panel_shift(*PANEL)
+        cols, rows = PANEL
+        left_col = [(-(r // 2), r) for r in range(rows)]
+        bottom_row = [(c, 0) for c in range(cols)]
+        for shift, cells in ((right, left_col), (up, bottom_row)):
+            other = Pos(*GRID.centre((-shift[0], -shift[1]))) * self.part
+            for cell in cells:
+                for t in range(3):
+                    if hits(Pos(*GRID.centre(cell)) * Rot(0, 0, 60 * t) * clip, other):
+                        out.append(f"U-clip at edge cell {cell}, {60 * t}° hits the next panel's tab")
+        return out
+
+    @cached_property
+    def clip_section(self) -> list[Part]:
+        """Coupon socket with a plug held by a clip, cut through the clip's plane."""
+        cell = (1, 1)
+        x, y = GRID.centre(cell)
+        half = Pos(x, y + 15, 0) * Box(40, 30, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        shapes = [self.coupon, GRID.place(self.plug(GRID.clearance, 1), cell), Pos(x, y) * GRID.clip()]
+        return [Pos(-x, -y) * (s & half) for s in shapes]
 
     @cached_property
     def scene(self) -> tuple[list[Part], list[Part]]:
@@ -177,6 +221,9 @@ class HexBenchProject(Project):
             Render("render.svg", [*self.panels, *placed, *devices], direction=(0.6, -1.4, 1.3), width_px=800),
             Render("render_top.svg", [*self.panels, *placed], direction=(0, 0, 1), up=(0, 1, 0), width_px=800),
             Render("render_joint.svg", self.part, direction=(1.0, -0.6, 1.4)),
+            Render("render_clip.svg", self.clip_section, direction=(0.25, -1, 0.2), width_px=640),
+            Render("render_clip_part.svg", GRID.clip(), direction=(0.6, -1, 0.5), width_px=320),
+            Render("render_underside.svg", self.coupon, direction=(0.5, -0.7, -1.2), width_px=480),
             Render("render_stand.svg", self.stand.part(), direction=(1.2, -1.0, 0.9)),
             Render("render_holder.svg", self.jlink_part, direction=(1.0, -1.4, 1.0)),
             Render("render_bottom.svg", self.jlink_part, direction=(0.8, -1.0, -1.4)),

@@ -16,7 +16,7 @@ a bigger work area.
 
 <img src="render_joint.svg" width="50%" alt="One panel: zigzag edge along the outer cells, dovetail tabs on the right and top, slots on the left and bottom">
 
-- **Panel**: 4.2 mm thick: a 1.2 mm skin, then 3 mm sockets with 45°
+- **Panel**: 4.6 mm thick: a 1.6 mm skin, then 3 mm sockets with 45°
   walls. Holders rest on a 0.8 mm flat ridge on top of the webs, and their
   feet hang 0.4 mm above the skin.
 - **Joining panels**: the edge follows the outer cells (a zigzag), so the
@@ -50,6 +50,7 @@ python projects/hex_bench/hex_bench.py --render   # also update the images above
 #    build/hex_bench/hex_bench_comb_8.{step,stl}        (comb stand, 8 wires)
 #    build/hex_bench/hex_bench_coupon.{step,stl}        (3 x 2 socket fit coupon; print 2, tests the joint too)
 #    build/hex_bench/hex_bench_plug_{10,15,20,25}.*     (1-cell plugs, 0.10-0.25 mm/side, 1-4 dots)
+#    build/hex_bench/hex_bench_uclip.{step,stl}         (U-clip, printed flat; 6 for the coupon)
 ```
 
 The build fails if:
@@ -60,6 +61,9 @@ The build fails if:
 - two panels overlap when joined, or come apart when pulled (the dovetails
   don't hold)
 - the demo jumpers don't pass through the combs' pockets
+- a U-clip (at 0°, 60°, 120°) doesn't fit the socket and foot, pulls out,
+  or lets the holder lift; it strains more than 2.5%; or it hits the next
+  panel's tab at an edge socket
 - a holder on the panel overlaps it, doesn't rest on the ridges, or can
   slide sideways
 
@@ -70,7 +74,7 @@ The build fails if:
 | Field | Default | Notes |
 |-------|---------|-------|
 | `pitch` | 20 mm | cell to cell = cell across flats |
-| `skin` | 1.2 mm | solid layer under the sockets, carries the joints |
+| `skin` | 1.6 mm | solid layer under the sockets, carries the joints and U-clips |
 | `depth` | 3 mm | socket depth |
 | `ridge` | 0.8 mm | flat on the webs' tops, what holders rest on |
 | `clearance` | 0.15 mm | per side, foot to socket; uncalibrated, print the coupon |
@@ -78,6 +82,7 @@ The build fails if:
 | `floor` | 2 mm | holder slab above the feet |
 | `tab_neck`, `tab_head`, `tab_len` | 6, 9, 5 mm | dovetail tabs joining panels |
 | `joint_clearance` | 0.15 mm | per side, tab to slot and edge to edge |
+| `clip_*` | | U-clip: 3 mm wide, 0.8 mm prongs 2.4 apart, 0.2 mm barbs with a 30° catch, 9 x 0.8 mm bar, ledge 2 mm up the foot |
 
 `DeviceHolder`: `clearance` 0.5 per side, `wall` 2, `lip` 3, `lip_t` 1.6, `lip_gap` 0.5.
 `PANEL` (10 x 10) and `JLINK` at the top of `hex_bench.py`.
@@ -86,6 +91,7 @@ The build fails if:
 
 - Material: PETG HF. Everything prints as modelled: the panel and the
   holders floor-down, no supports.
+- U-clips print flat (profile on the bed), PETG.
 - Fit: print the coupon and the four plugs first. The loosest plug that
   doesn't rattle sets `clearance`.
 
@@ -98,5 +104,6 @@ The build fails if:
 - [ ] ChipWhisperer-Husky: countersunk M3 from below into its mount holes (needs hole positions)
 - [ ] Logic analyzer, ThunderScope, PCB holder, jumper-comb stand
 - [x] Panels joining together (dovetails in the skin)
-- [ ] Retention against lifting a holder off (detent or U-clip at the socket flats?)
+- [x] U-clip holding a holder down (owner's idea: pushed from below)
+- [ ] Print the coupon with clips: do they snap in, hold, and come out with a pull? (`clip_catch`, `clip_barb`)
 - [ ] Saleae Logic Pro 8 case on hex feet (M2 socket head screws)

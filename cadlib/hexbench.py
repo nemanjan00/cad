@@ -58,11 +58,25 @@ class HexGrid:
     clearance: float = 0.15  # per side, foot to socket (uncalibrated: print the coupon)
     foot_lift: float = 0.4  # feet end this far above the desk: holders rest on the ridges only
     floor: float = 2.0  # holder slab above the feet
-    skin: float = 1.2  # solid layer under the sockets: carries the joints between panels
+    skin: float = 1.6  # solid layer under the sockets: carries the joints and the U-clips
     tab_neck: float = 6.0  # dovetail tabs joining panels: width at the edge
     tab_head: float = 9.0  # width at the tip
     tab_len: float = 5.0  # how far a tab reaches into the next panel
     joint_clearance: float = 0.15  # per side, tab to slot and edge to edge
+    # U-clip, pushed up from under the panel through a socket's skin into the
+    # holder's foot: two prongs whose barbs catch a ledge in the foot, and a
+    # bar in a recess under the skin, so it pulls the holder onto the panel.
+    clip_w: float = 3.0  # clip width (print thickness)
+    clip_t: float = 0.8  # prong thickness
+    clip_gap: float = 2.4  # between the prongs: room to flex in
+    clip_barb: float = 0.2  # barb reach, = prong flex when snapping in
+    clip_barb_h: float = 0.8  # barb height, catch face to prong tip
+    clip_catch: float = 30.0  # catch face, degrees from horizontal (90: permanent, lower: pulls out)
+    clip_bar: float = 0.8  # bar thickness = recess depth under the skin
+    clip_bar_len: float = 9.0  # keeps clear of the joint slots at the panel edges
+    clip_ledge: float = 2.0  # catch ledge in the foot, above the foot's bottom
+    clip_play: float = 0.05  # barb above the ledge when seated
+    clip_c: float = 0.1  # per side, prong to pocket and clip to panel
 
     # --- lattice -----------------------------------------------------------
 
@@ -168,6 +182,10 @@ class HexGrid:
         top = Sketch() + [Pos(*self.centre(c)) * hexagon(self.socket_top) for c in cells]
         sockets = extrude(Plane.XY.offset(self.top) * top, amount=self.depth, dir=(0, 0, -1), taper=45)
         body -= sockets
+        # U-clip openings in every socket's skin: a slot for the prongs and a
+        # recess for the bar, three ways (a holder at any of its 6 turns).
+        opening = Part() + [Rot(0, 0, a) * o for a in (0, 60, 120) for o in self.clip_openings()]
+        body -= Part() + [Pos(*self.centre(c)) * opening for c in cells]
         right, up = self.panel_tabs(cols, rows)
         (sx, _), (ux, uy) = (self.centre(d) for d in self.panel_shift(cols, rows))
         tab = extrude(self.tab(), self.skin)
@@ -212,7 +230,74 @@ class HexGrid:
         feet_sk = Sketch() + [Pos(*self.centre(c)) * hexagon(self.foot_top) for c in cells]
         feet = extrude(Plane.XY.offset(self.foot_h) * feet_sk, amount=self.foot_h, dir=(0, 0, -1), taper=45)
         feet = feet & extrude(outline, self.foot_h)
-        return slab + feet
+        base = slab + feet
+        whole = [c for c in cells if ((Pos(*self.centre(c)) * hexagon(self.foot_top)) - outline).area < 1e-3]
+        if whole:
+            base -= Part() + [Pos(*self.centre(c)) * self.clip_pocket() for c in whole]
+        return base
+
+    # --- U-clip -------------------------------------------------------------
+
+    @property
+    def _clip_x(self) -> tuple[float, float]:
+        """Prong inner and outer faces (x, from the centre)."""
+        return self.clip_gap / 2, self.clip_gap / 2 + self.clip_t
+
+    @property
+    def clip_z_ledge(self) -> float:
+        """The foot's catch ledge, panel frame."""
+        return self.skin + self.foot_lift + self.clip_ledge
+
+    def _profile(self, half: list[tuple[float, float]], width: float) -> Part:
+        """Mirror a half profile (x >= 0, XZ plane) and extrude it ``width`` along Y, centred."""
+        pts = half + [(-x, z) for x, z in reversed(half)]
+        sk = Plane.XZ * (Sketch() + Polygon(*pts, align=None))
+        return Pos(0, width / 2, 0) * extrude(sk, width)
+
+    def clip(self) -> Part:
+        """The U-clip, seated, panel frame (cell centre, z = 0 the desk)."""
+        xi, xo = self._clip_x
+        b, rise = self.clip_barb, self.clip_barb * math.tan(math.radians(self.clip_catch))
+        zc = self.clip_z_ledge + self.clip_play
+        tip = zc + self.clip_barb_h
+        outer = [(0, 0), (self.clip_bar_len / 2, 0), (self.clip_bar_len / 2, self.clip_bar), (xo, self.clip_bar),
+                 (xo, zc), (xo + b, zc + rise), (xo + b, zc + rise + 0.2), (xo, tip), (xi, tip),
+                 (xi, self.clip_bar)]
+        # one polygon around the U: right half out and back, then the mirror
+        pts = outer + [(-x, z) for x, z in reversed(outer[1:])]
+        sk = Plane.XZ * (Sketch() + Polygon(*pts, align=None))
+        return Pos(0, self.clip_w / 2, 0) * extrude(sk, self.clip_w)
+
+    def clip_print(self) -> Part:
+        """The clip lying flat (profile on the bed)."""
+        return Rot(90, 0, 0) * self.clip()
+
+    def clip_openings(self) -> list[Part]:
+        """Prong slot through the skin and bar recess under it, along X, panel frame."""
+        c, w = self.clip_c, self.clip_w / 2 + self.clip_c
+        slot_x = self._clip_x[1] + self.clip_barb + c  # barbs pass it unsqueezed
+        slot = Pos(0, 0, -0.01) * Box(2 * slot_x, 2 * w, self.skin + 0.02, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        recess = Pos(0, 0, -0.01) * Box(self.clip_bar_len + 2 * c, 2 * w, self.clip_bar + 0.01,
+                                        align=(Align.CENTER, Align.CENTER, Align.MIN))
+        return [slot, recess]
+
+    def clip_pocket(self) -> Part:
+        """Pocket in a foot, holder frame (z = 0 the foot's bottom), along X:
+        narrow (squeezes the prongs, lead-in at the bottom), then wider above
+        the catch ledge for the barbs."""
+        n = self._clip_x[1] + self.clip_c
+        w = n + self.clip_barb + self.clip_c
+        rise = (w - n) * math.tan(math.radians(self.clip_catch))
+        top = self.clip_ledge + self.clip_play + self.clip_barb_h + 0.3
+        half = [(0, -0.01), (n + 0.3, -0.01), (n, 0.3), (n, self.clip_ledge), (w, self.clip_ledge + rise),
+                (w, top), (0, top)]
+        return self._profile(half, self.clip_w + 2 * self.clip_c)
+
+    def clip_strain(self) -> float:
+        """Peak strain in a prong snapping in: cantilever from the bar to the
+        barb, deflected by the barb's reach (3 t d / 2 L^2)."""
+        free = self.clip_z_ledge + self.clip_play - self.clip_bar
+        return 1.5 * self.clip_t * self.clip_barb / free ** 2
 
     def footprint(self, w: float, h: float) -> tuple[Sketch, list[Cell]]:
         """Base outline and the cells it stands in, for a holder w x h
