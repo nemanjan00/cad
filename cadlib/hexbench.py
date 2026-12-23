@@ -229,14 +229,17 @@ class HexGrid:
         feet = extrude(Plane.XY.offset(self.foot_h) * feet_sk, amount=self.foot_h, dir=(0, 0, -1), taper=45)
         feet = feet & extrude(outline, self.foot_h)
         base = slab + feet
-        # U-clip holes above every web the base covers
+        holes = self.clip_holes(outline, cells)
+        return base - holes if holes is not None else base
+
+    def clip_holes(self, outline: Sketch, cells: list[Cell]) -> Part | None:
+        """U-clip holes above every web a base over ``outline`` covers (cut
+        them after anything else is added to the base's floor)."""
         w = self._clip_x[1] + self.clip_barb + self.clip_c + 0.4
         spot = Rectangle(2 * w, self.clip_w + 2 * self.clip_c + 0.8)
         holes = [self.web(a, b) * self.clip_hole() for a, b in self.webs(cells)
                  if ((self.web(a, b) * spot) - outline).area < 1e-3]
-        if holes:
-            base -= Part() + holes
-        return base
+        return Part() + holes if holes else None
 
     # --- U-clip -------------------------------------------------------------
     #
