@@ -13,13 +13,15 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
   pockets. Females stand thread down in narrow ones and rest on their
   shoulder; a male doesn't fit in a pocket with no wide part.
 - **Same height:** each pocket is sunk so every piece stands 8 mm above the
-  base, just under the closed lid. Nothing can leave its pocket in transport.
+  base, 3 mm under the closed lid: less than any pocket's depth, so nothing
+  can leave its pocket in transport.
 
 <img src="render_top.svg" width="45%" alt="Base from above: O S L T, male left, female right">
 <img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
 
-**Draft.** The piece sizes are placeholders, not measured. Don't print before
-setting `MALES` and `FEMALES`.
+**Draft.** Not printed. The piece sizes are generic (8 mm hex bodies), not
+measured on a real kit. Pieces up to 3 mm taller still fit under the lid; for
+an exact fit set `MALES` and `FEMALES` to the kit's sizes.
 
 ## Build
 
@@ -38,8 +40,9 @@ or is too wide for the ring.
 
 | Constant | Default | Notes |
 |----------|---------|-------|
-| `MALES`, `FEMALES` | placeholders | per piece: overall height, widest diameter, females' bare thread length |
+| `MALES`, `FEMALES` | generic | per piece: overall height, widest diameter, females' bare thread length |
 | `STICK_OUT` | 8 mm | pieces above the base |
+| `LID_GAP` | 3 mm | above the pieces; 1 mm is enough once they are measured |
 | `POCKET_CLEARANCE` | 0.4 mm | on the diameter (uncalibrated) |
 | `RING_R` | 18 mm | pocket centres |
 | `PITCH`, `THREAD_DEPTH` | 4, 1.2 mm | trapezoid thread, 45° flanks |
@@ -53,5 +56,5 @@ PETG HF, no supports: base as modelled, lid on its top (exported that way).
 ## Status
 
 - [x] Base, lid, thread, letters, checks
-- [ ] Measure the pieces
+- [ ] Measure the pieces: overall heights, widest diameters, females' bare thread length
 - [ ] Print: does the lid turn freely (`THREAD_CLEARANCE`)? Do the pieces lift out easily?

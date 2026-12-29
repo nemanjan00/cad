@@ -22,7 +22,8 @@ from build123d import *
 from cadlib import fonts
 from cadlib.project import CheckFailed, Project, Render
 
-# --- Pieces (mm). PLACEHOLDERS, not measured: owner to measure. --------------------
+# --- Pieces (mm). Generic sizes (8 mm hex bodies), not measured on a real kit. -------
+# LID_GAP takes pieces up to that much taller; for an exact fit, measure and change these.
 SMA_THREAD_D = 6.35  # female's outside thread, 1/4-36 UNS
 
 
@@ -63,7 +64,7 @@ LEAD_IN = 0.8  # chamfer
 FLANGE_H = 6.0  # the base's grip below the thread; the lid stops on it
 LID_WALL = 2.4  # outside the lid's thread root
 LID_TOP = 2.0
-LID_GAP = 0.8  # pieces' tops to the lid
+LID_GAP = 3.0  # pieces' tops to the lid: room for pieces taller than the generic sizes
 GRIPS = 24  # flutes round the lid and the flange
 GRIP_DEPTH = 0.8
 GRIP_R = 2.5
@@ -245,7 +246,7 @@ class SmaCalCase(Project):
             raise CheckFailed("; ".join(problems))
         print(f"case Ø{2 * self.outer_r:.1f} x {self.total_h:.1f} mm; base {self.base_h:.1f} mm, "
               f"{turns:.1f} turns of thread; {gap - max(p.body_d for p, *_ in self.slots):.1f} mm between pieces; "
-              f"PIECE SIZES ARE PLACEHOLDERS")
+              f"generic piece sizes, up to {LID_GAP:.1f} mm taller fits")
 
     def preview(self):
         return [("base", self.base, 1.0), ("lid", self.lid_closed, 0.3)] + [
