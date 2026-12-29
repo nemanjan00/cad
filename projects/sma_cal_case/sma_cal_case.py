@@ -73,7 +73,8 @@ GRIP_R = 2.5
 LETTER_H = 4.0
 LETTER_R = 10.2  # letters' centres, inside the ring of pockets
 GENDER_X = 3.4  # M and F, either side of the dividing line
-TEXT_DEPTH = 0.6
+TEXT_DEPTH = 0.6  # 3 layers of 0.2: opaque in the second colour
+BASE_RGB, TEXT_RGB = (0.12, 0.12, 0.12), (1.0, 1.0, 1.0)  # preview only: filaments are picked in the slicer
 
 EPS = 0.01
 UP = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -179,6 +180,11 @@ class SmaCalCase(Project):
         return body - Pos(0, 0, h - TEXT_DEPTH) * extrude(self.letters, TEXT_DEPTH + 1)
 
     @cached_property
+    def inlay(self) -> Part:
+        """The letters and the line in the second colour, filling the engraving flush."""
+        return Pos(0, 0, self.base_h - TEXT_DEPTH) * extrude(self.letters, TEXT_DEPTH)
+
+    @cached_property
     def lid_closed(self) -> Part:
         """The lid screwed down."""
         c, z1 = THREAD_CLEARANCE, self.ceiling
@@ -216,6 +222,9 @@ class SmaCalCase(Project):
     def extra_parts(self):
         return [("lid", Pos(0, 0, self.total_h) * Rot(180, 0, 0) * self.lid_closed, 1)]
 
+    def colours(self):
+        return [("base", self.base, BASE_RGB), ("letters", self.inlay, TEXT_RGB)]
+
     def check(self) -> None:
         def hits(a: Part, b: Part) -> float:
             c = a & b
@@ -230,6 +239,11 @@ class SmaCalCase(Project):
                 problems.append(f"lid jams {turn}° open ({v:.2f} mm³)")
         if hits(Pos(0, 0, 1.0) * lid, base) < 5:
             problems.append("lid pulls straight off: the threads don't engage")
+        if hits(self.inlay, base) > 1e-3:
+            problems.append("the letters' inlay overlaps the base")
+        if abs(hits(self.inlay, cyl(self.root_r, 0, self.base_h)) - self.inlay.volume) > 1e-3 or any(
+                hits(self.inlay, Pos(x, y, self.base_h) * self.pocket(p)) > 1e-3 for p, x, y in self.slots):
+            problems.append("a letter runs into a pocket or off the base")
         turns = (self.base_h - LEAD_IN - FLANGE_H - 0.4) / PITCH
         if turns < 1.5:
             problems.append(f"only {turns:.1f} turns of thread: raise FLOOR or lower FLANGE_H")
@@ -249,7 +263,7 @@ class SmaCalCase(Project):
               f"generic piece sizes, up to {LID_GAP:.1f} mm taller fits")
 
     def preview(self):
-        return [("base", self.base, 1.0), ("lid", self.lid_closed, 0.3)] + [
+        return [("base", self.base, 1.0), ("letters", self.inlay, 1.0), ("lid", self.lid_closed, 0.3)] + [
             (p.name, s, 1.0) for (p, *_), s in zip(self.slots, self.pieces)]
 
     def renders(self) -> list[Render]:

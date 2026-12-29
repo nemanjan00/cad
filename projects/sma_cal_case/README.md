@@ -29,6 +29,7 @@ an exact fit set `MALES` and `FEMALES` to the kit's sizes.
 python projects/sma_cal_case/sma_cal_case.py            # check, export, preview
 python projects/sma_cal_case/sma_cal_case.py --render   # also update the images
 # -> build/sma_cal_case/sma_cal_case.{step,stl}       (base)
+#    build/sma_cal_case/sma_cal_case.3mf           (base in two colours)
 #    build/sma_cal_case/sma_cal_case_lid.{step,stl}   (lid)
 ```
 
@@ -52,6 +53,12 @@ or is too wide for the ring.
 ## Printing
 
 PETG HF, no supports: base as modelled, lid on its top (exported that way).
+
+**Two colours:** print the base from `sma_cal_case.3mf`. It loads as one object
+with two parts, `base` and `letters`: give each its filament. The letters fill
+their engraving flush, 0.6 mm deep (3 layers of 0.2), so only the top layers
+change filament. The STL is the one-colour version, letters engraved.
+The lid is one colour.
 
 ## Status
 
