@@ -246,6 +246,7 @@ loop); `--no-show` skips the viewer.
 | [hex_bench](projects/hex_bench/) | desk, hardware-hacking | hex-socket desk panels that clip together, with drop-in holders in 6 orientations: J-Link holder with lips, jumper-comb stand, fit coupon (draft) |
 | [saleae_pro8_case](projects/saleae_pro8_case/) | hardware-hacking, case | Saleae Logic Pro 8 case that locks the USB plug (port of the owner's OpenSCAD case with therealdreg's open front and cut-back top), M2 socket head screws, on hex-bench feet |
 | [pcb_clamp](projects/pcb_clamp/) | hardware-hacking, electronics | PCB holder for the hex bench: dovetail rail on hex feet, two sliding jaws (ledge + 45° lip) pulled together by a rubber band (draft) |
+| [sma_cal_case](projects/sma_cal_case/) | hardware-hacking, electronics | Screw-on cylinder case for an SMA calibration set: open, short, load and thru, male and female (draft) |
 | [jumper_comb](projects/jumper_comb/) | electronics, cables | comb holding N Dupont jumper wires at 2.54 mm: snap-in pockets with lead-in flares; comb slots reusable from `cadlib.jumper_comb` |
 
 ## Gallery website
