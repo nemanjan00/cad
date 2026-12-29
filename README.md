@@ -37,6 +37,7 @@ cadlib/          shared library (installable package, see pyproject.toml)
   mesh.py        STL reverse-engineering helpers (sections, profiles, diffs)
   coins.py       coin dimensions (RSD), shared by the coin projects
   tins.py        Altoids-size mint tin: outside shape, holder pockets, insert outlines
+  screw_case.py  round knurled case with a screw-on lid: base, lid, title, thread checks
   jumper_comb.py comb for Dupont jumper wires: the comb, or its slots as a cutter
 tools/           stl_reverse.py (inspect/slice/measure/diff an STL), tclip_compat.py,
                  skadis_drawing.py (writes docs/skadis.svg)
@@ -102,6 +103,22 @@ board.export_dxf("plate.dxf", margin=2)       # acrylic plate for the laser shop
 
 Sizes: DP3030, DP4040, DP5050, DP6060, DP7070, DP8080, DP5031, DP6037,
 DP7043, DP8049, DP9056, DP10062, DP10080.
+
+## Screw cases
+
+A round, knurled case with a screw-on lid. `ScrewCase` makes the base and the
+lid; cut your own pockets into the base. First user: `projects/sma_cal_case`.
+
+```python
+from cadlib.screw_case import ScrewCase
+
+case = ScrewCase(neck_r=20, base_h=15, room=25)  # pockets within neck_r, 25 mm above the base's top
+base = case.base - pockets                       # base's top at z = base_h
+title = case.title("DRILL", "BITS")              # flush text: second colour, or leave engraved
+lid = case.lid - title
+case.problems(base, lid)                         # thread jams, engagement, wall thickness
+case.lid_print * lid                             # upside down, to print
+```
 
 ## Mint tins
 

@@ -8,7 +8,11 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 - **Base:** a pocket per piece in a ring, its letter beside it; males on the
   left half, females on the right. The screw thread runs around the outside.
 - **Lid:** a cup that screws down over the pieces, about two turns, and stops
-  on the base's grip. Both are diamond knurled.
+  on the base's grip. Title on top.
+- **Style:** flat-topped diamond knurl between smooth rims and a 3 mm pitch 60°
+  thread, after a [4 mm bit box](https://makerworld.com/en/models/1491936)
+  that prints and turns well. The geometry is our own; the shell is reusable:
+  `cadlib/screw_case.py`.
 - **Pockets:** males (and the male-male thru) stand nut down in wide
   pockets. Females stand thread down in narrow ones and rest on their
   shoulder; a male doesn't fit in a pocket with no wide part.
@@ -31,6 +35,7 @@ python projects/sma_cal_case/sma_cal_case.py --render   # also update the images
 # -> build/sma_cal_case/sma_cal_case.{step,stl}       (base)
 #    build/sma_cal_case/sma_cal_case.3mf           (base in two colours)
 #    build/sma_cal_case/sma_cal_case_lid.{step,stl}   (lid)
+#    build/sma_cal_case/sma_cal_case_lid.3mf       (lid in two colours)
 ```
 
 The build fails if the threads collide (closed, or while unscrewing) or don't
@@ -46,23 +51,23 @@ or is too wide for the ring.
 | `LID_GAP` | 3 mm | above the pieces; 1 mm is enough once they are measured |
 | `POCKET_CLEARANCE` | 0.4 mm | on the diameter (uncalibrated) |
 | `RING_R` | 18 mm | pocket centres |
-| `PITCH`, `THREAD_DEPTH` | 4, 1.2 mm | trapezoid thread, 45° flanks |
-| `THREAD_CLEARANCE` | 0.3 mm | radial and axial, per side (uncalibrated): raise it if the lid binds |
-| `LID_WALL`, `LID_TOP` | 2.8, 2 mm | wall measured to the knurl's points |
-| `KNURLS`, `KNURL_DEPTH` | 40, 1 mm | diamonds around, groove depth |
+| `TITLE` | SMA / CAL / KIT | on the lid |
+
+Thread, knurl and walls are `ScrewCase` parameters (`cadlib/screw_case.py`),
+e.g. `clearance` (0.25 mm radial): raise it if the lid binds.
 
 ## Printing
 
 PETG HF, no supports: base as modelled, lid on its top (exported that way).
 
-**Two colours:** print the base from `sma_cal_case.3mf`. It loads as one object
-with two parts, `base` and `letters`: give each its filament. The letters fill
-their engraving flush, 0.6 mm deep (3 layers of 0.2), so only the top layers
-change filament. The STL is the one-colour version, letters engraved.
-The lid is one colour.
+**Two colours:** print from the `.3mf` files. Each loads as one object with two
+parts (`base` and `letters`, `lid` and `title`): give each its filament. The
+text fills its engraving flush, 0.6 mm deep (3 layers of 0.2), so only those
+layers change filament: the base's top ones, the lid's first ones. The STLs
+are the one-colour version, text engraved.
 
 ## Status
 
 - [x] Base, lid, thread, letters, checks
 - [ ] Measure the pieces: overall heights, widest diameters, females' bare thread length
-- [ ] Print: does the lid turn freely (`THREAD_CLEARANCE`)? Do the pieces lift out easily?
+- [ ] Print: does the lid turn freely (`clearance`)? Do the pieces lift out easily?

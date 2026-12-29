@@ -107,6 +107,11 @@ class Project:
         loads them as parts of one object and assigns a filament to each."""
         return []
 
+    def extra_colours(self) -> dict[str, list[tuple[str, Part, tuple[float, float, float]]]]:
+        """``colours()`` for the separate prints: {name in extra_parts():
+        pieces}. Each is exported as ``<project>_<name>.3mf``."""
+        return {}
+
     @classmethod
     def add_arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Project-specific command-line options (e.g. a name to engrave)."""
@@ -150,14 +155,17 @@ class Project:
             export_step(part, self.build_dir / f"{self.name}_{piece}.step")
             export_stl(part, self.build_dir / f"{self.name}_{piece}.stl")
             print(f"  + {count}x {self.name}_{piece}")
-        if colours := self.colours():
+        prints = {self.name: self.colours()} | {f"{self.name}_{n}": c for n, c in self.extra_colours().items()}
+        for file, colours in prints.items():
+            if not colours:
+                continue
             mesher = Mesher()
             for piece, part, rgb in colours:
                 part = copy.copy(part)
                 part.label, part.color = piece, Color(*rgb)
                 mesher.add_shape(part)
-            mesher.write(str(self.build_dir / f"{self.name}.3mf"))
-            print(f"  + {self.name}.3mf: {', '.join(p for p, _, _ in colours)}")
+            mesher.write(str(self.build_dir / f"{file}.3mf"))
+            print(f"  + {file}.3mf: {', '.join(p for p, _, _ in colours)}")
         print(f"exported to {self.build_dir}")
 
     def render(self) -> None:
