@@ -8,7 +8,7 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 - **Base:** a pocket per piece in a ring, its letter beside it; males on the
   left half, females on the right. The screw thread runs around the outside.
 - **Lid:** a cup that screws down over the pieces, about two turns, and stops
-  on the base's grip.
+  on the base's grip. Both are diamond knurled.
 - **Pockets:** males (and the male-male thru) stand nut down in wide
   pockets. Females stand thread down in narrow ones and rest on their
   shoulder; a male doesn't fit in a pocket with no wide part.
@@ -48,7 +48,8 @@ or is too wide for the ring.
 | `RING_R` | 18 mm | pocket centres |
 | `PITCH`, `THREAD_DEPTH` | 4, 1.2 mm | trapezoid thread, 45° flanks |
 | `THREAD_CLEARANCE` | 0.3 mm | radial and axial, per side (uncalibrated): raise it if the lid binds |
-| `LID_WALL`, `LID_TOP` | 2.4, 2 mm | |
+| `LID_WALL`, `LID_TOP` | 2.8, 2 mm | wall measured to the knurl's points |
+| `KNURLS`, `KNURL_DEPTH` | 40, 1 mm | diamonds around, groove depth |
 
 ## Printing
 

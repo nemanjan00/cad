@@ -62,12 +62,13 @@ LEAD_IN = 0.8  # chamfer
 
 # --- Case -------------------------------------------------------------------------
 FLANGE_H = 6.0  # the base's grip below the thread; the lid stops on it
-LID_WALL = 2.4  # outside the lid's thread root
+LID_WALL = 2.8  # lid's thread root to the knurl's points
 LID_TOP = 2.0
 LID_GAP = 3.0  # pieces' tops to the lid: room for pieces taller than the generic sizes
-GRIPS = 24  # flutes round the lid and the flange
-GRIP_DEPTH = 0.8
-GRIP_R = 2.5
+KNURLS = 40  # diamonds around, lid and flange; about as tall as they are wide
+KNURL_DEPTH = 1.0
+KNURL_RIM = 1.0  # plain edge above and below the knurl, chamfered
+RIM_CHAMFER = 0.4
 
 # --- Letters ---------------------------------------------------------------------
 LETTER_H = 4.0
@@ -131,10 +132,48 @@ class SmaCalCase(Project):
 
     # --- parts -------------------------------------------------------------------
 
-    def fluted(self, z0: float, z1: float) -> Part:
-        body = chamfer(cyl(self.outer_r, z0, z1).edges(), 0.6)
-        r = self.outer_r - GRIP_DEPTH + GRIP_R
-        return body - [Rot(0, 0, 360 * i / GRIPS) * Pos(r, 0, 0) * cyl(GRIP_R, z0 - 1, z1 + 1) for i in range(GRIPS)]
+    def knurled(self, z0: float, z1: float) -> Part:
+        """Solid cylinder with a diamond knurl: pyramids between two sets of
+        crossing grooves. Built as one polyhedron (cutting helical grooves
+        is slow and fragile). Its faces are steep, so it prints upright."""
+        low, high = self.outer_r - KNURL_DEPTH, self.outer_r
+        n = KNURLS
+        step = 2 * math.pi / n
+        za, zb = z0 + KNURL_RIM, z1 - KNURL_RIM
+        rows = max(1, round((zb - za) / (low * step)))
+        half = (zb - za) / rows / 2
+
+        def at(i: float, z: float, radius: float) -> Vector:
+            a = (i % n) * step
+            return Vector(radius * math.cos(a), radius * math.sin(a), z)
+
+        faces = []
+
+        def face(*pts: Vector) -> None:
+            faces.append(Face(Wire.make_polygon(pts, close=True)))
+
+        # Plain edges: chamfer and rim, n-sided like the knurl's ends.
+        rings = [[(low - RIM_CHAMFER, z0), (low, z0 + RIM_CHAMFER), (low, za)],
+                 [(low, zb), (low, z1 - RIM_CHAMFER), (low - RIM_CHAMFER, z1)]]
+        for ring in rings:
+            for (ra, a), (rb, b) in zip(ring, ring[1:]):
+                for i in range(n):
+                    face(at(i, a, ra), at(i + 1, a, ra), at(i + 1, b, rb), at(i, b, rb))
+        for z in (z0, z1):
+            face(*[at(i, z, low - RIM_CHAMFER) for i in range(n)])
+        # Diamonds: row k is centred k half-heights up, every other row shifted half a diamond.
+        for k in range(1, 2 * rows):
+            z, shift = za + k * half, 0 if k % 2 else 0.5
+            for i in range(n):
+                c = i + shift
+                corners = [at(c, z - half, low), at(c + 0.5, z, low), at(c, z + half, low), at(c - 0.5, z, low)]
+                for p, q in zip(corners, corners[1:] + corners[:1]):
+                    face(p, q, at(c, z, high))
+        # Half diamonds at both ends stay flat, down at the grooves.
+        for i in range(n):
+            face(at(i, za, low), at(i + 1, za, low), at(i + 0.5, za + half, low))
+            face(at(i, zb, low), at(i + 1, zb, low), at(i + 0.5, zb - half, low))
+        return Part() + Solid(Shell(faces))
 
     @staticmethod
     def thread(apex_r: float, root_r: float, z0: float, z1: float) -> Part:
@@ -173,7 +212,7 @@ class SmaCalCase(Project):
     def base(self) -> Part:
         h = self.base_h
         core = chamfer(cyl(self.root_r, FLANGE_H - 1, h).edges().group_by(Axis.Z)[-1], LEAD_IN)
-        body = self.fluted(0, FLANGE_H) + core
+        body = self.knurled(0, FLANGE_H) + core
         body += self.thread(self.root_r + THREAD_DEPTH, self.root_r, FLANGE_H + 0.4, h - LEAD_IN)
         for p, x, y in self.slots:
             body -= Pos(x, y, h) * self.pocket(p)
@@ -189,7 +228,7 @@ class SmaCalCase(Project):
         """The lid screwed down."""
         c, z1 = THREAD_CLEARANCE, self.ceiling
         root = self.root_r + THREAD_DEPTH + c
-        body = self.fluted(FLANGE_H, self.total_h)
+        body = self.knurled(FLANGE_H, self.total_h)
         # Bore, one revolved profile: lead-in, threaded part, 45° in to the plain bore above.
         crest = self.root_r + c
         z0, top = FLANGE_H, self.base_h
@@ -247,6 +286,10 @@ class SmaCalCase(Project):
         turns = (self.base_h - LEAD_IN - FLANGE_H - 0.4) / PITCH
         if turns < 1.5:
             problems.append(f"only {turns:.1f} turns of thread: raise FLOOR or lower FLANGE_H")
+        # Lid's wall at its thinnest: thread root to the grooves, on the flats of the n-sided rim.
+        wall = (self.outer_r - KNURL_DEPTH) * math.cos(math.pi / KNURLS) - (self.root_r + THREAD_DEPTH + THREAD_CLEARANCE)
+        if wall < 1.6:
+            problems.append(f"lid only {wall:.2f} mm thick between thread and knurl: raise LID_WALL")
         gap = 2 * RING_R * math.sin(math.pi / len(self.slots))
         for (p, *_), piece in zip(self.slots, self.pieces):
             if hits(piece, base) + hits(piece, lid) > 1e-2:
