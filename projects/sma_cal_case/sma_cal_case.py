@@ -3,7 +3,7 @@ in both genders, a male-male and a female-female thru.
 
 A knurled base with a pocket per piece and a lid that screws down over it
 (``cadlib.screw_case``). The pieces stand up above the base, so with the lid
-off nothing is in the fingers' way. Males stand nut down in wide pockets;
+off nothing is in the fingers' way. Males stand nut down in hex pockets;
 females stand thread down in narrow ones, on the thread's end. Each pocket is
 sunk so that every piece ends at the same height, just under the lid: none
 can leave its pocket while the lid is on.
@@ -25,6 +25,7 @@ from cadlib.screw_case import ScrewCase, cyl, label, overlap
 # O and S: a nut shape (males: nothing else; females: thread, then the nut shape).
 # Thrus: two nut shapes back to back; two threads with a nut shape between.
 # Loads: nut or thread, then a 7.4 mm cylinder. All nut shapes are 8 mm hex (owner). Only thread_l is assumed.
+NUT_AF = 8.0  # SMA nut, across flats
 SMA_THREAD_D = 6.35  # female's outside thread, 1/4-36 UNS
 
 
@@ -35,6 +36,7 @@ class Piece:
     height: float  # overall
     body_d: float = 9.3  # widest: an 8 mm hex across its corners is 9.24
     thread_l: float = 0.0  # females: bare thread below the shoulder
+    nut_l: float | None = None  # males: the lower nut's length, if another one sits on it
 
     @property
     def name(self) -> str:
@@ -42,7 +44,7 @@ class Piece:
 
 
 # Counter-clockwise from the back: males on the left half, females on the right.
-MALES = [Piece("O", "M", 12.0), Piece("S", "M", 12.0), Piece("L", "M", 17.8), Piece("T", "M", 17.4)]
+MALES = [Piece("O", "M", 12.0), Piece("S", "M", 12.0), Piece("L", "M", 17.8), Piece("T", "M", 17.4, nut_l=8.7)]
 FEMALES = [Piece("O", "F", 16.2, thread_l=7.0), Piece("S", "F", 16.2, thread_l=7.0),
            Piece("L", "F", 17.82, body_d=7.4, thread_l=7.0), Piece("T", "F", 19.51, thread_l=7.0)]
 
@@ -52,6 +54,7 @@ POCKET_CLEARANCE = 0.2  # on the diameter; printed at 0.4: fits, a bit loose (ow
 SHOULDER_ROOM = 2.0  # under a female's shoulder: it stands on its thread's end, even if that is this much shorter than thread_l
 RING_R = 18.0  # pocket centres
 FLOOR = 2.1  # under the deepest pocket
+NUT_ROOM = 0.7  # male thru: its hex pocket ends this much below the upper nut, which can be turned any way
 RIM = 1.0  # least wall, pocket to thread root and pocket to pocket
 
 # --- Lid ---------------------------------------------------------------------------
@@ -102,19 +105,24 @@ class SmaCalCase(Project):
 
     # --- parts -------------------------------------------------------------------
 
-    def pocket(self, p: Piece) -> Part:
-        """Cutter, the base's top at z = 0."""
-        r = (p.body_d + POCKET_CLEARANCE) / 2
-        cut = Part()
-        if self.seat(p) > 0:
-            cut += cyl(r, -self.seat(p), 1)
-        if p.gender == "F":
-            r = (SMA_THREAD_D + POCKET_CLEARANCE) / 2
-            cut += cyl(r, -self.depth(p), 1)
-        # Lead-in at the top.
-        return cut + Pos(0, 0, -0.5) * Cone(r if self.seat(p) == 0 else (p.body_d + POCKET_CLEARANCE) / 2,
-                                            (r if self.seat(p) == 0 else (p.body_d + POCKET_CLEARANCE) / 2) + 0.5,
-                                            0.5 + EPS, align=UP)
+    @staticmethod
+    def nut(x: float, y: float, clearance: float = 0.0, turn: float = 0.0) -> Sketch:
+        """SMA nut's hex for the pocket at (x, y), centred at the origin, a flat facing the case's wall."""
+        angle = math.degrees(math.atan2(y, x)) + 30 + turn
+        return Sketch() + RegularPolygon((NUT_AF + clearance) / 2, 6, major_radius=False, rotation=angle)
+
+    def pocket(self, p: Piece, x: float, y: float) -> Part:
+        """Cutter for the pocket at (x, y), centred at the origin, the base's top at z = 0."""
+        d, wide = self.depth(p), (p.body_d + POCKET_CLEARANCE) / 2
+        if p.gender == "M" and p.nut_l is None:
+            hexagon = self.nut(x, y, POCKET_CLEARANCE)
+            return Pos(0, 0, -d) * extrude(hexagon, d + 1) + Pos(0, 0, -0.5) * extrude(hexagon, 0.5 + EPS, taper=-45)
+        if p.gender == "M":
+            hex_h = min(d, p.nut_l - NUT_ROOM)
+            cut = Pos(0, 0, -d) * extrude(self.nut(x, y, POCKET_CLEARANCE), hex_h) + cyl(wide, hex_h - d - EPS, 1)
+        else:
+            cut = cyl(wide, -self.seat(p), 1) + cyl((SMA_THREAD_D + POCKET_CLEARANCE) / 2, -d, 1)
+        return cut + Pos(0, 0, -0.5) * Cone(wide, wide + 0.5, 0.5 + EPS, align=UP)
 
     @cached_property
     def title(self) -> Part:
@@ -131,7 +139,7 @@ class SmaCalCase(Project):
     def base(self) -> Part:
         body = self.case.base
         for p, x, y in self.slots:
-            body -= Pos(x, y, self.base_h) * self.pocket(p)
+            body -= Pos(x, y, self.base_h) * self.pocket(p, x, y)
         return body - self.inlay
 
     @cached_property
@@ -144,15 +152,18 @@ class SmaCalCase(Project):
         """Screwed down."""
         return self.case.lid - self.title
 
-    @staticmethod
-    def solid(p: Piece) -> Part:
-        """The piece, simplified, standing at z = 0."""
-        body = cyl(p.body_d / 2, p.thread_l, p.height)
-        return body + cyl(SMA_THREAD_D / 2, 0, p.thread_l + EPS) if p.gender == "F" else body
+    def solid(self, p: Piece, x: float, y: float) -> Part:
+        """The piece, simplified, standing at z = 0, as it sits at (x, y)."""
+        if p.gender == "F":
+            return cyl(p.body_d / 2, p.thread_l, p.height) + cyl(SMA_THREAD_D / 2, 0, p.thread_l + EPS)
+        if p.nut_l is None:
+            return Part() + extrude(self.nut(x, y), p.height)
+        # The upper nut turned to the worst angle: corners over the lower one's flats.
+        return extrude(self.nut(x, y), p.nut_l + EPS) + Pos(0, 0, p.nut_l) * extrude(self.nut(x, y, turn=30), p.height - p.nut_l)
 
     @cached_property
     def pieces(self) -> list[Part]:
-        return [Pos(x, y, self.base_h - self.depth(p)) * self.solid(p) for p, x, y in self.slots]
+        return [Pos(x, y, self.base_h - self.depth(p)) * self.solid(p, x, y) for p, x, y in self.slots]
 
     # --- project -----------------------------------------------------------------
 
@@ -174,7 +185,7 @@ class SmaCalCase(Project):
         if overlap(self.inlay, base) > 1e-3:
             problems.append("the letters' inlay overlaps the base")
         if abs(overlap(self.inlay, cyl(case.neck_r - case.lead_in, 0, self.base_h)) - self.inlay.volume) > 1e-3 or any(
-                overlap(self.inlay, Pos(x, y, self.base_h) * self.pocket(p)) > 1e-3 for p, x, y in self.slots):
+                overlap(self.inlay, Pos(x, y, self.base_h) * self.pocket(p, x, y)) > 1e-3 for p, x, y in self.slots):
             problems.append("a letter runs into a pocket or off the base")
         gap = 2 * RING_R * math.sin(math.pi / len(self.slots))
         for (p, *_), piece in zip(self.slots, self.pieces):

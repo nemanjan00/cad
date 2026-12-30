@@ -236,7 +236,7 @@ Context and rules for AI coding agents working in this repo.
 - The scan `scans/mint.stl` is gitignored, so it exists only on the PC it was
   put on; the measurements are in `cadlib/tins.py`. Offered: a scan-measuring
   tool in `tools/` (numpy; the first one was a throwaway script).
-- `sma_cal_case`: printed 2026-12-30, fits; owner found the slots a bit loose at 0.4 mm on the diameter, so `POCKET_CLEARANCE` is now 0.2 (not printed, owner isn't reprinting).
+- `sma_cal_case`: printed 2026-12-30, fits; owner found the slots a bit loose at 0.4 mm on the diameter, so `POCKET_CLEARANCE` is now 0.2, and asked for hex slots for the males (not printed, owner isn't reprinting).
 - `skadis_istad_holder` (2026-12-22): built and checked, not printed. Ask: does the box stay put under the lip and not creep back (no detent yet)?
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.

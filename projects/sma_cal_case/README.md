@@ -13,8 +13,9 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
   thread, after a [4 mm bit box](https://makerworld.com/en/models/1491936)
   that prints and turns well. The geometry is our own; the shell is reusable:
   `cadlib/screw_case.py`.
-- **Pockets:** males (and the male-male thru) stand nut down in wide
-  pockets. Females stand thread down in narrow ones, on the thread's end; a
+- **Pockets:** males (and the male-male thru) stand nut down in hex
+  pockets, so they don't turn. The thru's pocket is round at the top: its two
+  nuts can sit at different angles. Females stand thread down in narrow ones, on the thread's end; a
   male doesn't fit in a narrow pocket. The female load's is narrower at the
   top too: above its thread it is a 7.4 mm cylinder, not a nut shape.
 - **Same height:** each pocket is sunk so every piece stands 8 mm above the
@@ -25,7 +26,7 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 <img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
 
 Printed (2026-12): everything fits. The slots were a bit loose at 0.4 mm
-clearance, so they are now 0.2 mm; that version isn't printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
+clearance, so they are now 0.2 mm, and hex for the males; that version isn't printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
 The females' thread length is assumed (7 mm; 5 mm or more works). For another
 kit set `MALES` and `FEMALES`.
 
@@ -51,7 +52,7 @@ or is too wide for the ring.
 | `MALES`, `FEMALES` | heights measured | per piece: overall height, widest diameter, females' bare thread length |
 | `STICK_OUT` | 8 mm | pieces above the base |
 | `LID_GAP` | 1.5 mm | lid above the pieces: keep it well under the shallowest pocket (4 mm) |
-| `POCKET_CLEARANCE` | 0.2 mm | on the diameter; 0.4 printed a bit loose |
+| `POCKET_CLEARANCE` | 0.2 mm | on the diameter, or across the flats; 0.4 printed a bit loose |
 | `RING_R` | 18 mm | pocket centres |
 | `TITLE` | SMA / CAL / KIT | on the lid |
 
@@ -73,4 +74,4 @@ are the one-colour version, text engraved.
 - [x] Base, lid, thread, letters, checks
 - [x] Measure the pieces
 - [x] Print: fits, slots a bit loose at 0.4 mm
-- [ ] Slots at 0.2 mm (not printed, no reprint planned)
+- [ ] Slots at 0.2 mm, hex for the males (not printed, no reprint planned)
