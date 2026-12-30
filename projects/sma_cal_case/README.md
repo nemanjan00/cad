@@ -14,8 +14,9 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
   that prints and turns well. The geometry is our own; the shell is reusable:
   `cadlib/screw_case.py`.
 - **Pockets:** males (and the male-male thru) stand nut down in wide
-  pockets. Females stand thread down in narrow ones and rest on their
-  shoulder; a male doesn't fit in a pocket with no wide part.
+  pockets. Females stand thread down in narrow ones, on the thread's end; a
+  male doesn't fit in a narrow pocket. The female load's is narrower at the
+  top too: above its thread it is a 7.4 mm cylinder, not a nut shape.
 - **Same height:** each pocket is sunk so every piece stands 8 mm above the
   base, 1.5 mm under the closed lid: less than any pocket's depth, so nothing
   can leave its pocket in transport.

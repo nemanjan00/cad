@@ -4,7 +4,7 @@ in both genders, a male-male and a female-female thru.
 A knurled base with a pocket per piece and a lid that screws down over it
 (``cadlib.screw_case``). The pieces stand up above the base, so with the lid
 off nothing is in the fingers' way. Males stand nut down in wide pockets;
-females stand thread down in narrow ones, on their shoulder. Each pocket is
+females stand thread down in narrow ones, on the thread's end. Each pocket is
 sunk so that every piece ends at the same height, just under the lid: none
 can leave its pocket while the lid is on.
 
@@ -22,14 +22,16 @@ from cadlib.project import CheckFailed, Project, Render
 from cadlib.screw_case import ScrewCase, cyl, label, overlap
 
 # --- Pieces (mm). Heights measured on the owner's kit (2026-12-30). -------------------
-# Still generic: body_d (8 mm hex) and thread_l.
+# O and S: a nut shape (males: nothing else; females: thread, then the nut shape).
+# Thrus: two nut shapes back to back; two threads with a nut shape between.
+# Loads: nut or thread, then a 7.4 mm cylinder. Still generic: the 8 mm hex and thread_l.
 SMA_THREAD_D = 6.35  # female's outside thread, 1/4-36 UNS
 
 
 @dataclass(frozen=True)
 class Piece:
     letter: str
-    gender: str  # "M": stands on its nut; "F": hangs on its shoulder, thread down
+    gender: str  # "M": stands on its nut; "F": stands on its thread
     height: float  # overall
     body_d: float = 9.3  # widest: an 8 mm hex across its corners is 9.24
     thread_l: float = 0.0  # females: bare thread below the shoulder
@@ -42,14 +44,14 @@ class Piece:
 # Counter-clockwise from the back: males on the left half, females on the right.
 MALES = [Piece("O", "M", 12.0), Piece("S", "M", 12.0), Piece("L", "M", 17.8), Piece("T", "M", 17.4)]
 FEMALES = [Piece("O", "F", 16.2, thread_l=7.0), Piece("S", "F", 16.2, thread_l=7.0),
-           Piece("L", "F", 17.82, thread_l=7.0), Piece("T", "F", 19.51, thread_l=7.0)]
+           Piece("L", "F", 17.82, body_d=7.4, thread_l=7.0), Piece("T", "F", 19.51, thread_l=7.0)]
 
 # --- Pockets ----------------------------------------------------------------------
 STICK_OUT = 8.0  # every piece's top above the base: what the fingers grab
 POCKET_CLEARANCE = 0.4  # on the diameter
-TIP_ROOM = 0.5  # under a female's thread, so it rests on its shoulder
+SHOULDER_ROOM = 2.0  # under a female's shoulder: it stands on its thread's end, even if that is this much shorter than thread_l
 RING_R = 18.0  # pocket centres
-FLOOR = 1.6  # under the deepest pocket
+FLOOR = 2.1  # under the deepest pocket
 RIM = 1.0  # least wall, pocket to thread root and pocket to pocket
 
 # --- Lid ---------------------------------------------------------------------------
@@ -80,16 +82,13 @@ class SmaCalCase(Project):
                 for p, a in zip(MALES + FEMALES, angles)]
 
     @staticmethod
-    def seat(p: Piece) -> float:
-        """How deep the wide part of the pocket is: the body's bottom below the base's top."""
-        return max(0.0, p.height - p.thread_l - STICK_OUT)
+    def depth(p: Piece) -> float:
+        """Pocket's floor below the base's top; the piece stands on it."""
+        return p.height - STICK_OUT
 
-    def depth(self, p: Piece) -> float:
-        return self.seat(p) + (p.thread_l + TIP_ROOM if p.gender == "F" else 0.0)
-
-    def stands(self, p: Piece) -> float:
-        """The piece's top above the base's top."""
-        return p.height - p.thread_l - self.seat(p)
+    def seat(self, p: Piece) -> float:
+        """How deep the pocket's wide part (the body's) is."""
+        return self.depth(p) if p.gender == "M" else max(0.0, self.depth(p) - p.thread_l + SHOULDER_ROOM)
 
     @property
     def base_h(self) -> float:
@@ -99,7 +98,7 @@ class SmaCalCase(Project):
     def case(self) -> ScrewCase:
         widest = max(p.body_d for p, _, _ in self.slots)
         return ScrewCase(neck_r=RING_R + widest / 2 + POCKET_CLEARANCE / 2 + RIM, base_h=self.base_h,
-                         room=max(self.stands(p) for p, _, _ in self.slots) + LID_GAP)
+                         room=STICK_OUT + LID_GAP)
 
     # --- parts -------------------------------------------------------------------
 
@@ -145,14 +144,15 @@ class SmaCalCase(Project):
         """Screwed down."""
         return self.case.lid - self.title
 
-    def solid(self, p: Piece) -> Part:
-        """The piece, simplified, body's bottom at z = 0."""
-        body = cyl(p.body_d / 2, 0, p.height - p.thread_l)
-        return body + cyl(SMA_THREAD_D / 2, -p.thread_l, EPS) if p.gender == "F" else body
+    @staticmethod
+    def solid(p: Piece) -> Part:
+        """The piece, simplified, standing at z = 0."""
+        body = cyl(p.body_d / 2, p.thread_l, p.height)
+        return body + cyl(SMA_THREAD_D / 2, 0, p.thread_l + EPS) if p.gender == "F" else body
 
     @cached_property
     def pieces(self) -> list[Part]:
-        return [Pos(x, y, self.base_h - self.seat(p)) * self.solid(p) for p, x, y in self.slots]
+        return [Pos(x, y, self.base_h - self.depth(p)) * self.solid(p) for p, x, y in self.slots]
 
     # --- project -----------------------------------------------------------------
 
@@ -180,7 +180,7 @@ class SmaCalCase(Project):
         for (p, *_), piece in zip(self.slots, self.pieces):
             if overlap(piece, base) + overlap(piece, lid) > 1e-2:
                 problems.append(f"{p.name} doesn't fit")
-            lift = case.room - self.stands(p)
+            lift = LID_GAP
             if lift > self.depth(p) - 2:
                 problems.append(f"{p.name} can leave its pocket: lifts {lift:.1f} of {self.depth(p):.1f} mm")
             if p.body_d + POCKET_CLEARANCE + RIM > gap:
