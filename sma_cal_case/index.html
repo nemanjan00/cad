@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMA calibration set case · CAD models</title>
+<meta name="description" content="Screw-on cylinder case for an SMA calibration set: open, short, load and thru, male and female">
+<link rel="canonical" href="https://cad.nemanja.top/sma_cal_case/">
+<meta property="og:title" content="SMA calibration set case · CAD models">
+<meta property="og:description" content="Screw-on cylinder case for an SMA calibration set: open, short, load and thru, male and female">
+<script>(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const s = () => document.documentElement.classList.toggle("dark", m.matches); s(); m.addEventListener("change", s); })();</script>
+<link rel="stylesheet" href="/assets/card-BIEb_8RO.css">
+<link rel="modulepreload" href="/assets/card-BGU6SFpu.js">
+<script type="module" src="/assets/project-DZk1CI7K.js"></script>
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+<header class="border-b">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+		<a href="/" class="text-lg font-semibold tracking-tight">CAD models</a>
+		<a href="https://github.com/nemanjan00/cad" class="text-sm text-muted-foreground hover:text-foreground">Source on GitHub</a>
+	</div>
+</header>
+<main class="mx-auto max-w-6xl px-4 py-8">
+	<a href="/" class="text-sm text-muted-foreground hover:text-foreground">&larr; All models</a>
+	<h1 class="mt-3 text-3xl font-semibold tracking-tight">SMA calibration set case</h1>
+	<p class="mt-2 max-w-3xl text-muted-foreground">Screw-on cylinder case for an SMA calibration set: open, short, load and thru, male and female</p>
+	<div class="mt-3 flex flex-wrap gap-2"><a href="/?tag=hardware-hacking" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">hardware-hacking</a> <a href="/?tag=electronics" class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium hover:bg-accent">electronics</a></div>
+	<section id="model" class="mt-8" aria-label="3D model and downloads"></section>
+	<article class="readme mt-10 max-w-3xl"><p>Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
+(S), 50 Ω load (L) and thru (T), each in male (M) and female (F).</p>
+<p><img src="photo_open.jpg" width="45%" alt="Printed red base with black letters, all 8 pieces in their slots"> <img src="photo_closed.jpg" width="45%" alt="Closed case: black lid, SMA CAL KIT in red"></p>
+<img src="render.svg" width="60%" alt="Case with the lid lifted off, pieces standing in the base">
+
+<ul>
+<li><strong>Base:</strong> a pocket per piece in a ring, its letter beside it; males on the
+left half, females on the right. The screw thread runs around the outside.</li>
+<li><strong>Lid:</strong> a cup that screws down over the pieces, about two turns, and stops
+on the base&#39;s grip. Title on top.</li>
+<li><strong>Style:</strong> flat-topped diamond knurl between smooth rims and a 3 mm pitch 60°
+thread, after a <a href="https://makerworld.com/en/models/1491936">4 mm bit box</a>
+that prints and turns well. The geometry is our own; the shell is reusable:
+<code>cadlib/screw_case.py</code>.</li>
+<li><strong>Pockets:</strong> males (and the male-male thru) stand nut down in hex
+pockets, so they don&#39;t turn. The thru&#39;s pocket is round at the top: its two
+nuts can sit at different angles. Females stand thread down in narrow ones, on the thread&#39;s end; a
+male doesn&#39;t fit in a narrow pocket. The female load&#39;s is narrower at the
+top too: above its thread it is a 7.4 mm cylinder, not a nut shape.</li>
+<li><strong>Same height:</strong> each pocket is sunk so every piece stands 8 mm above the
+base, 1.5 mm under the closed lid: less than any pocket&#39;s depth, so nothing
+can leave its pocket in transport.</li>
+</ul>
+<img src="render_top.svg" width="45%" alt="Base from above: O S L T, male left, female right">
+<img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
+
+<p>Printed twice (2026-12). First with round 0.4 mm slots: fits, but the males
+tipped. Then with hex slots at 0.2 mm: upright, but a friction fit. The males&#39;
+slots are now hex at 0.5 mm; that version isn&#39;t printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
+The females&#39; thread length is assumed (7 mm; 5 mm or more works). For another
+kit set <code>MALES</code> and <code>FEMALES</code>.</p>
+<h2>Build</h2>
+<pre><code class="language-sh">python projects/sma_cal_case/sma_cal_case.py            # check, export, preview
+python projects/sma_cal_case/sma_cal_case.py --render   # also update the images
+# -&gt; build/sma_cal_case/sma_cal_case.{step,stl}       (base)
+#    build/sma_cal_case/sma_cal_case.3mf           (base in two colours)
+#    build/sma_cal_case/sma_cal_case_lid.{step,stl}   (lid)
+#    build/sma_cal_case/sma_cal_case_lid.3mf       (lid in two colours)
+</code></pre>
+<p>The build fails if the threads collide (closed, or while unscrewing) or don&#39;t
+engage, or if a piece doesn&#39;t fit, can leave its pocket under the closed lid,
+or is too wide for the ring.</p>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MALES</code>, <code>FEMALES</code></td>
+<td>heights measured</td>
+<td>per piece: overall height, widest diameter, females&#39; bare thread length</td>
+</tr>
+<tr>
+<td><code>STICK_OUT</code></td>
+<td>8 mm</td>
+<td>pieces above the base</td>
+</tr>
+<tr>
+<td><code>LID_GAP</code></td>
+<td>1.5 mm</td>
+<td>lid above the pieces: keep it well under the shallowest pocket (4 mm)</td>
+</tr>
+<tr>
+<td><code>NUT_CLEARANCE</code></td>
+<td>0.5 mm</td>
+<td>males&#39; hex slots, across the flats: 0.2 is a friction fit</td>
+</tr>
+<tr>
+<td><code>POCKET_CLEARANCE</code></td>
+<td>0.2 mm</td>
+<td>females&#39; slots, on the diameter</td>
+</tr>
+<tr>
+<td><code>RING_R</code></td>
+<td>18 mm</td>
+<td>pocket centres</td>
+</tr>
+<tr>
+<td><code>TITLE</code></td>
+<td>SMA / CAL / KIT</td>
+<td>on the lid</td>
+</tr>
+</tbody></table>
+<p>Thread, knurl and walls are <code>ScrewCase</code> parameters (<code>cadlib/screw_case.py</code>),
+e.g. <code>clearance</code> (0.25 mm radial): raise it if the lid binds.</p>
+<h2>Printing</h2>
+<p>PETG HF, no supports: base as modelled, lid on its top (exported that way).</p>
+<p><strong>Two colours:</strong> print the <code>.3mf</code> files, both of them. Each loads as one object
+with two parts: give the second one (<code>..._2</code>, the text) its own filament. The
+text is flat, level with the face, 0.6 mm deep (3 layers of 0.2), so only
+those layers change filament: the base&#39;s top ones, the lid&#39;s first ones.</p>
+<p><strong>One colour:</strong> the STLs. The base has its letters engraved; the lid is plain,
+since an engraved title would be bridged over on the bed and look rough.</p>
+<h2>Status</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Base, lid, thread, letters, checks</li>
+<li><input checked="" disabled="" type="checkbox"> Measure the pieces</li>
+<li><input checked="" disabled="" type="checkbox"> Print 1: fits, males tip in round slots (0.4 mm)</li>
+<li><input checked="" disabled="" type="checkbox"> Print 2: mostly good, males&#39; nuts hard to pull out of hex slots (0.2 mm)</li>
+<li><input disabled="" type="checkbox"> Males&#39; slots at 0.5 mm: no friction, still upright? If they tip, lower <code>STICK_OUT</code> (deeper slots)</li>
+</ul>
+</article>
+	<p class="mt-10 text-sm"><a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/tree/main/projects/sma_cal_case">Source: projects/sma_cal_case</a></p>
+</main>
+<script type="application/json" id="page-data">{"name":"sma_cal_case","pieces":[{"stem":"sma_cal_case","label":"sma_cal_case","main":true,"files":[{"file":"sma_cal_case.stl","format":"stl","size":1572884,"url":"models/sma_cal_case.stl"},{"file":"sma_cal_case.step","format":"step","size":2026365,"url":"models/sma_cal_case.step"},{"file":"sma_cal_case.3mf","format":"3mf","size":548067,"url":"models/sma_cal_case.3mf"}]},{"stem":"sma_cal_case_lid","label":"lid","main":false,"files":[{"file":"sma_cal_case_lid.stl","format":"stl","size":1053384,"url":"models/sma_cal_case_lid.stl"},{"file":"sma_cal_case_lid.step","format":"step","size":9266669,"url":"models/sma_cal_case_lid.step"},{"file":"sma_cal_case_lid.3mf","format":"3mf","size":404903,"url":"models/sma_cal_case_lid.3mf"}]}]}</script>
+<footer class="border-t">
+	<div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+		Public domain (<a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/blob/main/LICENSE">CC0</a>) · built from <a class="underline underline-offset-4" href="https://github.com/nemanjan00/cad/commit/232c3f7c484719871080ada09e02e1cbfe195a94">232c3f7</a>
+	</div>
+</footer>
+</body>
+</html>
