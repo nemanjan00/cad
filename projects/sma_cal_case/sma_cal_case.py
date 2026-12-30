@@ -21,8 +21,8 @@ from build123d import *
 from cadlib.project import CheckFailed, Project, Render
 from cadlib.screw_case import ScrewCase, cyl, label, overlap
 
-# --- Pieces (mm). Generic sizes (8 mm hex bodies), not measured on a real kit. -------
-# LID_GAP takes pieces up to that much taller; for an exact fit, measure and change these.
+# --- Pieces (mm). Heights measured on the owner's kit (2026-12-30). -------------------
+# Still generic: body_d (8 mm hex) and thread_l.
 SMA_THREAD_D = 6.35  # female's outside thread, 1/4-36 UNS
 
 
@@ -40,9 +40,9 @@ class Piece:
 
 
 # Counter-clockwise from the back: males on the left half, females on the right.
-MALES = [Piece("O", "M", 14.0), Piece("S", "M", 14.0), Piece("L", "M", 17.0), Piece("T", "M", 23.2)]
-FEMALES = [Piece("O", "F", 15.0, thread_l=7.0), Piece("S", "F", 15.0, thread_l=7.0),
-           Piece("L", "F", 18.0, thread_l=7.0), Piece("T", "F", 18.0, thread_l=7.0)]
+MALES = [Piece("O", "M", 12.0), Piece("S", "M", 12.0), Piece("L", "M", 17.8), Piece("T", "M", 17.4)]
+FEMALES = [Piece("O", "F", 16.2, thread_l=7.0), Piece("S", "F", 16.2, thread_l=7.0),
+           Piece("L", "F", 17.82, thread_l=7.0), Piece("T", "F", 19.51, thread_l=7.0)]
 
 # --- Pockets ----------------------------------------------------------------------
 STICK_OUT = 8.0  # every piece's top above the base: what the fingers grab
@@ -53,7 +53,7 @@ FLOOR = 1.6  # under the deepest pocket
 RIM = 1.0  # least wall, pocket to thread root and pocket to pocket
 
 # --- Lid ---------------------------------------------------------------------------
-LID_GAP = 3.0  # pieces' tops to the lid: room for pieces taller than the generic sizes
+LID_GAP = 1.5  # pieces' tops to the lid; the shortest males stand only 4 mm deep
 TITLE = ("SMA", "CAL", "KIT")
 
 # --- Letters ---------------------------------------------------------------------
@@ -189,7 +189,7 @@ class SmaCalCase(Project):
             raise CheckFailed("; ".join(problems))
         print(f"case Ø{2 * case.outer_r:.1f} x {case.total_h:.1f} mm; base {self.base_h:.1f} mm, "
               f"{case.turns:.1f} turns of thread; {gap - max(p.body_d for p, *_ in self.slots):.1f} mm between pieces; "
-              f"generic piece sizes, up to {LID_GAP:.1f} mm taller fits")
+              f"measured heights, generic widths and thread lengths")
 
     def preview(self):
         return [("base", self.base, 1.0), ("letters", self.inlay, 1.0), ("lid", self.lid, 0.3), ("title", self.title, 1.0)] + [

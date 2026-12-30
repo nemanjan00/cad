@@ -17,15 +17,15 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
   pockets. Females stand thread down in narrow ones and rest on their
   shoulder; a male doesn't fit in a pocket with no wide part.
 - **Same height:** each pocket is sunk so every piece stands 8 mm above the
-  base, 3 mm under the closed lid: less than any pocket's depth, so nothing
+  base, 1.5 mm under the closed lid: less than any pocket's depth, so nothing
   can leave its pocket in transport.
 
 <img src="render_top.svg" width="45%" alt="Base from above: O S L T, male left, female right">
 <img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
 
-**Draft.** Not printed. The piece sizes are generic (8 mm hex bodies), not
-measured on a real kit. Pieces up to 3 mm taller still fit under the lid; for
-an exact fit set `MALES` and `FEMALES` to the kit's sizes.
+**Draft.** Not printed. Heights are measured on a real kit; widths (8 mm hex
+bodies) and the females' thread length are still generic. For another kit set
+`MALES` and `FEMALES`.
 
 ## Build
 
@@ -46,9 +46,9 @@ or is too wide for the ring.
 
 | Constant | Default | Notes |
 |----------|---------|-------|
-| `MALES`, `FEMALES` | generic | per piece: overall height, widest diameter, females' bare thread length |
+| `MALES`, `FEMALES` | heights measured | per piece: overall height, widest diameter, females' bare thread length |
 | `STICK_OUT` | 8 mm | pieces above the base |
-| `LID_GAP` | 3 mm | above the pieces; 1 mm is enough once they are measured |
+| `LID_GAP` | 1.5 mm | lid above the pieces: keep it well under the shallowest pocket (4 mm) |
 | `POCKET_CLEARANCE` | 0.4 mm | on the diameter (uncalibrated) |
 | `RING_R` | 18 mm | pocket centres |
 | `TITLE` | SMA / CAL / KIT | on the lid |
@@ -69,5 +69,6 @@ are the one-colour version, text engraved.
 ## Status
 
 - [x] Base, lid, thread, letters, checks
-- [ ] Measure the pieces: overall heights, widest diameters, females' bare thread length
+- [x] Measure the pieces' heights
+- [ ] Measure the widest diameters, females' bare thread length
 - [ ] Print: does the lid turn freely (`clearance`)? Do the pieces lift out easily?
