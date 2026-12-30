@@ -236,7 +236,7 @@ Context and rules for AI coding agents working in this repo.
 - The scan `scans/mint.stl` is gitignored, so it exists only on the PC it was
   put on; the measurements are in `cadlib/tins.py`. Offered: a scan-measuring
   tool in `tools/` (numpy; the first one was a throwaway script).
-- `sma_cal_case`: printed twice (2026-12-30). Round slots at 0.4 mm: males tip. Hex slots at 0.2 mm across the flats: friction fit, nuts hard to pull out. Now `NUT_CLEARANCE` 0.5 (owner suggested about 0.5 more; kept lower so they don't tip), not printed. Next if they tip: `STICK_OUT` 6 (slots 2 mm deeper, same case height).
+- `sma_cal_case`: printed twice (2026-12-30). Round slots at 0.4 mm: males tip. Hex slots at 0.2 mm across the flats: friction fit, nuts hard to pull out. Now `NUT_CLEARANCE` 0.5 (owner suggested about 0.5 more; kept lower so they don't tip), not printed. Print photos published with the owner's OK (`photo_*.jpg`, cropped, metadata stripped). They show the female load has a nut shape under its cylinder (not modelled; rests on the base) and the female O/S threads are longer than the assumed 7 mm: measure `thread_l` before changing the females' slots. Next if they tip: `STICK_OUT` 6 (slots 2 mm deeper, same case height).
 - `skadis_istad_holder` (2026-12-22): built and checked, not printed. Ask: does the box stay put under the lip and not creep back (no detent yet)?
 - Projects: `fastener_test` (calibration plate), `skadis_pen_holder` (on
   T-clips), `skadis_sockerbit_bracket`, `rfid-dispenser`, `skadis_bit_holder`, `coin_tray`, `coin_sorter`.

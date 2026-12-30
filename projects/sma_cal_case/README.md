@@ -3,6 +3,8 @@
 Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 (S), 50 Ω load (L) and thru (T), each in male (M) and female (F).
 
+<img src="photo_open.jpg" width="45%" alt="Printed red base with black letters, all 8 pieces in their slots"> <img src="photo_closed.jpg" width="45%" alt="Closed case: black lid, SMA CAL KIT in red">
+
 <img src="render.svg" width="60%" alt="Case with the lid lifted off, pieces standing in the base">
 
 - **Base:** a pocket per piece in a ring, its letter beside it; males on the
