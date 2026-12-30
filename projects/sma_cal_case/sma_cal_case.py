@@ -24,7 +24,7 @@ from cadlib.screw_case import ScrewCase, cyl, label, overlap
 # --- Pieces (mm). Heights measured on the owner's kit (2026-12-30). -------------------
 # O and S: a nut shape (males: nothing else; females: thread, then the nut shape).
 # Thrus: two nut shapes back to back; two threads with a nut shape between.
-# Loads: nut or thread, then a 7.4 mm cylinder. Still generic: the 8 mm hex and thread_l.
+# Loads: nut or thread, then a 7.4 mm cylinder. All nut shapes are 8 mm hex (owner). Only thread_l is assumed.
 SMA_THREAD_D = 6.35  # female's outside thread, 1/4-36 UNS
 
 
@@ -189,7 +189,7 @@ class SmaCalCase(Project):
             raise CheckFailed("; ".join(problems))
         print(f"case Ø{2 * case.outer_r:.1f} x {case.total_h:.1f} mm; base {self.base_h:.1f} mm, "
               f"{case.turns:.1f} turns of thread; {gap - max(p.body_d for p, *_ in self.slots):.1f} mm between pieces; "
-              f"measured heights, generic widths and thread lengths")
+              f"sized for the owner's kit")
 
     def preview(self):
         return [("base", self.base, 1.0), ("letters", self.inlay, 1.0), ("lid", self.lid, 0.3), ("title", self.title, 1.0)] + [

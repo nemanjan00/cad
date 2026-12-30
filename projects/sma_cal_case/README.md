@@ -24,9 +24,9 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 <img src="render_top.svg" width="45%" alt="Base from above: O S L T, male left, female right">
 <img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
 
-**Draft.** Not printed. Heights are measured on a real kit; widths (8 mm hex
-bodies) and the females' thread length are still generic. For another kit set
-`MALES` and `FEMALES`.
+**Draft.** Not printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
+The females' thread length is assumed (7 mm; 5 mm or more works). For another
+kit set `MALES` and `FEMALES`.
 
 ## Build
 
@@ -70,6 +70,5 @@ are the one-colour version, text engraved.
 ## Status
 
 - [x] Base, lid, thread, letters, checks
-- [x] Measure the pieces' heights
-- [ ] Measure the widest diameters, females' bare thread length
+- [x] Measure the pieces
 - [ ] Print: does the lid turn freely (`clearance`)? Do the pieces lift out easily?
