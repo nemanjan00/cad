@@ -52,6 +52,10 @@ Context and rules for AI coding agents working in this repo.
 - Measured (PETG HF): vertical dovetails at 0.15 mm/side are loose, 0.05
   works (case_insert floor ring v2); slot_plates T-slots at 0.05 mm work; the mini version in `mint_tin`
   (1.2 mm plates, 3 mm heads) at 0.05 needed a mallet -> 0.15.
+- White marks on faces printed on the bed (seen on black), not removed by
+  soap: a quick pass with a lighter clears them (owner, 2026-12-30), so
+  it's scuffed or stressed plastic, not residue. Likely too much bed
+  adhesion: let the bed cool before removing the print.
 - TODO (owner): build volume, nozzle sizes, and calibrated tolerances
   (press-fit, sliding fit, hole shrinkage) for PETG HF and TPU. Don't guess
   these; ask, or leave them as named parameters.
