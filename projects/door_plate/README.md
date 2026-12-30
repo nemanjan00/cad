@@ -43,8 +43,8 @@ At the top of `door_plate.py`:
 <img src="render_iso.svg" width="50%" alt="Isometric view: flat plate with the raised relief">
 
 - Back down, as exported. No supports.
-- Two colours: open `door_plate.3mf` and load it as **one object with
-  multiple parts** (`plate`, `relief`), then give each part a filament.
+- Two colours: open `door_plate.3mf`: it loads as **one object with two
+  parts** (first the plate, then the relief); give each part a filament.
   The STL/STEP are the plate and relief fused, for a single colour.
 - Single nozzle alternative: the relief starts at exactly `THICK` (4 mm),
   so a filament change at that layer does the same.

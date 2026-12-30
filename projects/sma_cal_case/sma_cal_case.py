@@ -151,8 +151,15 @@ class SmaCalCase(Project):
 
     @cached_property
     def lid(self) -> Part:
-        """Screwed down."""
-        return self.case.lid - self.title
+        """Screwed down. Plain top: the title is only in the two-colour 3MF.
+        Engraved, it would be bridged over when printed (the lid's top is on
+        the bed), which looks bad."""
+        return self.case.lid
+
+    @cached_property
+    def lid_titled(self) -> Part:
+        """The lid less the title, which fills the gap flush in the second colour."""
+        return self.lid - self.title
 
     def solid(self, p: Piece, x: float, y: float) -> Part:
         """The piece, simplified, standing at z = 0, as it sits at (x, y)."""
@@ -179,7 +186,7 @@ class SmaCalCase(Project):
         return [("base", self.base, BASE_RGB), ("letters", self.inlay, TEXT_RGB)]
 
     def extra_colours(self):
-        return {"lid": [("lid", self.case.lid_print * self.lid, BASE_RGB), ("title", self.case.lid_print * self.title, TEXT_RGB)]}
+        return {"lid": [("lid", self.case.lid_print * self.lid_titled, BASE_RGB), ("title", self.case.lid_print * self.title, TEXT_RGB)]}
 
     def check(self) -> None:
         base, lid, case = self.base, self.lid, self.case
@@ -205,7 +212,7 @@ class SmaCalCase(Project):
               f"sized for the owner's kit")
 
     def preview(self):
-        return [("base", self.base, 1.0), ("letters", self.inlay, 1.0), ("lid", self.lid, 0.3), ("title", self.title, 1.0)] + [
+        return [("base", self.base, 1.0), ("letters", self.inlay, 1.0), ("lid", self.lid_titled, 0.3), ("title", self.title, 1.0)] + [
             (p.name, s, 1.0) for (p, *_), s in zip(self.slots, self.pieces)]
 
     def renders(self) -> list[Render]:
@@ -213,11 +220,11 @@ class SmaCalCase(Project):
         cut = Pos(0, self.slots[1][2], 0) * back  # through the second row's pockets
         view = (0.0, -1.2, 1.3)
         return [
-            Render("render.svg", [self.base, *self.pieces, Pos(0, 0, 28) * self.lid], (-0.5, -1.4, 0.7),
+            Render("render.svg", [self.base, *self.pieces, Pos(0, 0, 28) * self.lid_titled], (-0.5, -1.4, 0.7),
                    width_px=520),
             Render("render_top.svg", self.base, (0, 0, 1), (0, 1, 0)),
             Render("render_base.svg", self.base, view),
-            Render("render_section.svg", [s & cut for s in (self.base, self.lid)]
+            Render("render_section.svg", [s & cut for s in (self.base, self.lid_titled)]
                    + [s for s in (p & cut for p in self.pieces) if s], (0, -1, 0), width_px=640),
         ]
 

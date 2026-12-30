@@ -67,11 +67,13 @@ e.g. `clearance` (0.25 mm radial): raise it if the lid binds.
 
 PETG HF, no supports: base as modelled, lid on its top (exported that way).
 
-**Two colours:** print from the `.3mf` files. Each loads as one object with two
-parts (`base` and `letters`, `lid` and `title`): give each its filament. The
-text fills its engraving flush, 0.6 mm deep (3 layers of 0.2), so only those
-layers change filament: the base's top ones, the lid's first ones. The STLs
-are the one-colour version, text engraved.
+**Two colours:** print the `.3mf` files, both of them. Each loads as one object
+with two parts: give the second one (`..._2`, the text) its own filament. The
+text is flat, level with the face, 0.6 mm deep (3 layers of 0.2), so only
+those layers change filament: the base's top ones, the lid's first ones.
+
+**One colour:** the STLs. The base has its letters engraved; the lid is plain,
+since an engraved title would be bridged over on the bed and look rough.
 
 ## Status
 

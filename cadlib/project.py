@@ -51,6 +51,28 @@ def export_stl(part: Shape, path: Path) -> None:
     mesher.write(str(path))
 
 
+def export_3mf(pieces: list[tuple[str, Part, tuple[float, float, float]]], path: Path) -> None:
+    """Multi-colour print as one object with a named, coloured part per piece.
+    Mesher puts each shape on the plate as an object of its own: a slicer may
+    then move them apart, or one gets left out. Here only their assembly is
+    on the plate."""
+    mesher = Mesher()
+    for name, part, rgb in pieces:
+        part = copy.copy(part)
+        part.label, part.color = name, Color(*rgb)
+        mesher.add_shape(part)
+    model, still = mesher.model, mesher.wrapper.GetIdentityTransform()
+    items = model.GetBuildItems()
+    for item in [items.GetCurrent() for _ in iter(items.MoveNext, False)]:
+        model.RemoveBuildItem(item)
+    assembly = model.AddComponentsObject()
+    assembly.SetName(path.stem)
+    for mesh in mesher.meshes:
+        assembly.AddComponent(mesh, still)
+    model.AddBuildItem(assembly, still)
+    mesher.write(str(path))
+
+
 class CheckFailed(CadlibError):
     """Raised from ``Project.check()`` when the design is not usable."""
 
@@ -159,12 +181,7 @@ class Project:
         for file, colours in prints.items():
             if not colours:
                 continue
-            mesher = Mesher()
-            for piece, part, rgb in colours:
-                part = copy.copy(part)
-                part.label, part.color = piece, Color(*rgb)
-                mesher.add_shape(part)
-            mesher.write(str(self.build_dir / f"{file}.3mf"))
+            export_3mf(colours, self.build_dir / f"{file}.3mf")
             print(f"  + {file}.3mf: {', '.join(p for p, _, _ in colours)}")
         print(f"exported to {self.build_dir}")
 
