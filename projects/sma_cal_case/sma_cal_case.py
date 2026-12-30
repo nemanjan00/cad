@@ -48,7 +48,7 @@ FEMALES = [Piece("O", "F", 16.2, thread_l=7.0), Piece("S", "F", 16.2, thread_l=7
 
 # --- Pockets ----------------------------------------------------------------------
 STICK_OUT = 8.0  # every piece's top above the base: what the fingers grab
-POCKET_CLEARANCE = 0.4  # on the diameter
+POCKET_CLEARANCE = 0.2  # on the diameter; printed at 0.4: fits, a bit loose (owner)
 SHOULDER_ROOM = 2.0  # under a female's shoulder: it stands on its thread's end, even if that is this much shorter than thread_l
 RING_R = 18.0  # pocket centres
 FLOOR = 2.1  # under the deepest pocket
