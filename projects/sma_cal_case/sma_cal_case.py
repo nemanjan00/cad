@@ -54,6 +54,7 @@ POCKET_CLEARANCE = 0.2  # on the diameter; printed at 0.4: fits, a bit loose (ow
 SHOULDER_ROOM = 2.0  # under a female's shoulder: it stands on its thread's end, even if that is this much shorter than thread_l
 RING_R = 18.0  # pocket centres
 FLOOR = 2.1  # under the deepest pocket
+NUT_CLEARANCE = 0.5  # males' hex pockets, across the flats; printed at 0.2: friction fit, hard to pull out (owner)
 NUT_ROOM = 0.7  # male thru: its hex pocket ends this much below the upper nut, which can be turned any way
 RIM = 1.0  # least wall, pocket to thread root and pocket to pocket
 
@@ -113,13 +114,14 @@ class SmaCalCase(Project):
 
     def pocket(self, p: Piece, x: float, y: float) -> Part:
         """Cutter for the pocket at (x, y), centred at the origin, the base's top at z = 0."""
-        d, wide = self.depth(p), (p.body_d + POCKET_CLEARANCE) / 2
+        d = self.depth(p)
+        wide = (p.body_d + (NUT_CLEARANCE if p.gender == "M" else POCKET_CLEARANCE)) / 2
         if p.gender == "M" and p.nut_l is None:
-            hexagon = self.nut(x, y, POCKET_CLEARANCE)
+            hexagon = self.nut(x, y, NUT_CLEARANCE)
             return Pos(0, 0, -d) * extrude(hexagon, d + 1) + Pos(0, 0, -0.5) * extrude(hexagon, 0.5 + EPS, taper=-45)
         if p.gender == "M":
             hex_h = min(d, p.nut_l - NUT_ROOM)
-            cut = Pos(0, 0, -d) * extrude(self.nut(x, y, POCKET_CLEARANCE), hex_h) + cyl(wide, hex_h - d - EPS, 1)
+            cut = Pos(0, 0, -d) * extrude(self.nut(x, y, NUT_CLEARANCE), hex_h) + cyl(wide, hex_h - d - EPS, 1)
         else:
             cut = cyl(wide, -self.seat(p), 1) + cyl((SMA_THREAD_D + POCKET_CLEARANCE) / 2, -d, 1)
         return cut + Pos(0, 0, -0.5) * Cone(wide, wide + 0.5, 0.5 + EPS, align=UP)

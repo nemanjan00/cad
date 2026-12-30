@@ -25,8 +25,9 @@ Screw-on cylinder case for an SMA calibration set, 8 pieces: open (O), short
 <img src="render_top.svg" width="45%" alt="Base from above: O S L T, male left, female right">
 <img src="render_section.svg" width="50%" alt="Section: threads engaged, pieces under the lid">
 
-Printed (2026-12): everything fits. The slots were a bit loose at 0.4 mm
-clearance, so they are now 0.2 mm, and hex for the males; that version isn't printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
+Printed twice (2026-12). First with round 0.4 mm slots: fits, but the males
+tipped. Then with hex slots at 0.2 mm: upright, but a friction fit. The males'
+slots are now hex at 0.5 mm; that version isn't printed. Sized for a real kit: measured heights, 8 mm SMA nuts.
 The females' thread length is assumed (7 mm; 5 mm or more works). For another
 kit set `MALES` and `FEMALES`.
 
@@ -52,7 +53,8 @@ or is too wide for the ring.
 | `MALES`, `FEMALES` | heights measured | per piece: overall height, widest diameter, females' bare thread length |
 | `STICK_OUT` | 8 mm | pieces above the base |
 | `LID_GAP` | 1.5 mm | lid above the pieces: keep it well under the shallowest pocket (4 mm) |
-| `POCKET_CLEARANCE` | 0.2 mm | on the diameter, or across the flats; 0.4 printed a bit loose |
+| `NUT_CLEARANCE` | 0.5 mm | males' hex slots, across the flats: 0.2 is a friction fit |
+| `POCKET_CLEARANCE` | 0.2 mm | females' slots, on the diameter |
 | `RING_R` | 18 mm | pocket centres |
 | `TITLE` | SMA / CAL / KIT | on the lid |
 
@@ -73,5 +75,6 @@ are the one-colour version, text engraved.
 
 - [x] Base, lid, thread, letters, checks
 - [x] Measure the pieces
-- [x] Print: fits, slots a bit loose at 0.4 mm
-- [ ] Slots at 0.2 mm, hex for the males (not printed, no reprint planned)
+- [x] Print 1: fits, males tip in round slots (0.4 mm)
+- [x] Print 2: mostly good, males' nuts hard to pull out of hex slots (0.2 mm)
+- [ ] Males' slots at 0.5 mm: no friction, still upright? If they tip, lower `STICK_OUT` (deeper slots)
